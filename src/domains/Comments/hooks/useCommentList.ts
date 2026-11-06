@@ -19,5 +19,7 @@ export const useCommentList = ({
     queryKey: ['comments', page, body],
     queryFn: () => searchComments(page, body),
     enabled,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 };

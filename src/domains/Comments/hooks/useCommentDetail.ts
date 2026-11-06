@@ -10,5 +10,7 @@ export function useCommentDetail(commentId: number | null) {
       return getComment(commentId);
     },
     enabled: commentId !== null,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }

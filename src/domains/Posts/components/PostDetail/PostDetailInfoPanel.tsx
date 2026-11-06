@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import { Bookmark, Heart, MessageSquare } from 'lucide-react';
+import { AlertTriangle, Bookmark, Heart, MessageSquare } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { MemberInfoPopover, StatusBadge } from '@/shared/components';
@@ -166,7 +166,7 @@ export default function PostDetailInfoPanel({
       </div>
 
       {/* 4. 통계 정보 (기획 이미지 형태) */}
-      <div className='flex items-center gap-6 border-b border-gray-100 pb-5 text-[13px]'>
+      <div className='flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-gray-100 pb-5 text-[13px]'>
         <span className='flex items-center gap-1.5 font-medium text-gray-600'>
           <Heart className='h-4 w-4 shrink-0 fill-rose-50 text-rose-400' />
           공감수: <strong className='font-mono'>{post.likeCount ?? 0}</strong>
@@ -180,6 +180,12 @@ export default function PostDetailInfoPanel({
           <Bookmark className='h-4 w-4 shrink-0 fill-amber-50 text-amber-400' />
           스크랩수:{' '}
           <strong className='font-mono'>{post.scrapCount ?? 0}</strong>
+        </span>
+        <span
+          className={`flex items-center gap-1.5 font-medium ${post.reportCount > 0 ? 'text-red-600' : 'text-gray-600'}`}
+        >
+          <AlertTriangle className='h-4 w-4 shrink-0' aria-hidden='true' />
+          신고수: <strong className='font-mono'>{post.reportCount ?? 0}</strong>
         </span>
       </div>
 

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ReportHistoryCard } from '@/shared/components/ReportHistoryCard';
 
@@ -11,10 +11,14 @@ interface PostDetailCommentReportCardProps {
 export default function PostDetailCommentReportCard({
   commentId,
 }: PostDetailCommentReportCardProps) {
-  const { data, isError, isLoading } = useQuery({
+  const queryClient = useQueryClient();
+  const { data, isError, isLoading, isFetching, refetch } = useQuery({
     queryKey: ['commentReports', commentId],
     queryFn: () => getCommentReports(commentId),
     enabled: commentId > 0,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
   return (
@@ -25,6 +29,12 @@ export default function PostDetailCommentReportCard({
       totalCount={data?.totalCount ?? 0}
       isLoading={isLoading}
       isError={isError}
+      isFetching={isFetching}
+      onRefresh={() => {
+        void refetch();
+        void queryClient.invalidateQueries({ queryKey: ['postComments'] });
+        void queryClient.invalidateQueries({ queryKey: ['comments'] });
+      }}
     />
   );
 }

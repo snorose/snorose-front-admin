@@ -1,9 +1,10 @@
-import { Loader2 } from 'lucide-react';
+import { Loader2, RefreshCw } from 'lucide-react';
 
 import type { AdminReportHistory } from '@/shared/types/report-history';
 import { formatDateTimeWithAmPm } from '@/shared/utils';
 
 import { StatusBadge } from './StatusBadge';
+import { Button } from './ui';
 
 interface ReportHistoryCardProps {
   title: string;
@@ -12,6 +13,8 @@ interface ReportHistoryCardProps {
   totalCount: number;
   isLoading: boolean;
   isError: boolean;
+  isFetching?: boolean;
+  onRefresh?: () => void;
 }
 
 export function ReportHistoryCard({
@@ -21,12 +24,33 @@ export function ReportHistoryCard({
   totalCount,
   isLoading,
   isError,
+  isFetching = false,
+  onRefresh,
 }: ReportHistoryCardProps) {
   return (
     <div className='flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm'>
-      <div className='flex items-center justify-between'>
+      <div className='flex items-center justify-between gap-2'>
         <h3 className='text-[14px] font-bold text-gray-900'>{title}</h3>
-        <StatusBadge tone='danger'>총 {totalCount}건</StatusBadge>
+        <div className='flex items-center gap-1'>
+          {!isLoading && !isError && (
+            <StatusBadge tone='danger'>총 {totalCount}건</StatusBadge>
+          )}
+          {onRefresh && (
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon-sm'
+              aria-label={`${title} 새로고침`}
+              disabled={isFetching}
+              onClick={onRefresh}
+            >
+              <RefreshCw
+                className={isFetching ? 'size-4 animate-spin' : 'size-4'}
+                aria-hidden='true'
+              />
+            </Button>
+          )}
+        </div>
       </div>
       {isLoading ? (
         <div className='flex items-center justify-center gap-2 py-4 text-xs text-gray-400'>
