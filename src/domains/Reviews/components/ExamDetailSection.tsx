@@ -4,8 +4,9 @@ import { isAxiosError } from 'axios';
 import { Loader2, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { OriginalPostButton } from '@/shared/components';
+import { MemberInfoPopover, OriginalPostButton } from '@/shared/components';
 import { Button, Card, Skeleton, Tabs } from '@/shared/components/ui';
+import { formatDateTimeToMinutes } from '@/shared/utils';
 
 import {
   ExamReviewCommentSection,
@@ -35,12 +36,12 @@ import {
 import {
   deleteExamReview,
   downloadExamReviewFile,
+  renameExamReviewFile,
   restoreExamReview,
   updateExamReview,
 } from '@/apis/reviews';
 
-import { ExamReviewDeleteModal } from './ExamReviewDeleteModal';
-import { ExamReviewRestoreModal } from './ExamReviewRestoreModal';
+import { ExamReviewReasonModal } from './ExamReviewReasonModal';
 import type { ExamReviewUpdateChange } from './ExamReviewUpdateConfirmModal';
 
 interface ExamDetailSectionProps {
@@ -167,7 +168,7 @@ const getRequiredFieldErrorMessage = (formData: FormData): string | null => {
 
 export function ExamDetailSection({
   selectedExamReview,
-  selectedExamReviewDetail,
+  selectedExamReviewDetail: detailFromProps,
   isLoadingDetail,
   originalPostUrl,
   onSaveSuccess,
@@ -175,6 +176,16 @@ export function ExamDetailSection({
   onDeleteSuccess,
   onRestoreSuccess,
 }: ExamDetailSectionProps = {}) {
+  const [savedSnapshot, setSavedSnapshot] = useState<{
+    source: ExamReviewDetailResult | null | undefined;
+    detail: ExamReviewDetailResult;
+  } | null>(null);
+  const selectedExamReviewDetail =
+    savedSnapshot &&
+    savedSnapshot.source === detailFromProps &&
+    savedSnapshot?.detail.postId === selectedExamReview?.id
+      ? savedSnapshot.detail
+      : detailFromProps;
   const [activeTab, setActiveTab] = useState<
     'review' | 'post' | 'comments' | 'logs'
   >('review');
@@ -212,8 +223,9 @@ export function ExamDetailSection({
 
   const formInitialValues = useMemo(() => {
     if (selectedExamReviewDetail) {
-      const date = new Date(selectedExamReviewDetail.createdAt);
-      const uploadTimeStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+      const uploadTimeStr = formatDateTimeToMinutes(
+        selectedExamReviewDetail.createdAt
+      );
       const semesterStr = convertSemesterEnumToString(
         selectedExamReviewDetail.semester,
         selectedExamReviewDetail.lectureYear
@@ -281,17 +293,7 @@ export function ExamDetailSection({
         isEditMode &&
         initializedPostIdRef.current === formInitialValues.postId
       ) {
-        setFormData((current) => ({
-          ...current,
-          fileName: selectedFile
-            ? current.fileName
-            : formInitialValues.fileName,
-        }));
-        setInitialValues((current) =>
-          current
-            ? { ...current, fileName: formInitialValues.fileName }
-            : formInitialValues.initialValues
-        );
+        // 편집 중인 임시 변경사항은 상세 재조회에도 유지한다.
       } else {
         setFormData({
           encryptedUserId: formInitialValues.encryptedUserId,
@@ -342,6 +344,7 @@ export function ExamDetailSection({
       formData.isOnline !== initialValues.isOnline ||
       formData.examType !== initialValues.examType ||
       formData.examTypeAndQuestions !== initialValues.questionDetail ||
+      formData.fileName !== initialValues.fileName ||
       selectedFile !== null
     );
   }, [formData, initialValues, selectedFile]);
@@ -388,6 +391,8 @@ export function ExamDetailSection({
       formData.examTypeAndQuestions
     );
     add('메모', initialValues.memo ?? '', formData.memo ?? '');
+
+    if (!selectedFile) add('파일명', initialValues.fileName, formData.fileName);
 
     if (selectedFile) {
       add('업로드 파일', initialValues.fileName || '', selectedFile.name);
@@ -535,19 +540,43 @@ export function ExamDetailSection({
       const hasDetailUpdate =
         Object.keys(post).length > 0 || Boolean(selectedFile);
 
-      if (!hasDetailUpdate) {
-        return;
+      let savedDetail = selectedExamReviewDetail;
+      if (hasDetailUpdate) {
+        savedDetail = await updateExamReview(selectedExamReview.id, {
+          ...(selectedFile ? { file: selectedFile } : {}),
+          post,
+        });
+        // 상세 저장 성공분을 보존하여 파일명 저장 실패 시 중복 전송하지 않는다.
+        setInitialValues({
+          ...formData,
+          questionDetail: formData.examTypeAndQuestions,
+          fileName: savedDetail.fileName,
+        });
+        setSelectedFile(null);
+        setSavedSnapshot({ source: detailFromProps, detail: savedDetail });
+        onSaveSuccess?.(savedDetail);
       }
-
-      const updateData: UpdateExamReviewRequest = {
-        ...(selectedFile ? { file: selectedFile } : {}),
-        post,
-      };
-
-      const updatedDetail = await updateExamReview(
-        selectedExamReview.id,
-        updateData
-      );
+      let updatedDetail = savedDetail;
+      if (!selectedFile && formData.fileName !== initialValues.fileName) {
+        try {
+          const result = await renameExamReviewFile(
+            selectedExamReview.id,
+            formData.fileName
+          );
+          updatedDetail = {
+            ...savedDetail,
+            fileName: result.fileName,
+            logs: result.logs,
+          };
+          onFileNameChangeSuccess?.(selectedExamReview.id, result);
+        } catch (error) {
+          if (hasDetailUpdate)
+            toast.info(
+              '다른 정보는 저장되었습니다. 파일명은 다시 저장해주세요.'
+            );
+          throw error;
+        }
+      }
 
       toast.success('시험 후기가 성공적으로 수정되었습니다.');
       setSelectedFile(null);
@@ -567,7 +596,10 @@ export function ExamDetailSection({
         questionDetail: formData.examTypeAndQuestions,
         fileName: updatedDetail.fileName,
       });
-      onSaveSuccess?.(updatedDetail);
+      setSavedSnapshot({ source: detailFromProps, detail: updatedDetail });
+      if (!hasDetailUpdate || updatedDetail !== savedDetail) {
+        onSaveSuccess?.(updatedDetail);
+      }
     } catch (error: unknown) {
       const errorMessage =
         (isAxiosError(error) && error.response?.data?.message) ||
@@ -665,9 +697,18 @@ export function ExamDetailSection({
               {selectedExamReview?.reviewTitle || '시험후기'}
             </p>
             {selectedExamReviewDetail?.userNickname && (
-              <span className='min-w-0 wrap-break-word'>
-                (작성자: {selectedExamReviewDetail.userNickname})
-              </span>
+              <div className='flex min-w-0 items-center gap-1'>
+                <span className='shrink-0'>작성자:</span>
+                {selectedExamReviewDetail.encryptedUserId ? (
+                  <MemberInfoPopover
+                    key={selectedExamReviewDetail.encryptedUserId}
+                    displayName={selectedExamReviewDetail.userNickname}
+                    encryptedUserId={selectedExamReviewDetail.encryptedUserId}
+                  />
+                ) : (
+                  <span>{selectedExamReviewDetail.userNickname}</span>
+                )}
+              </div>
             )}
           </div>
           {selectedExamReview && (
@@ -681,9 +722,9 @@ export function ExamDetailSection({
               {isDeleted ? (
                 <Button
                   type='button'
-                  variant='outline'
+                  variant='destructive-outline'
                   size='sm'
-                  className='border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700'
+                  className='hover:bg-red-50 hover:text-red-700'
                   onClick={() => setIsRestoreModalOpen(true)}
                   disabled={
                     isDisabled ||
@@ -700,6 +741,7 @@ export function ExamDetailSection({
                   type='button'
                   variant='destructive-outline'
                   size='sm'
+                  className='hover:bg-red-50 hover:text-red-700'
                   aria-label='시험 후기 삭제'
                   onClick={openDeleteModal}
                   disabled={isDisabled}
@@ -806,6 +848,8 @@ export function ExamDetailSection({
                       onFileDownload={handleFileDownload}
                       onFileNameRename={() => setIsFileNameModalOpen(true)}
                       canRenameFileName={
+                        !selectedFile &&
+                        isEditMode &&
                         !isDisabled &&
                         !isSaving &&
                         !isDeleting &&
@@ -869,27 +913,27 @@ export function ExamDetailSection({
         }}
       />
 
-      {isFileNameModalOpen &&
+      {isEditMode &&
+        isFileNameModalOpen &&
         selectedExamReview &&
         selectedExamReviewDetail?.fileName && (
           <ExamReviewFileNameModal
             key={selectedExamReview.id}
-            postId={selectedExamReview.id}
-            currentFileName={selectedExamReviewDetail.fileName}
+            currentFileName={formData.fileName}
             returnFocusRef={renameButtonRef}
             onClose={() => setIsFileNameModalOpen(false)}
-            onSuccess={(postId, result) => {
-              toast.success('파일명이 변경되었습니다.');
-              onFileNameChangeSuccess?.(postId, result);
-            }}
+            onApply={(fileName) =>
+              setFormData((current) => ({ ...current, fileName }))
+            }
           />
         )}
 
-      <ExamReviewRestoreModal
+      <ExamReviewReasonModal
+        action='restore'
         isOpen={isRestoreModalOpen}
         existingMemo={selectedExamReviewDetail?.memo ?? null}
-        restoreReason={restoreReason}
-        isRestoring={isRestoring}
+        reason={restoreReason}
+        isPending={isRestoring}
         onReasonChange={setRestoreReason}
         onClose={() => {
           if (!isRestoring) {
@@ -900,11 +944,12 @@ export function ExamDetailSection({
         onConfirm={() => void handleRestore()}
       />
 
-      <ExamReviewDeleteModal
+      <ExamReviewReasonModal
+        action='delete'
         isOpen={isDeleteModalOpen}
         existingMemo={selectedExamReviewDetail?.memo ?? null}
-        deleteReason={deleteReason}
-        isDeleting={isDeleting}
+        reason={deleteReason}
+        isPending={isDeleting}
         onReasonChange={setDeleteReason}
         onClose={closeDeleteModal}
         onConfirm={() => void handleDeleteClick()}

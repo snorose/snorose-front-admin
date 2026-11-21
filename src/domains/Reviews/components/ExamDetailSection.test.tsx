@@ -1,4 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+
+import {
+  render as renderWithContext,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -11,6 +18,7 @@ import type {
 
 import {
   deleteExamReview,
+  renameExamReviewFile,
   restoreExamReview,
   updateExamReview,
 } from '@/apis/reviews';
@@ -21,12 +29,14 @@ vi.mock('@/apis/reviews', () => ({
   deleteExamReview: vi.fn(),
   downloadExamReviewFile: vi.fn(),
   restoreExamReview: vi.fn(),
+  renameExamReviewFile: vi.fn(),
   updateExamReview: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
+    info: vi.fn(),
     error: vi.fn(),
   },
 }));
@@ -66,25 +76,19 @@ vi.mock('@/domains/Reviews/components', () => ({
     </div>
   ),
   ExamReviewFileNameModal: ({
-    postId,
     currentFileName,
+    onApply,
     onClose,
-    onSuccess,
   }: {
-    postId: number;
     currentFileName: string;
+    onApply: (name: string) => void;
     onClose: () => void;
-    onSuccess: (
-      postId: number,
-      result: { postId: number; fileName: string; logs: [] }
-    ) => void;
   }) => (
     <div>
       <div>수정 대상 파일명: {currentFileName}</div>
       <button
-        type='button'
         onClick={() => {
-          onSuccess(postId, { postId, fileName: 'renamed.pdf', logs: [] });
+          onApply('renamed.pdf');
           onClose();
         }}
       >
@@ -182,7 +186,11 @@ describe('ExamDetailSection', () => {
       />
     );
 
-    expect(screen.getByText(`(작성자: ${userNickname})`)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: userNickname }));
+    expect(
+      screen.getByRole('menuitem', { name: '회원 정보' })
+    ).toBeInTheDocument();
+    await user.keyboard('{Escape}');
     await user.click(
       screen.getByRole('tab', { name: '게시글 및 작성자 정보' })
     );
@@ -206,7 +214,7 @@ describe('ExamDetailSection', () => {
       />
     );
 
-    expect(screen.queryByText(/\(작성자:/)).not.toBeInTheDocument();
+    expect(screen.queryByText('작성자:')).not.toBeInTheDocument();
     await user.click(
       screen.getByRole('tab', { name: '게시글 및 작성자 정보' })
     );
@@ -511,7 +519,7 @@ describe('ExamDetailSection', () => {
     expect(onSaveSuccess).toHaveBeenCalledWith(updatedDetail);
   });
 
-  test('편집 모드에 들어가지 않고 파일명을 변경한다', async () => {
+  test('편집 모드가 아니면 파일명 변경을 차단한다', async () => {
     const user = userEvent.setup();
     const onFileNameChangeSuccess = vi.fn();
     render(
@@ -522,15 +530,13 @@ describe('ExamDetailSection', () => {
       />
     );
 
-    await user.click(screen.getByRole('button', { name: '파일명 변경' }));
-    expect(screen.getByText('수정 대상 파일명: exam.pdf')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '파일명 저장' }));
-
-    expect(onFileNameChangeSuccess).toHaveBeenCalledWith(101, {
-      postId: 101,
-      fileName: 'renamed.pdf',
-      logs: [],
-    });
+    const renameButton = screen.getByRole('button', { name: '파일명 변경' });
+    expect(renameButton).toBeDisabled();
+    await user.click(renameButton);
+    expect(
+      screen.queryByText('수정 대상 파일명: exam.pdf')
+    ).not.toBeInTheDocument();
+    expect(onFileNameChangeSuccess).not.toHaveBeenCalled();
     expect(updateExamReview).not.toHaveBeenCalled();
     expect(
       screen.queryByRole('button', { name: '저장' })
@@ -540,22 +546,36 @@ describe('ExamDetailSection', () => {
   test('편집 중 파일명을 수정해도 작성 중인 변경사항을 유지한다', async () => {
     const user = userEvent.setup();
     const onFileNameChangeSuccess = vi.fn();
+    const onSaveSuccess = vi.fn();
+    const result = {
+      postId: 101,
+      fileName: 'renamed.pdf',
+      logs: [
+        {
+          encryptedAdminId: 'admin',
+          adminName: '관리자',
+          createdAt: '2026-11-08T00:00:00',
+          changes: { newFileName: 'renamed.pdf' },
+        },
+      ],
+    };
     vi.mocked(updateExamReview).mockResolvedValue({
       ...selectedExamReviewDetail,
       isConfirmed: true,
-      fileName: 'renamed.pdf',
+      fileName: 'exam.pdf',
     });
 
-    const { rerender } = render(
+    render(
       <ExamDetailSection
         selectedExamReview={selectedExamReview}
         selectedExamReviewDetail={selectedExamReviewDetail}
         onFileNameChangeSuccess={onFileNameChangeSuccess}
+        onSaveSuccess={onSaveSuccess}
       />
     );
 
     const renameButton = screen.getByRole('button', { name: '파일명 변경' });
-    expect(renameButton).toBeEnabled();
+    expect(renameButton).toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: '편집 모드' }));
     await user.click(screen.getByRole('button', { name: '확인 상태로 변경' }));
@@ -564,22 +584,9 @@ describe('ExamDetailSection', () => {
     await user.click(renameButton);
     expect(screen.getByText('수정 대상 파일명: exam.pdf')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '파일명 저장' }));
-    expect(onFileNameChangeSuccess).toHaveBeenCalledWith(101, {
-      postId: 101,
-      fileName: 'renamed.pdf',
-      logs: [],
-    });
-
-    rerender(
-      <ExamDetailSection
-        selectedExamReview={selectedExamReview}
-        selectedExamReviewDetail={{
-          ...selectedExamReviewDetail,
-          fileName: 'renamed.pdf',
-        }}
-        onFileNameChangeSuccess={onFileNameChangeSuccess}
-      />
-    );
+    expect(onFileNameChangeSuccess).not.toHaveBeenCalled();
+    expect(renameExamReviewFile).not.toHaveBeenCalled();
+    vi.mocked(renameExamReviewFile).mockResolvedValue(result);
 
     expect(screen.getByText('현재 파일명: renamed.pdf')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '저장' }));
@@ -589,7 +596,122 @@ describe('ExamDetailSection', () => {
         post: { isConfirmed: true },
       });
     });
+    await waitFor(() => {
+      expect(renameExamReviewFile).toHaveBeenCalledExactlyOnceWith(
+        101,
+        'renamed.pdf'
+      );
+      expect(onFileNameChangeSuccess).toHaveBeenCalledExactlyOnceWith(
+        101,
+        result
+      );
+      expect(onSaveSuccess).toHaveBeenLastCalledWith({
+        ...selectedExamReviewDetail,
+        isConfirmed: true,
+        fileName: result.fileName,
+        logs: result.logs,
+      });
+    });
   });
+
+  test('파일명만 변경하면 상세 수정 없이 파일명을 저장한다', async () => {
+    const user = userEvent.setup();
+    const onSaveSuccess = vi.fn();
+    const result = {
+      postId: 101,
+      fileName: 'renamed.pdf',
+      logs: [
+        {
+          encryptedAdminId: null,
+          adminName: '관리자',
+          createdAt: '2026-11-08T00:00:00',
+          changes: { newFileName: 'renamed.pdf' },
+        },
+      ],
+    };
+    vi.mocked(renameExamReviewFile).mockResolvedValue(result);
+    render(
+      <ExamDetailSection
+        selectedExamReview={selectedExamReview}
+        selectedExamReviewDetail={selectedExamReviewDetail}
+        onSaveSuccess={onSaveSuccess}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: '편집 모드' }));
+    await user.click(screen.getByRole('button', { name: '파일명 변경' }));
+    await user.click(screen.getByRole('button', { name: '파일명 저장' }));
+    expect(renameExamReviewFile).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await user.click(screen.getByRole('button', { name: '수정 확인' }));
+    await waitFor(() =>
+      expect(onSaveSuccess).toHaveBeenCalledExactlyOnceWith({
+        ...selectedExamReviewDetail,
+        fileName: result.fileName,
+        logs: result.logs,
+      })
+    );
+    expect(renameExamReviewFile).toHaveBeenCalledExactlyOnceWith(
+      101,
+      'renamed.pdf'
+    );
+    expect(updateExamReview).not.toHaveBeenCalled();
+  });
+
+  test.each(['재시도', '취소'])(
+    '파일명 실패 후 %s해도 저장된 상세를 유지한다',
+    async (action) => {
+      const user = userEvent.setup();
+      const savedDetail = {
+        ...selectedExamReviewDetail,
+        isConfirmed: true,
+        memo: '저장된 메모',
+      };
+      const onSaveSuccess = vi.fn();
+      vi.mocked(updateExamReview).mockResolvedValue(savedDetail);
+      vi.mocked(renameExamReviewFile).mockRejectedValueOnce(
+        new Error('파일명 실패')
+      );
+      render(
+        <ExamDetailSection
+          selectedExamReview={selectedExamReview}
+          selectedExamReviewDetail={selectedExamReviewDetail}
+          onSaveSuccess={onSaveSuccess}
+        />
+      );
+      await user.click(screen.getByRole('button', { name: '편집 모드' }));
+      await user.click(
+        screen.getByRole('button', { name: '확인 상태로 변경' })
+      );
+      await user.click(screen.getByRole('button', { name: '파일명 변경' }));
+      await user.click(screen.getByRole('button', { name: '파일명 저장' }));
+      await user.click(screen.getByRole('button', { name: '저장' }));
+      await user.click(screen.getByRole('button', { name: '수정 확인' }));
+      await waitFor(() => expect(toast.info).toHaveBeenCalled());
+      expect(onSaveSuccess).toHaveBeenCalledWith(savedDetail);
+      if (action === '재시도') {
+        vi.mocked(renameExamReviewFile).mockResolvedValue({
+          postId: 101,
+          fileName: 'renamed.pdf',
+          logs: [],
+        });
+        await user.click(screen.getByRole('button', { name: '저장' }));
+        await user.click(screen.getByRole('button', { name: '수정 확인' }));
+        await waitFor(() =>
+          expect(onSaveSuccess).toHaveBeenLastCalledWith({
+            ...savedDetail,
+            fileName: 'renamed.pdf',
+            logs: [],
+          })
+        );
+      } else {
+        await user.click(screen.getByRole('button', { name: '취소' }));
+        expect(screen.getByText('현재 파일명: exam.pdf')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: '편집 모드' }));
+        expect(screen.getByRole('button', { name: '저장' })).toBeDisabled();
+      }
+      expect(updateExamReview).toHaveBeenCalledTimes(1);
+    }
+  );
 
   test('필수값이 비어 있으면 시험후기 수정 API를 호출하지 않는다', async () => {
     const user = userEvent.setup();
@@ -610,3 +732,7 @@ describe('ExamDetailSection', () => {
     expect(updateExamReview).not.toHaveBeenCalled();
   });
 });
+
+function render(ui: Parameters<typeof renderWithContext>[0]) {
+  return renderWithContext(ui, { wrapper: MemoryRouter });
+}

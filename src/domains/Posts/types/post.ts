@@ -48,7 +48,7 @@ export interface AdminPostStatusHistoryListResult {
 
 export interface AdminPostSearchRequest {
   encryptedUserId?: string;
-  boardId?: number;
+  boardIds?: number[];
   isNotice?: boolean;
   isVisible?: boolean;
   isKeywordExist?: boolean;
@@ -57,15 +57,14 @@ export interface AdminPostSearchRequest {
   postSearchScope?: 'TITLE_AND_CONTENT' | 'TITLE' | 'CONTENT';
   startDate?: string;
   endDate?: string;
-  sortTypes?: (
+  sortTypes?:
     | 'CREATED_AT'
     | 'UPDATED_AT'
     | 'REPORT_COUNT'
     | 'VIEW_COUNT'
     | 'LIKE_COUNT'
     | 'COMMENT_COUNT'
-    | 'SCRAP_COUNT'
-  )[];
+    | 'SCRAP_COUNT';
   sortDirection?: 'ASC' | 'DESC';
   adminCommonStatuses?: string[];
   content?: string;
@@ -85,7 +84,7 @@ export interface AdminPostBulkDeleteResult {
 
 export interface PostSearchParams {
   encryptedUserId?: string;
-  boardId?: number;
+  boardIds?: number[];
   isNotice?: boolean;
   isVisible?: boolean;
   isKeywordExist?: boolean;
