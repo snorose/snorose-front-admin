@@ -11,6 +11,7 @@ interface ReportHistoryCardProps {
   emptyMessage: string;
   reportsList: AdminReportHistory[];
   totalCount: number;
+  reportCount?: number;
   isLoading: boolean;
   isError: boolean;
   isFetching?: boolean;
@@ -22,6 +23,7 @@ export function ReportHistoryCard({
   emptyMessage,
   reportsList,
   totalCount,
+  reportCount,
   isLoading,
   isError,
   isFetching = false,
@@ -33,7 +35,11 @@ export function ReportHistoryCard({
         <h3 className='text-[14px] font-bold text-gray-900'>{title}</h3>
         <div className='flex items-center gap-1'>
           {!isLoading && !isError && (
-            <StatusBadge tone='danger'>총 {totalCount}건</StatusBadge>
+            <StatusBadge tone='danger'>
+              {reportCount === undefined
+                ? `총 ${totalCount}건`
+                : `신고 수 ${reportCount}건 · 전체 내역 ${totalCount}건`}
+            </StatusBadge>
           )}
           {onRefresh && (
             <Button
