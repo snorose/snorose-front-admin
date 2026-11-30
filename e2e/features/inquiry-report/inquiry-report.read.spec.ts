@@ -17,7 +17,7 @@ import {
   flattenComments,
   test,
 } from './inquiry-report.fixture';
-import type { InquiryReportPage } from './inquiry-report.page';
+import { InquiryReportPage } from './inquiry-report.page';
 
 const REQUIRED_COLUMNS = [
   'postId',
@@ -36,7 +36,6 @@ const SUBGROUP_LABEL: Record<InquirySubGroup, string> = {
   EVENT_INQUIRY: '이벤트 관련 문의',
   NOTICE_INQUIRY: '공지 관련 문의',
   ETC_INQUIRY: '기타',
-  ETC: '기타',
   POST_REPORT: '게시글 신고',
   EXAM_REVIEW_REPORT: '족보 신고',
   COMMENT_REPORT: '댓글 신고',
@@ -181,6 +180,7 @@ test.describe('문의 및 신고 실제 API read QA', () => {
     page,
     inquiryReport,
     realInquiry,
+    inquiryReportApi,
   }) => {
     const inquiries = await realInquiry.getAllInquiries();
     const inquirySubGroup = requireValue(
@@ -199,23 +199,20 @@ test.describe('문의 및 신고 실제 API read QA', () => {
     });
     await expect(inquiryOption.locator('[data-slot="badge"]')).toHaveCount(0);
     await inquiryOption.click();
-    await expect(inquiryReport.dataRows).toHaveCount(
-      Math.min(
-        10,
-        inquiries.filter(
-          (item) =>
-            item.group === 'INQUIRY' &&
-            SUBGROUP_LABEL[item.subGroup] === SUBGROUP_LABEL[inquirySubGroup]
-        ).length
-      )
-    );
+    const inquiryResult = await inquiryReportApi.getInquiries({
+      page: 0,
+      group: 'INQUIRY',
+      subGroup: inquirySubGroup,
+    });
+    await expect(inquiryReport.dataRows).toHaveCount(inquiryResult.data.length);
 
     await inquiryReport.selectFilter(1, '기타');
-    const otherInquiries = inquiries.filter(
-      (item) =>
-        item.group === 'INQUIRY' &&
-        (item.subGroup === 'ETC' || item.subGroup === 'ETC_INQUIRY')
-    );
+    const otherResult = await inquiryReportApi.getInquiries({
+      page: 0,
+      group: 'INQUIRY',
+      subGroup: 'ETC_INQUIRY',
+    });
+    const otherInquiries = otherResult.data;
     await expect(inquiryReport.dataRows).toHaveCount(
       Math.min(10, otherInquiries.length)
     );
@@ -238,12 +235,12 @@ test.describe('문의 및 신고 실제 API read QA', () => {
       '카테고리 전체'
     );
     await inquiryReport.selectFilter(1, SUBGROUP_LABEL[reportSubGroup]);
-    await expect(inquiryReport.dataRows).toHaveCount(
-      Math.min(
-        10,
-        inquiries.filter((item) => item.subGroup === reportSubGroup).length
-      )
-    );
+    const reportResult = await inquiryReportApi.getInquiries({
+      page: 0,
+      group: 'REPORT',
+      subGroup: reportSubGroup,
+    });
+    await expect(inquiryReport.dataRows).toHaveCount(reportResult.data.length);
   });
 
   test('[TC-ADM-IR-006] 대분류 변경과 X 버튼으로 필터를 초기화한다', async ({
@@ -342,14 +339,33 @@ test.describe('문의 및 신고 실제 API read QA', () => {
     const inquiries = await realInquiry.getAllInquiries();
     test.skip(inquiries.length < 11, '페이지네이션 확인용 데이터 11건 필요');
     await expect(inquiryReport.dataRows).toHaveCount(10);
+    const requestedPages: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (request.method() === 'GET' && url.pathname === '/v1/admin/inquiries')
+        requestedPages.push(url.searchParams.get('page') ?? '');
+    });
+    const responsePromise = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        response.request().method() === 'GET' &&
+        url.pathname === '/v1/admin/inquiries' &&
+        url.searchParams.get('page') === '1'
+      );
+    });
     await page
       .getByRole('navigation', { name: '페이지네이션' })
       .getByRole('link', { name: '2', exact: true })
       .click();
+    expect((await responsePromise).status()).toBe(200);
     await expect(page).toHaveURL(/page=2/);
     await expect(inquiryReport.dataRows).toHaveCount(
       Math.min(10, inquiries.length - 10)
     );
+    await expect(inquiryReport.rowAt(0).getByRole('cell').nth(0)).toHaveText(
+      String(inquiries[10].postId)
+    );
+    expect(requestedPages).toEqual(['1']);
   });
 
   test('[TC-ADM-IR-010] 행 선택과 상세 필수 정보를 확인한다', async ({
@@ -396,7 +412,10 @@ test.describe('문의 및 신고 실제 API read QA', () => {
       })
     ).toBeVisible();
     await expect(
-      sharedPage.getByTitle(detailCase.detail.title, { exact: true })
+      new InquiryReportPage(sharedPage).detailPanel.getByTitle(
+        detailCase.detail.title,
+        { exact: true }
+      )
     ).toBeVisible();
     await sharedPage.close();
 
@@ -422,7 +441,10 @@ test.describe('문의 및 신고 실제 API read QA', () => {
         })
       ).toBeVisible();
       await expect(
-        loginPage.getByTitle(detailCase.detail.title, { exact: true })
+        new InquiryReportPage(loginPage).detailPanel.getByTitle(
+          detailCase.detail.title,
+          { exact: true }
+        )
       ).toBeVisible();
     } finally {
       await loggedOutContext.close();

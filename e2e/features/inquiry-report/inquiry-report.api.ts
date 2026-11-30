@@ -4,6 +4,7 @@
  */
 import { readFile } from 'node:fs/promises';
 
+import type { AdminInquiryListParams } from '../../../src/apis/inquiries';
 import type {
   AdminInquiryCommentListResult,
   AdminInquiryListResult,
@@ -47,6 +48,18 @@ export class InquiryReportApi {
       );
     }
     return new InquiryReportApi(getE2EApiBaseUrl(), accessToken);
+  }
+
+  async getInquiries(params: AdminInquiryListParams) {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined) query.set(key, String(value));
+    }
+    const result = await this.request<AdminInquiryListResult>(
+      'GET',
+      `/v1/admin/inquiries?${query.toString()}`
+    );
+    return { ...result, data: result.data.map(normalizeListItem) };
   }
 
   async getAllInquiries() {

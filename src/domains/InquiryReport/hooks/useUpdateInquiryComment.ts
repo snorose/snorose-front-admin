@@ -5,10 +5,13 @@ import { INQUIRY_COMMENT_MAX_LENGTH } from '@/domains/InquiryReport/constants/in
 
 import { updateInquiryCommentAPI } from '@/apis/inquiries';
 
+import { inquiryCommentMutationOptions } from './inquiryCommentMutationOptions';
+
 export const useUpdateInquiryComment = (postId: number) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...inquiryCommentMutationOptions(postId),
     mutationFn: async ({
       commentId,
       content,
@@ -28,9 +31,8 @@ export const useUpdateInquiryComment = (postId: number) => {
         content: trimmedContent,
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inquiryComments', postId] });
-    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['inquiryComments', postId] }),
     onError: (error) => {
       const message =
         error instanceof Error

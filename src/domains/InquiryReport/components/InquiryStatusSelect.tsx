@@ -10,6 +10,7 @@ import type { InquiryStatus } from '@/shared/types';
 import { getInquiryStatusBadgeMeta } from '@/domains/InquiryReport/constants/inquiryReportLabels';
 
 type InquiryStatusSelectProps = {
+  disabled?: boolean;
   ariaLabel?: string;
   className?: string;
   inquiryId: number;
@@ -29,6 +30,7 @@ const STATUS_OPTIONS = [
 ] as const satisfies ReadonlyArray<InquiryStatus>;
 
 export default function InquiryStatusSelect({
+  disabled = false,
   ariaLabel = '상태 변경',
   className,
   inquiryId,
@@ -43,7 +45,7 @@ export default function InquiryStatusSelect({
   const statusBadge = getInquiryStatusBadgeMeta(status);
 
   const handleConfirmStatusChange = async () => {
-    if (!pendingStatus) return;
+    if (!pendingStatus || disabled || isStatusUpdating) return;
 
     try {
       setIsStatusUpdating(true);
@@ -57,6 +59,7 @@ export default function InquiryStatusSelect({
   return (
     <>
       <Select
+        disabled={disabled || isStatusUpdating}
         value={status}
         onValueChange={(value) => {
           const nextStatus = value as InquiryStatus;
@@ -102,6 +105,8 @@ export default function InquiryStatusSelect({
       </Select>
 
       <ConfirmModal
+        confirmDisabled={disabled}
+        isPending={isStatusUpdating}
         isOpen={pendingStatus !== null}
         title='상태 변경'
         description={

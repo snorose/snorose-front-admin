@@ -5,7 +5,6 @@ export type InquirySubGroup =
   | 'EVENT_INQUIRY'
   | 'NOTICE_INQUIRY'
   | 'ETC_INQUIRY'
-  | 'ETC'
   | 'POST_REPORT'
   | 'EXAM_REVIEW_REPORT'
   | 'COMMENT_REPORT'
@@ -134,6 +133,9 @@ export type AdminInquiryCommentDeleteResult = AdminInquiryCommentMutationResult;
 
 export type AdminInquiryListResult = {
   hasNext: boolean;
+  totalPage: number;
+  totalCount: number;
+  currentCount: number;
   data: InquiryListItem[];
 };
 

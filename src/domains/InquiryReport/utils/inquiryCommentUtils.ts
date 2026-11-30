@@ -1,3 +1,4 @@
+import { ADMIN_ROLE_ID } from '@/shared/constants';
 import type { InquiryComment } from '@/shared/types';
 
 export function canManageComment(comment: InquiryComment) {
@@ -9,7 +10,16 @@ export function getCommentAuthorDisplay(comment: InquiryComment) {
 }
 
 export function isCommentWrittenByAdmin(comment: InquiryComment) {
-  return comment.isWriter;
+  return comment.userRoleId === ADMIN_ROLE_ID;
+}
+
+export function countAdminReplies(comments: InquiryComment[]): number {
+  return comments.reduce((count, comment) => {
+    if (!comment.isVisible) return count;
+    const ownCount =
+      !comment.isDeleted && isCommentWrittenByAdmin(comment) ? 1 : 0;
+    return count + ownCount + countAdminReplies(comment.children);
+  }, 0);
 }
 
 export function getCommentDisplayContent(comment: InquiryComment) {

@@ -101,13 +101,14 @@ export class InquiryReportPage {
 
   commentArticle(panel: Locator, content: string) {
     return panel
+      .locator('article')
       .getByText(content, { exact: true })
       .locator('xpath=ancestor::article[1]');
   }
 
   async stableCommentArticle(panel: Locator, content: string) {
-    await panel.getByText(content, { exact: true }).waitFor();
     const articles = panel.locator('article');
+    await articles.getByText(content, { exact: true }).waitFor();
     const texts = await articles.allTextContents();
     const index = texts.findIndex((text) => text.includes(content));
 

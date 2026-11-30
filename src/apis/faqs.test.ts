@@ -6,7 +6,6 @@ import {
   createAdminFaq,
   deleteAdminFaq,
   getAdminFaqs,
-  getAllAdminFaqs,
   updateAdminFaq,
 } from './faqs';
 
@@ -24,48 +23,45 @@ const success = <T>(result: T) => ({
 });
 beforeEach(() => vi.clearAllMocks());
 
-test('hasNext가 끝날 때까지 순서대로 수집해 전체 목록과 정확한 페이지 수를 계산할 수 있다', async () => {
-  const first = { faqId: 1, question: '첫 제목' };
-  const second = { faqId: 2, question: '둘째 제목' };
-  vi.mocked(axiosInstance.get)
-    .mockResolvedValueOnce(success({ hasNext: true, data: [first] }))
-    .mockResolvedValueOnce(success({ hasNext: false, data: [second] }));
-  expect(await getAllAdminFaqs()).toEqual([first, second]);
-  expect(axiosInstance.get).toHaveBeenNthCalledWith(
-    1,
+test('요청한 페이지와 카테고리·취소 signal을 전달하고 서버 페이지 정보를 그대로 반환한다', async () => {
+  const result = {
+    hasNext: true,
+    totalPage: 12,
+    totalCount: 117,
+    currentCount: 1,
+    data: [{ faqId: 1 }],
+  };
+  vi.mocked(axiosInstance.get).mockResolvedValue(success(result));
+  const { signal } = new AbortController();
+  expect(await getAdminFaqs({ page: 2, category: '시험후기' }, signal)).toEqual(
+    result
+  );
+  expect(axiosInstance.get).toHaveBeenCalledExactlyOnceWith(
+    '/v1/admin/support/faq',
+    { params: { page: 2, category: '시험후기' }, signal }
+  );
+});
+
+test('카테고리를 선택하지 않으면 전체 목록의 첫 페이지만 요청한다', async () => {
+  vi.mocked(axiosInstance.get).mockResolvedValue(
+    success({
+      hasNext: false,
+      totalPage: 0,
+      totalCount: 0,
+      currentCount: 0,
+      data: [],
+    })
+  );
+  await getAdminFaqs();
+  expect(axiosInstance.get).toHaveBeenCalledExactlyOnceWith(
     '/v1/admin/support/faq',
     { params: { page: 0 } }
   );
-  expect(axiosInstance.get).toHaveBeenNthCalledWith(
-    2,
-    '/v1/admin/support/faq',
-    { params: { page: 1 } }
-  );
 });
 
-test('후속 페이지 실패나 반복 응답을 부분 목록 성공으로 처리하지 않는다', async () => {
-  const page = success({ hasNext: true, data: [{ faqId: 1 }] });
-  vi.mocked(axiosInstance.get)
-    .mockResolvedValueOnce(page)
-    .mockRejectedValueOnce(new Error('다음 페이지 실패'));
-  await expect(getAllAdminFaqs()).rejects.toThrow('다음 페이지 실패');
-  vi.mocked(axiosInstance.get).mockResolvedValue(page);
-  await expect(getAllAdminFaqs()).rejects.toThrow(
-    '다음 페이지를 확인할 수 없습니다.'
-  );
-});
-
-test('목록은 0 기반 page를 전송하고 hasNext와 data를 그대로 반환한다', async () => {
-  const result = { hasNext: true, data: [] };
-  vi.mocked(axiosInstance.get).mockResolvedValue(success(result));
-  expect(await getAdminFaqs()).toEqual(result);
-  expect(axiosInstance.get).toHaveBeenLastCalledWith('/v1/admin/support/faq', {
-    params: { page: 0 },
-  });
-  await getAdminFaqs(2);
-  expect(axiosInstance.get).toHaveBeenLastCalledWith('/v1/admin/support/faq', {
-    params: { page: 2 },
-  });
+test('목록 조회 실패를 빈 목록으로 처리하지 않는다', async () => {
+  vi.mocked(axiosInstance.get).mockRejectedValue(new Error('목록 조회 실패'));
+  await expect(getAdminFaqs()).rejects.toThrow('목록 조회 실패');
 });
 
 test('작성·수정은 category를 보내고 경로에는 faqId를 사용한다', async () => {

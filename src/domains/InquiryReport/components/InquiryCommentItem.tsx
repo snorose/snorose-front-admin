@@ -18,6 +18,7 @@ import {
 import WithdrawnUserBadge from './WithdrawnUserBadge';
 
 interface InquiryCommentItemProps {
+  disabled?: boolean;
   comment: InquiryComment;
   depth: number;
   editingCommentId: number | null;
@@ -32,6 +33,7 @@ interface InquiryCommentItemProps {
 }
 
 export default function InquiryCommentItem({
+  disabled = false,
   comment,
   depth,
   editingCommentId,
@@ -114,6 +116,7 @@ export default function InquiryCommentItem({
               <DropdownMenu>
                 <DropdownMenu.Trigger asChild>
                   <Button
+                    disabled={disabled}
                     type='button'
                     variant='ghost'
                     size='icon-sm'
@@ -123,12 +126,16 @@ export default function InquiryCommentItem({
                   </Button>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Content align='end'>
-                  <DropdownMenu.Item onClick={() => onEditStart(comment)}>
+                  <DropdownMenu.Item
+                    disabled={disabled}
+                    onClick={() => onEditStart(comment)}
+                  >
                     <Pencil aria-hidden='true' className='h-4 w-4' />
                     수정
                   </DropdownMenu.Item>
                   <DropdownMenu.Separator />
                   <DropdownMenu.Item
+                    disabled={disabled}
                     variant='destructive'
                     onClick={() => onDelete(comment.id)}
                   >
@@ -144,6 +151,7 @@ export default function InquiryCommentItem({
         {isEditing ? (
           <div className='flex flex-col gap-2'>
             <Textarea
+              disabled={disabled}
               aria-label='댓글 수정'
               aria-describedby={editingDescriptionId}
               value={editingCommentValue}
@@ -170,7 +178,7 @@ export default function InquiryCommentItem({
                 <Button
                   type='button'
                   size='sm'
-                  disabled={!isEditingCommentValid}
+                  disabled={disabled || !isEditingCommentValid}
                   onClick={() => onEditSubmit(comment.id)}
                 >
                   저장
@@ -193,6 +201,7 @@ export default function InquiryCommentItem({
         <div className='mt-2 flex items-center justify-end'>
           {canReply && (
             <Button
+              disabled={disabled}
               type='button'
               variant='outline'
               size='xs'
@@ -214,6 +223,7 @@ export default function InquiryCommentItem({
         <ul className='mt-2 flex flex-col gap-2'>
           {comment.children.map((childComment) => (
             <InquiryCommentItem
+              disabled={disabled}
               key={childComment.id}
               comment={childComment}
               depth={depth + 1}

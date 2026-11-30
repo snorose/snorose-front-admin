@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { InquiryDetail, InquiryListItem } from '@/shared/types';
 
 import {
+  useDeleteInquiryComment,
   useInquiryComments,
   useInquiryDetail,
   useInquiryList,
@@ -31,7 +32,7 @@ vi.mock('@/domains/InquiryReport/hooks', () => ({
   useInquiryComments: vi.fn(),
   useCreateInquiryComment: () => ({ isPending: false }),
   useUpdateInquiryComment: () => ({}),
-  useDeleteInquiryComment: () => ({}),
+  useDeleteInquiryComment: vi.fn(),
 }));
 
 const item: InquiryListItem = {
@@ -62,10 +63,23 @@ const detail: InquiryDetail = {
   attachments: [],
 };
 
+function listPage(data: InquiryListItem[]) {
+  return {
+    hasNext: false,
+    data,
+    totalPage: Math.ceil(data.length / 10),
+    totalCount: data.length,
+    currentCount: data.length,
+  };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(useDeleteInquiryComment).mockReturnValue({
+    isPending: false,
+  } as ReturnType<typeof useDeleteInquiryComment>);
   vi.mocked(useInquiryList).mockReturnValue({
-    data: [item],
+    data: listPage([item]),
     isLoading: false,
   } as ReturnType<typeof useInquiryList>);
   vi.mocked(useInquiryDetail).mockReturnValue({
@@ -86,6 +100,24 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('문의·신고 공통 복사 UI', () => {
+  test('댓글 삭제와 상태 갱신 중에는 신규 댓글 등록과 상태 변경을 잠근다', () => {
+    vi.mocked(useDeleteInquiryComment).mockReturnValue({
+      isPending: true,
+    } as ReturnType<typeof useDeleteInquiryComment>);
+    render(
+      <MemoryRouter>
+        <InquiryReportDetailPanel
+          postId={123}
+          onClose={vi.fn()}
+          onStatusChange={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('textbox', { name: '댓글 작성' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '댓글 등록' })).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: '상태 변경' })).toBeDisabled();
+  });
+
   test('댓글 조회 실패를 빈 목록과 구분하고 다시 조회할 수 있다', async () => {
     const refetch = vi.fn();
     vi.mocked(useInquiryComments).mockReturnValue({
@@ -147,13 +179,13 @@ describe('문의·신고 공통 복사 UI', () => {
       const displayName = view === '담당자' ? '관리송이' : 'snowrose';
       if (view === '담당자') {
         vi.mocked(useInquiryList).mockReturnValue({
-          data: [
+          data: listPage([
             {
               ...item,
               manager: displayName,
               encryptedAdminId: encryptedUserId,
             },
-          ],
+          ]),
           isLoading: false,
         } as ReturnType<typeof useInquiryList>);
       }
@@ -217,10 +249,10 @@ describe('문의·신고 공통 복사 UI', () => {
 
   test('담당자는 작성일 뒤에 표시하고 ID가 없는 이름과 미지정 상태는 텍스트로 표시한다', () => {
     vi.mocked(useInquiryList).mockReturnValue({
-      data: [
+      data: listPage([
         { ...item, manager: '관리송이' },
         { ...item, postId: 124, manager: null },
-      ],
+      ]),
       isLoading: false,
     } as ReturnType<typeof useInquiryList>);
     render(
@@ -261,7 +293,7 @@ describe('문의·신고 공통 복사 UI', () => {
     '%s에서 암호화 ID가 없으면 이름만 표시한다',
     (view) => {
       vi.mocked(useInquiryList).mockReturnValue({
-        data: [{ ...item, encryptedUserId: '' }],
+        data: listPage([{ ...item, encryptedUserId: '' }]),
         isLoading: false,
       } as ReturnType<typeof useInquiryList>);
       vi.mocked(useInquiryDetail).mockReturnValue({
@@ -297,7 +329,7 @@ describe('문의·신고 공통 복사 UI', () => {
 
   test('목록에서 탈퇴 작성자는 ID가 있어도 회원 메뉴를 표시하지 않는다', () => {
     vi.mocked(useInquiryList).mockReturnValue({
-      data: [{ ...item, userLoginId: '탈퇴' }],
+      data: listPage([{ ...item, userLoginId: '탈퇴' }]),
       isLoading: false,
     } as ReturnType<typeof useInquiryList>);
     render(

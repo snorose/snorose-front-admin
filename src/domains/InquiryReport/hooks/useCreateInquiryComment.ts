@@ -5,12 +5,19 @@ import type { AdminInquiryCommentCreateRequest } from '@/shared/types';
 
 import { INQUIRY_COMMENT_MAX_LENGTH } from '@/domains/InquiryReport/constants/inquiryCommentValidation';
 
-import { createInquiryCommentAPI } from '@/apis/inquiries';
+import {
+  createInquiryCommentAPI,
+  getAdminInquiryDetailAPI,
+  updateAdminInquiryStatusAPI,
+} from '@/apis/inquiries';
+
+import { inquiryCommentMutationOptions } from './inquiryCommentMutationOptions';
 
 export const useCreateInquiryComment = (postId: number) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...inquiryCommentMutationOptions(postId),
     mutationFn: async (data: AdminInquiryCommentCreateRequest) => {
       const content = data.content.trim();
       if (!content) throw new Error('내용을 입력하세요.');
@@ -25,9 +32,27 @@ export const useCreateInquiryComment = (postId: number) => {
         content,
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inquiryComments', postId] });
-      queryClient.invalidateQueries({ queryKey: ['inquiryDetail', postId] });
+    onSuccess: async () => {
+      try {
+        const detail = await getAdminInquiryDetailAPI(postId);
+        if (detail.status !== 'COMPLETED') {
+          await updateAdminInquiryStatusAPI(postId, { status: 'COMPLETED' });
+        }
+      } catch {
+        toast.error(
+          '댓글은 등록되었지만 답변 상태를 갱신하지 못했습니다. 다시 확인해 주세요.'
+        );
+      } finally {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: ['inquiryComments', postId],
+          }),
+          queryClient.invalidateQueries({
+            queryKey: ['inquiryDetail', postId],
+          }),
+          queryClient.invalidateQueries({ queryKey: ['inquiries'] }),
+        ]);
+      }
     },
     onError: (error) => {
       const message =

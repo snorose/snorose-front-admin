@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { Plus, RefreshCw, Search } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -10,13 +10,7 @@ import {
   SectionTitle,
   StatusBadge,
 } from '@/shared/components';
-import {
-  Button,
-  ConfirmModal,
-  InputGroup,
-  Label,
-  Select,
-} from '@/shared/components/ui';
+import { Button, ConfirmModal, Label, Select } from '@/shared/components/ui';
 import { useManagePageUrl } from '@/shared/hooks';
 import { clampOneBasedPage, getErrorMessage } from '@/shared/utils';
 
@@ -26,7 +20,6 @@ import {
   FAQ_CATEGORIES,
   FAQ_CATEGORY_TONES,
 } from '@/domains/Faqs/constants/categories';
-import { FAQ_PAGE_SIZE } from '@/domains/Faqs/constants/pagination';
 import { useFaqs } from '@/domains/Faqs/hooks/useFaqs';
 import type { Faq } from '@/domains/Faqs/types';
 
@@ -42,28 +35,23 @@ export default function FaqManagementPage() {
     handlePageChange,
     handleSearchChange,
   } = useManagePageUrl<FaqFilters>(PAGE_SCHEMA);
-  const { listQuery, saveMutation, deleteMutation } = useFaqs();
+  const { listQuery, saveMutation, deleteMutation, existingCategories } =
+    useFaqs({
+      page: currentPage - 1,
+      ...(filters.category ? { category: filters.category } : {}),
+    });
   const [editor, setEditor] = useState<{ faq: Faq | null } | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Faq | null>(null);
   const [deleteError, setDeleteError] = useState('');
   const isMutating = saveMutation.isPending || deleteMutation.isPending;
-  const allFaqs = listQuery.data ?? [];
-  const categories = [
-    ...new Set([
-      ...FAQ_CATEGORIES,
-      ...allFaqs.map((faq) => faq.faqCategory).filter(Boolean),
-      ...(filters.category ? [filters.category] : []),
-    ]),
-  ];
-  const filteredFaqs = allFaqs.filter(
-    (faq) => !filters.category || faq.faqCategory === filters.category
-  );
-  const totalPage = Math.max(1, Math.ceil(filteredFaqs.length / FAQ_PAGE_SIZE));
-  const faqs = filteredFaqs.slice(
-    (currentPage - 1) * FAQ_PAGE_SIZE,
-    currentPage * FAQ_PAGE_SIZE
-  );
+  const faqs = listQuery.data?.data ?? [];
+  const categories = [...new Set([...FAQ_CATEGORIES, ...existingCategories])];
+  const filterCategories =
+    filters.category && !categories.includes(filters.category)
+      ? [...categories, filters.category]
+      : categories;
+  const totalPage = listQuery.data?.totalPage ?? 0;
   const selectedFaq = listQuery.isSuccess
     ? (faqs.find((faq) => faq.faqId === selectedId) ?? null)
     : null;
@@ -94,119 +82,61 @@ export default function FaqManagementPage() {
         description='FAQ의 제목과 내용을 조회하고 작성·수정할 수 있어요.'
       />
       <section
-        aria-labelledby='faq-search-title'
+        aria-labelledby='faq-filter-title'
         className='flex min-w-0 flex-col gap-1'
       >
-        <SectionTitle id='faq-search-title'>FAQ 검색</SectionTitle>
-        <form
-          aria-labelledby='faq-search-title'
-          className='border-border bg-background @container flex min-w-0 flex-col gap-4 rounded-lg border p-4'
-          onSubmit={(event) => {
-            event.preventDefault();
-          }}
-        >
-          <div className='grid min-w-0 grid-cols-1 items-end gap-4 @md:grid-cols-3'>
-            <div className='flex min-w-0 flex-col gap-1 @md:col-span-2'>
-              <Label htmlFor='faq-keyword'>게시글 검색</Label>
-              <div className='flex min-w-0 gap-2'>
-                <Select value='all' disabled>
-                  <Select.Trigger
-                    type='button'
-                    aria-label='게시글 검색 범위'
-                    aria-describedby='faq-search-unavailable'
-                    className='h-9 w-28 shrink-0 shadow-none'
-                  >
-                    <Select.Value />
-                  </Select.Trigger>
-                  <Select.Content align='start'>
-                    <Select.Item value='all'>제목+내용</Select.Item>
-                    <Select.Item value='title'>제목</Select.Item>
-                    <Select.Item value='content'>내용</Select.Item>
-                  </Select.Content>
-                </Select>
-                <InputGroup className='min-w-0 flex-1 shadow-none'>
-                  <InputGroup.Addon>
-                    <Search aria-hidden='true' />
-                  </InputGroup.Addon>
-                  <InputGroup.Input
-                    id='faq-keyword'
-                    placeholder='텍스트 검색 준비 중'
-                    value=''
-                    disabled
-                    aria-describedby='faq-search-unavailable'
-                  />
-                </InputGroup>
-              </div>
-            </div>
-            <div className='flex min-w-0 flex-col gap-1'>
-              <Label htmlFor='faq-category-filter'>카테고리</Label>
-              <Select
-                value={
-                  filters.category ? `category:${filters.category}` : 'all'
-                }
-                onValueChange={(value) =>
-                  updateFilters({
-                    ...filters,
-                    category:
-                      value === 'all'
-                        ? undefined
-                        : value.slice('category:'.length),
-                  })
-                }
+        <SectionTitle id='faq-filter-title'>FAQ 필터</SectionTitle>
+        <div className='border-border bg-background flex min-w-0 flex-wrap items-end gap-3 rounded-lg border p-4'>
+          <div className='flex w-full min-w-0 flex-col gap-1 sm:w-64'>
+            <Label htmlFor='faq-category-filter'>카테고리</Label>
+            <Select
+              value={filters.category ? `category:${filters.category}` : 'all'}
+              onValueChange={(value) =>
+                updateFilters({
+                  ...filters,
+                  category:
+                    value === 'all'
+                      ? undefined
+                      : value.slice('category:'.length),
+                })
+              }
+            >
+              <Select.Trigger
+                type='button'
+                id='faq-category-filter'
+                className='h-9 w-full min-w-0 shadow-none'
               >
-                <Select.Trigger
-                  type='button'
-                  id='faq-category-filter'
-                  className='h-9 w-full min-w-0 shadow-none'
-                >
-                  <Select.Value />
-                </Select.Trigger>
-                <Select.Content align='start'>
-                  <Select.Item value='all'>전체</Select.Item>
-                  {categories.map((category) => (
-                    <Select.Item
-                      key={category}
-                      value={`category:${category}`}
-                      textValue={category}
+                <Select.Value />
+              </Select.Trigger>
+              <Select.Content align='start'>
+                <Select.Item value='all'>전체</Select.Item>
+                {filterCategories.map((category) => (
+                  <Select.Item
+                    key={category}
+                    value={`category:${category}`}
+                    textValue={category}
+                  >
+                    <StatusBadge
+                      tone={FAQ_CATEGORY_TONES[category] ?? 'neutral'}
                     >
-                      <StatusBadge
-                        tone={FAQ_CATEGORY_TONES[category] ?? 'neutral'}
-                      >
-                        {category}
-                      </StatusBadge>
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select>
-            </div>
+                      {category}
+                    </StatusBadge>
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </Select>
           </div>
-          <p
-            id='faq-search-unavailable'
-            className='text-muted-foreground text-xs'
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            className='h-9 shadow-none'
+            aria-label='카테고리 필터 초기화'
+            onClick={resetFilters}
           >
-            텍스트 검색은 준비 중입니다. 카테고리로 필터링해 주세요.
-          </p>
-          <div className='flex gap-2 @md:ml-auto'>
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              className='h-9 min-w-24 flex-1 shadow-none @md:flex-none'
-              aria-label='검색 조건 초기화'
-              onClick={resetFilters}
-            >
-              초기화
-            </Button>
-            <Button
-              type='submit'
-              disabled
-              size='sm'
-              className='h-9 min-w-24 flex-1 shadow-none @md:flex-none'
-            >
-              검색
-            </Button>
-          </div>
-        </form>
+            초기화
+          </Button>
+        </div>
       </section>
       <section aria-label='FAQ 목록' className='flex min-w-0 flex-col gap-3'>
         <div className='flex flex-col gap-2'>
@@ -235,7 +165,7 @@ export default function FaqManagementPage() {
             </Button>
           </div>
           <ResultCount
-            totalCount={listQuery.data ? filteredFaqs.length : undefined}
+            totalCount={listQuery.data?.totalCount}
             status={
               listQuery.isPending
                 ? 'loading'

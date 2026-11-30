@@ -127,8 +127,10 @@ test.describe('문의 및 신고 실제 API write QA', () => {
     realInquiry.trackCreatedComment(located.item.postId, created.id);
     await expectMutationSuccess(statusResponsePromise);
 
-    await expect(panel.getByText(content, { exact: true })).toBeVisible();
     await expect(input).toHaveValue('');
+    await expect(
+      panel.locator('article').getByText(content, { exact: true })
+    ).toBeVisible();
     await expect(
       panel.getByRole('combobox', { name: '상태 변경' })
     ).toContainText('답변 완료');
@@ -163,7 +165,10 @@ test.describe('문의 및 신고 실제 API write QA', () => {
     await panel.getByRole('button', { name: '대댓글 등록' }).click();
     const created = await responseResult<InquiryComment>(responsePromise);
     realInquiry.trackCreatedComment(located.item.postId, created.id);
-    await expect(panel.getByText(content, { exact: true })).toBeVisible();
+    await expect(panel.getByPlaceholder('댓글을 입력하세요.')).toHaveValue('');
+    await expect(
+      panel.locator('article').getByText(content, { exact: true })
+    ).toBeVisible();
   });
 
   test('[TC-ADM-IR-024] 어드민 댓글 수정을 취소한 뒤 저장한다', async ({
@@ -199,6 +204,7 @@ test.describe('문의 및 신고 실제 API write QA', () => {
     );
     await article.getByRole('button', { name: '저장' }).click();
     await expectMutationSuccess(responsePromise);
+    await expect(article.getByRole('textbox')).toHaveCount(0);
     await expect(panel.getByText(editedContent, { exact: true })).toBeVisible();
     article = inquiryReport.commentArticle(panel, editedContent);
     await expect(article).toContainText(editedContent);
@@ -271,7 +277,8 @@ async function createTrackedUiComment(
   label: string
 ) {
   const content = marker(label);
-  await panel.getByPlaceholder('댓글을 입력하세요.').fill(content);
+  const input = panel.getByPlaceholder('댓글을 입력하세요.');
+  await input.fill(content);
   const responsePromise = mutationResponse(
     page,
     'POST',
@@ -280,7 +287,10 @@ async function createTrackedUiComment(
   await panel.getByRole('button', { name: '댓글 등록' }).click();
   const created = await responseResult<InquiryComment>(responsePromise);
   data.trackCreatedComment(postId, created.id);
-  await expect(panel.getByText(content, { exact: true })).toBeVisible();
+  await expect(input).toHaveValue('');
+  await expect(
+    panel.locator('article').getByText(content, { exact: true })
+  ).toBeVisible();
   const article = await inquiryReport.stableCommentArticle(panel, content);
   return { id: created.id, content, article };
 }
