@@ -1,7 +1,7 @@
 import { axiosInstance } from '@/shared/axios/instance';
 import type { BaseResponse } from '@/shared/types';
 
-import type { Faq, FaqInput, FaqPage, FaqResult } from '@/domains/Faqs/types';
+import type { FaqInput, FaqPage, FaqResult } from '@/domains/Faqs/types';
 
 const FAQ_ENDPOINT = '/v1/admin/support/faq';
 
@@ -10,29 +10,17 @@ function unwrap<T>(response: BaseResponse<T>): T {
   return response.result;
 }
 
-export async function getAdminFaqs(page = 0): Promise<FaqPage> {
+export type AdminFaqListParams = { page?: number; category?: string };
+
+export async function getAdminFaqs(
+  params: AdminFaqListParams = {},
+  signal?: AbortSignal
+): Promise<FaqPage> {
   const { data } = await axiosInstance.get<BaseResponse<FaqPage>>(
     FAQ_ENDPOINT,
-    { params: { page } }
+    { params: { page: 0, ...params }, ...(signal ? { signal } : {}) }
   );
   return unwrap(data);
-}
-
-// hasNext가 끝날 때까지 수집해 정확한 개수와 번호형 페이지네이션에 사용합니다.
-export async function getAllAdminFaqs(): Promise<Faq[]> {
-  const faqs: Faq[] = [];
-  const seen = new Set<number>();
-  for (let page = 0; ; page += 1) {
-    const result = await getAdminFaqs(page);
-    const fresh = result.data.filter((faq) => !seen.has(faq.faqId));
-    for (const faq of fresh) {
-      seen.add(faq.faqId);
-      faqs.push(faq);
-    }
-    if (!result.hasNext) return faqs;
-    if (!fresh.length)
-      throw new Error('FAQ 목록의 다음 페이지를 확인할 수 없습니다.');
-  }
 }
 
 export async function createAdminFaq(input: FaqInput): Promise<FaqResult> {

@@ -11,6 +11,9 @@ export interface Faq {
 
 export interface FaqPage {
   hasNext: boolean;
+  totalPage: number;
+  totalCount: number;
+  currentCount: number;
   data: Faq[];
 }
 

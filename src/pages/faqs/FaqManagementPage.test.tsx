@@ -14,16 +14,17 @@ import type { Faq } from '@/domains/Faqs/types';
 
 import { getUserDetailAPI } from '@/apis';
 import {
+  type AdminFaqListParams,
   createAdminFaq,
   deleteAdminFaq,
-  getAllAdminFaqs,
+  getAdminFaqs,
   updateAdminFaq,
 } from '@/apis/faqs';
 
 import FaqManagementPage from './FaqManagementPage';
 
 vi.mock('@/apis/faqs', () => ({
-  getAllAdminFaqs: vi.fn(),
+  getAdminFaqs: vi.fn(),
   createAdminFaq: vi.fn(),
   updateAdminFaq: vi.fn(),
   deleteAdminFaq: vi.fn(),
@@ -74,6 +75,22 @@ function renderPage(path = '/report/faq', initialEntries = [path]) {
   );
   return { ...result, router };
 }
+function faqPageResult(rows: Faq[], params: AdminFaqListParams = {}) {
+  const matches = params.category
+    ? rows.filter((faq) => faq.faqCategory === params.category)
+    : rows;
+  const currentPage = params.page ?? 0;
+  const data = matches.slice(currentPage * 10, currentPage * 10 + 10);
+  const totalPage = Math.ceil(matches.length / 10);
+  return {
+    data,
+    totalPage,
+    totalCount: matches.length,
+    currentCount: data.length,
+    hasNext: currentPage + 1 < totalPage,
+  };
+}
+
 const detail = () => screen.getByRole('region', { name: 'FAQ 내용' });
 
 test('작성 중 뒤로 가기는 확인하고 계속 작성하면 입력을 보존하며 취소 확정 시 이동한다', async () => {
@@ -150,12 +167,15 @@ test('저장 중 뒤로 가기를 차단하고 저장 완료 후 대기 중 이�
 
 test('2페이지에서 신규 저장 성공 시 이탈 확인 없이 1페이지로 이동한다', async () => {
   const user = userEvent.setup();
-  vi.mocked(getAllAdminFaqs).mockResolvedValue(
-    Array.from({ length: 11 }, (_, index) => ({
-      ...faq,
-      faqId: index + 1,
-      question: `제목 ${index}`,
-    }))
+  vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+    faqPageResult(
+      Array.from({ length: 11 }, (_, index) => ({
+        ...faq,
+        faqId: index + 1,
+        question: `제목 ${index}`,
+      })),
+      params
+    )
   );
   renderPage('/report/faq?page=2');
   await screen.findByRole('button', { name: '제목 10' });
@@ -186,7 +206,9 @@ beforeAll(() => {
 });
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(getAllAdminFaqs).mockResolvedValue([faq]);
+  vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+    faqPageResult([faq], params)
+  );
   vi.mocked(createAdminFaq).mockResolvedValue({ faqId: 24 });
   vi.mocked(updateAdminFaq).mockResolvedValue({ faqId: 23 });
   vi.mocked(deleteAdminFaq).mockResolvedValue({ faqId: 23 });
@@ -229,7 +251,9 @@ test('제목 또는 행 바로 아래에 내용과 수정·삭제가 펼쳐지�
 test.each([undefined, null, ''])(
   '작성자 ID가 %s이면 이름만 표시한다',
   async (encryptedUserId) => {
-    vi.mocked(getAllAdminFaqs).mockResolvedValue([{ ...faq, encryptedUserId }]);
+    vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+      faqPageResult([{ ...faq, encryptedUserId }], params)
+    );
     renderPage();
     expect(await screen.findByText(faq.writer)).toBeInTheDocument();
     expect(
@@ -240,9 +264,9 @@ test.each([undefined, null, ''])(
 
 test('작성자 ID가 있으면 공통 회원 메뉴로 실제 ID를 조회하고 행은 펼치지 않는다', async () => {
   const user = userEvent.setup();
-  vi.mocked(getAllAdminFaqs).mockResolvedValue([
-    { ...faq, encryptedUserId: 'faq-author-id' },
-  ]);
+  vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+    faqPageResult([{ ...faq, encryptedUserId: 'faq-author-id' }], params)
+  );
   vi.mocked(getUserDetailAPI).mockResolvedValue({
     encryptedUserId: 'faq-author-id',
     loginId: 'author',
@@ -286,9 +310,11 @@ test('같은 FAQ의 작성자 ID가 갱신되면 이전 회원 캐시를 비우�
     writer: '변경된 작성자',
     encryptedUserId: 'author-b',
   };
-  vi.mocked(getAllAdminFaqs)
-    .mockResolvedValueOnce([firstAuthor])
-    .mockResolvedValue([nextAuthor]);
+  vi.mocked(getAdminFaqs)
+    .mockImplementationOnce(async (params) =>
+      faqPageResult([firstAuthor], params)
+    )
+    .mockImplementation(async (params) => faqPageResult([nextAuthor], params));
   vi.mocked(getUserDetailAPI).mockImplementation(async (encryptedUserId) => ({
     encryptedUserId,
     loginId: `member-${encryptedUserId}`,
@@ -336,13 +362,16 @@ test('같은 FAQ의 작성자 ID가 갱신되면 이전 회원 캐시를 비우�
 
 test('검색어 입력 없이 카테고리를 즉시 필터링하여 페이지·건수·펼침을 갱신한다', async () => {
   const user = userEvent.setup();
-  vi.mocked(getAllAdminFaqs).mockResolvedValue(
-    Array.from({ length: 12 }, (_, index) => ({
-      ...faq,
-      faqId: index + 1,
-      faqCategory: index === 11 ? '신규 분류' : '계정',
-      question: index === 11 ? '찾을 제목' : `제목 ${index + 1}`,
-    }))
+  vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+    faqPageResult(
+      Array.from({ length: 12 }, (_, index) => ({
+        ...faq,
+        faqId: index + 1,
+        faqCategory: index === 11 ? '신규 분류' : '계정',
+        question: index === 11 ? '찾을 제목' : `제목 ${index + 1}`,
+      })),
+      params
+    )
   );
   renderPage('/report/faq?page=2');
   await user.click(await screen.findByRole('button', { name: '찾을 제목' }));
@@ -375,10 +404,15 @@ test('검색어 입력 없이 카테고리를 즉시 필터링하여 페이지·
 });
 
 test('기존 URL의 검색어·범위로도 검색되지 않고 카테고리만 복원한다', async () => {
-  vi.mocked(getAllAdminFaqs).mockResolvedValue([
-    faq,
-    { ...faq, faqId: 24, faqCategory: '포인트', question: '포인트 FAQ' },
-  ]);
+  vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+    faqPageResult(
+      [
+        faq,
+        { ...faq, faqId: 24, faqCategory: '포인트', question: '포인트 FAQ' },
+      ],
+      params
+    )
+  );
   const { router } = renderPage(
     `/report/faq?${new URLSearchParams({ keyword: '찾을 수 없는 검색어', scope: 'content', category: '계정' })}`
   );
@@ -397,15 +431,15 @@ test('기존 URL의 검색어·범위로도 검색되지 않고 카테고리만 
     await router.navigate('/report/faq?keyword=다른검색&scope=title');
   });
   expect(
-    screen.getByRole('button', { name: faq.question })
+    await screen.findByRole('button', { name: faq.question })
   ).toBeInTheDocument();
   expect(
-    screen.getByRole('button', { name: '포인트 FAQ' })
+    await screen.findByRole('button', { name: '포인트 FAQ' })
   ).toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: '검색' })
   ).not.toBeInTheDocument();
-  expect(getAllAdminFaqs).toHaveBeenCalledTimes(1);
+  expect(getAdminFaqs).toHaveBeenCalledTimes(2);
 });
 
 test('FAQ 작성·수정에서는 기존 카테고리만 선택하고 신규 카테고리를 추가할 수 없다', async () => {
@@ -441,6 +475,42 @@ test('FAQ 작성·수정에서는 기존 카테고리만 선택하고 신규 카
   );
 });
 
+test('조회 조건에만 있는 카테고리는 FAQ 작성 선택지에 추가하지 않는다', async () => {
+  const user = userEvent.setup();
+  renderPage('/report/faq?category=없는분류');
+  await screen.findByText('검색 조건에 해당하는 FAQ가 없습니다.');
+  await user.click(screen.getByRole('button', { name: 'FAQ 작성하기' }));
+  await user.click(screen.getByRole('combobox', { name: /^분류/ }));
+  expect(
+    screen.queryByRole('option', { name: '없는분류' })
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('option', { name: '가입 · 인증' })
+  ).toBeInTheDocument();
+});
+
+test('서버의 전체 건수·페이지 수를 사용하고 선택한 카테고리의 현재 페이지만 요청한다', async () => {
+  vi.mocked(getAdminFaqs).mockResolvedValue({
+    hasNext: true,
+    totalPage: 20,
+    totalCount: 191,
+    currentCount: 1,
+    data: [{ ...faq, faqCategory: '포인트' }],
+  });
+  renderPage('/report/faq?page=8&category=포인트');
+  await screen.findByRole('button', { name: faq.question });
+  const list = screen.getByRole('region', { name: 'FAQ 목록' });
+  expect(within(list).getByRole('status')).toHaveTextContent('191');
+  expect(screen.getByRole('link', { name: '8' })).toHaveAttribute(
+    'aria-current',
+    'page'
+  );
+  expect(getAdminFaqs).toHaveBeenCalledExactlyOnceWith(
+    { page: 7, category: '포인트' },
+    expect.anything()
+  );
+});
+
 test('전체 개수를 표시하고 10개씩 번호형 페이지를 이동하며 선택을 해제한다', async () => {
   const user = userEvent.setup();
   const faqs = Array.from({ length: 25 }, (_, index) => ({
@@ -448,7 +518,9 @@ test('전체 개수를 표시하고 10개씩 번호형 페이지를 이동하며
     faqId: index + 1,
     question: `제목 ${index + 1}`,
   }));
-  vi.mocked(getAllAdminFaqs).mockResolvedValue(faqs);
+  vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+    faqPageResult(faqs, params)
+  );
   renderPage();
   await user.click(await screen.findByRole('button', { name: '제목 1' }));
   const list = screen.getByRole('region', { name: 'FAQ 목록' });
@@ -456,7 +528,9 @@ test('전체 개수를 표시하고 10개씩 번호형 페이지를 이동하며
   expect(screen.getByRole('link', { name: '3' })).toBeInTheDocument();
   await user.click(screen.getByRole('link', { name: '2' }));
   expect(screen.getByTestId('location')).toHaveTextContent('page=2');
-  expect(screen.getByRole('button', { name: '제목 11' })).toBeInTheDocument();
+  expect(
+    await screen.findByRole('button', { name: '제목 11' })
+  ).toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: '제목 1' })
   ).not.toBeInTheDocument();
@@ -464,8 +538,10 @@ test('전체 개수를 표시하고 10개씩 번호형 페이지를 이동하며
     screen.queryByRole('button', { name: 'FAQ 수정' })
   ).not.toBeInTheDocument();
   await user.click(screen.getByRole('link', { name: '3' }));
-  expect(screen.getByRole('button', { name: '제목 25' })).toBeInTheDocument();
-  expect(getAllAdminFaqs).toHaveBeenCalledTimes(1);
+  expect(
+    await screen.findByRole('button', { name: '제목 25' })
+  ).toBeInTheDocument();
+  expect(getAdminFaqs).toHaveBeenCalledTimes(3);
 });
 
 test('작성한 분류·제목·내용을 기존 API 필드로 보내고 목록을 갱신한다', async () => {
@@ -490,7 +566,7 @@ test('작성한 분류·제목·내용을 기존 API 필드로 보내고 목록�
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   );
-  expect(getAllAdminFaqs).toHaveBeenCalledTimes(2);
+  expect(getAdminFaqs).toHaveBeenCalledTimes(2);
 });
 
 test('하단 수정에서 저장 실패 후 입력을 유지하고 재시도 성공 후 상세에 최신 내용을 반영한다', async () => {
@@ -517,9 +593,9 @@ test('하단 수정에서 저장 실패 후 입력을 유지하고 재시도 성
   expect(screen.getByRole('textbox', { name: /^내용/ })).toHaveValue(
     `${faq.answer}\n추가 안내`
   );
-  vi.mocked(getAllAdminFaqs).mockResolvedValue([
-    { ...faq, answer: `${faq.answer}\n추가 안내` },
-  ]);
+  vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+    faqPageResult([{ ...faq, answer: `${faq.answer}\n추가 안내` }], params)
+  );
   await user.click(screen.getByRole('button', { name: '수정사항 저장' }));
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -562,7 +638,7 @@ test('저장 성공 후 조회 실패는 저장 실패와 구분하고 오래된
   const user = userEvent.setup();
   renderPage();
   await openEdit(user);
-  vi.mocked(getAllAdminFaqs).mockRejectedValue(new Error('조회 실패'));
+  vi.mocked(getAdminFaqs).mockRejectedValue(new Error('조회 실패'));
   await user.click(screen.getByRole('button', { name: '수정사항 저장' }));
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -606,7 +682,9 @@ test('삭제 취소는 요청하지 않고 마지막 페이지 항목 삭제 후
     faqId: 100 + index,
     question: `첫 페이지 ${index}`,
   }));
-  vi.mocked(getAllAdminFaqs).mockResolvedValue([...firstPage, faq]);
+  vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+    faqPageResult([...firstPage, faq], params)
+  );
   renderPage('/report/faq?page=2');
   await selectFaq(user);
   await user.click(within(detail()).getByRole('button', { name: 'FAQ 삭제' }));
@@ -615,7 +693,9 @@ test('삭제 취소는 요청하지 않고 마지막 페이지 항목 삭제 후
   );
   expect(deleteAdminFaq).not.toHaveBeenCalled();
   await user.click(within(detail()).getByRole('button', { name: 'FAQ 삭제' }));
-  vi.mocked(getAllAdminFaqs).mockResolvedValue(firstPage);
+  vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
+    faqPageResult(firstPage, params)
+  );
   await user.click(
     within(screen.getByRole('dialog')).getByRole('button', { name: '삭제' })
   );
@@ -644,9 +724,9 @@ test('삭제 실패 시 확인창과 오류를 유지한다', async () => {
 
 test('조회 실패·빈 목록을 구분하고 새로고침으로 복구한다', async () => {
   const user = userEvent.setup();
-  vi.mocked(getAllAdminFaqs)
+  vi.mocked(getAdminFaqs)
     .mockRejectedValueOnce(new Error('서버 오류'))
-    .mockResolvedValue([]);
+    .mockImplementation(async (params) => faqPageResult([], params));
   renderPage();
   expect(await screen.findByRole('alert')).toHaveTextContent(
     '데이터를 불러오지 못했습니다.'

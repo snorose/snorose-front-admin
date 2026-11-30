@@ -20,7 +20,6 @@ import {
   FAQ_CATEGORIES,
   FAQ_CATEGORY_TONES,
 } from '@/domains/Faqs/constants/categories';
-import { FAQ_PAGE_SIZE } from '@/domains/Faqs/constants/pagination';
 import { useFaqs } from '@/domains/Faqs/hooks/useFaqs';
 import type { Faq } from '@/domains/Faqs/types';
 
@@ -36,28 +35,23 @@ export default function FaqManagementPage() {
     handlePageChange,
     handleSearchChange,
   } = useManagePageUrl<FaqFilters>(PAGE_SCHEMA);
-  const { listQuery, saveMutation, deleteMutation } = useFaqs();
+  const { listQuery, saveMutation, deleteMutation, existingCategories } =
+    useFaqs({
+      page: currentPage - 1,
+      ...(filters.category ? { category: filters.category } : {}),
+    });
   const [editor, setEditor] = useState<{ faq: Faq | null } | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Faq | null>(null);
   const [deleteError, setDeleteError] = useState('');
   const isMutating = saveMutation.isPending || deleteMutation.isPending;
-  const allFaqs = listQuery.data ?? [];
-  const categories = [
-    ...new Set([
-      ...FAQ_CATEGORIES,
-      ...allFaqs.map((faq) => faq.faqCategory).filter(Boolean),
-      ...(filters.category ? [filters.category] : []),
-    ]),
-  ];
-  const filteredFaqs = allFaqs.filter(
-    (faq) => !filters.category || faq.faqCategory === filters.category
-  );
-  const totalPage = Math.max(1, Math.ceil(filteredFaqs.length / FAQ_PAGE_SIZE));
-  const faqs = filteredFaqs.slice(
-    (currentPage - 1) * FAQ_PAGE_SIZE,
-    currentPage * FAQ_PAGE_SIZE
-  );
+  const faqs = listQuery.data?.data ?? [];
+  const categories = [...new Set([...FAQ_CATEGORIES, ...existingCategories])];
+  const filterCategories =
+    filters.category && !categories.includes(filters.category)
+      ? [...categories, filters.category]
+      : categories;
+  const totalPage = listQuery.data?.totalPage ?? 0;
   const selectedFaq = listQuery.isSuccess
     ? (faqs.find((faq) => faq.faqId === selectedId) ?? null)
     : null;
@@ -116,7 +110,7 @@ export default function FaqManagementPage() {
               </Select.Trigger>
               <Select.Content align='start'>
                 <Select.Item value='all'>전체</Select.Item>
-                {categories.map((category) => (
+                {filterCategories.map((category) => (
                   <Select.Item
                     key={category}
                     value={`category:${category}`}
@@ -171,7 +165,7 @@ export default function FaqManagementPage() {
             </Button>
           </div>
           <ResultCount
-            totalCount={listQuery.data ? filteredFaqs.length : undefined}
+            totalCount={listQuery.data?.totalCount}
             status={
               listQuery.isPending
                 ? 'loading'
