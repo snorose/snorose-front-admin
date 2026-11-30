@@ -76,6 +76,10 @@ export default function InquiryReportDetailPanel({
   const createComment = useCreateInquiryComment(postId);
   const updateComment = useUpdateInquiryComment(postId);
   const deleteComment = useDeleteInquiryComment(postId);
+  const isCommentPending =
+    createComment.isPending ||
+    updateComment.isPending ||
+    deleteComment.isPending;
 
   const detail = detailData;
   const comments = commentsData?.data ?? [];
@@ -120,6 +124,7 @@ export default function InquiryReportDetailPanel({
 
   const handleCommentSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isCommentPending) return;
 
     const trimmedComment = commentInput.trim();
     if (!trimmedComment) return;
@@ -131,23 +136,16 @@ export default function InquiryReportDetailPanel({
         content: trimmedComment,
       },
       {
-        onSuccess: async () => {
+        onSuccess: () => {
           setCommentInput('');
           setReplyParentId(null);
-
-          if (currentStatus === 'COMPLETED') return;
-
-          try {
-            await onStatusChange(detail.inquiryId, 'COMPLETED');
-          } catch {
-            // 상태 변경 오류는 useUpdateInquiryStatus에서 안내한다.
-          }
         },
       }
     );
   };
 
   const handleReplyStart = (commentId: number) => {
+    if (isCommentPending) return;
     setReplyParentId((prev) => (prev === commentId ? null : commentId));
   };
 
@@ -156,7 +154,7 @@ export default function InquiryReportDetailPanel({
   };
 
   const handleCommentEditStart = (comment: InquiryComment) => {
-    if (!canManageComment(comment)) return;
+    if (isCommentPending || !canManageComment(comment)) return;
 
     setEditingCommentId(comment.id);
     setEditingCommentValue(comment.content);
@@ -168,6 +166,7 @@ export default function InquiryReportDetailPanel({
   };
 
   const handleCommentEditSubmit = (commentId: number) => {
+    if (isCommentPending) return;
     const editingComment = findComment(comments, commentId);
     if (!editingComment || !canManageComment(editingComment)) return;
 
@@ -187,6 +186,7 @@ export default function InquiryReportDetailPanel({
   };
 
   const handleCommentDelete = (commentId: number) => {
+    if (isCommentPending) return;
     const targetComment = findComment(comments, commentId);
     if (!targetComment || !canManageComment(targetComment)) return;
 
@@ -214,6 +214,7 @@ export default function InquiryReportDetailPanel({
         </div>
         <div className='col-span-2 row-start-2 flex min-w-0 flex-wrap items-center gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-1'>
           <InquiryStatusSelect
+            disabled={isCommentPending}
             inquiryId={detail.inquiryId}
             status={currentStatus}
             title={detail.title}
@@ -383,6 +384,7 @@ export default function InquiryReportDetailPanel({
                 key={comment.id}
                 comment={comment}
                 depth={0}
+                disabled={isCommentPending}
                 editingCommentId={editingCommentId}
                 editingCommentValue={editingCommentValue}
                 replyParentId={replyParentId}
@@ -421,6 +423,7 @@ export default function InquiryReportDetailPanel({
             </div>
           )}
           <Textarea
+            disabled={isCommentPending}
             aria-label={replyParentComment ? '대댓글 작성' : '댓글 작성'}
             aria-describedby={commentDescriptionId}
             value={commentInput}
@@ -441,7 +444,7 @@ export default function InquiryReportDetailPanel({
             <Button
               type='submit'
               size='sm'
-              disabled={!isCommentInputValid || createComment.isPending}
+              disabled={!isCommentInputValid || isCommentPending}
             >
               {replyParentComment ? '대댓글 등록' : '댓글 등록'}
             </Button>

@@ -29,12 +29,13 @@ const comment: InquiryComment = {
   children: [],
 };
 
-function renderComment(value = comment) {
+function renderComment(value = comment, disabled = false) {
   const onReplyStart = vi.fn();
   render(
     <MemoryRouter>
       <ul>
         <InquiryCommentItem
+          disabled={disabled}
           comment={value}
           depth={0}
           editingCommentId={null}
@@ -118,4 +119,41 @@ test('탈퇴한 댓글 작성자는 ID가 있어도 탈퇴 배지만 표시한�
   expect(screen.getByText('탈퇴')).toBeInTheDocument();
   expect(screen.queryByText(comment.userDisplay)).not.toBeInTheDocument();
   expect(getUserDetailAPI).not.toHaveBeenCalled();
+});
+
+test('다른 관리자의 답변도 관리자 배지를 표시하고 수정·삭제 메뉴는 제공하지 않는다', () => {
+  renderComment({ ...comment, userRoleId: 4, isWriter: false });
+  expect(screen.getByText('관리자', { exact: true })).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: /댓글 메뉴 열기$/ })
+  ).not.toBeInTheDocument();
+});
+
+test('댓글 작성자 본인 여부만으로 일반 회원을 관리자로 표시하지 않는다', () => {
+  renderComment({ ...comment, userRoleId: 2, isWriter: true });
+  expect(screen.queryByText('관리자', { exact: true })).not.toBeInTheDocument();
+});
+
+test('댓글 처리 중에는 본문과 대댓글의 관리 메뉴 및 답글 버튼을 잠근다', async () => {
+  const { onReplyStart } = renderComment(
+    {
+      ...comment,
+      isWriter: true,
+      children: [
+        { ...comment, id: 2, isWriter: true, userDisplay: '대댓글 작성자' },
+      ],
+    },
+    true
+  );
+  for (const button of screen.getAllByRole('button', {
+    name: /댓글 메뉴 열기$/,
+  })) {
+    expect(button).toBeDisabled();
+  }
+  const replyButton = screen.getByRole('button', {
+    name: /댓글에 대댓글 작성$/,
+  });
+  expect(replyButton).toBeDisabled();
+  await userEvent.setup().click(replyButton);
+  expect(onReplyStart).not.toHaveBeenCalled();
 });

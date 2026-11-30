@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { InquiryDetail, InquiryListItem } from '@/shared/types';
 
 import {
+  useDeleteInquiryComment,
   useInquiryComments,
   useInquiryDetail,
   useInquiryList,
@@ -31,7 +32,7 @@ vi.mock('@/domains/InquiryReport/hooks', () => ({
   useInquiryComments: vi.fn(),
   useCreateInquiryComment: () => ({ isPending: false }),
   useUpdateInquiryComment: () => ({}),
-  useDeleteInquiryComment: () => ({}),
+  useDeleteInquiryComment: vi.fn(),
 }));
 
 const item: InquiryListItem = {
@@ -74,6 +75,9 @@ function listPage(data: InquiryListItem[]) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(useDeleteInquiryComment).mockReturnValue({
+    isPending: false,
+  } as ReturnType<typeof useDeleteInquiryComment>);
   vi.mocked(useInquiryList).mockReturnValue({
     data: listPage([item]),
     isLoading: false,
@@ -96,6 +100,24 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('문의·신고 공통 복사 UI', () => {
+  test('댓글 삭제와 상태 갱신 중에는 신규 댓글 등록과 상태 변경을 잠근다', () => {
+    vi.mocked(useDeleteInquiryComment).mockReturnValue({
+      isPending: true,
+    } as ReturnType<typeof useDeleteInquiryComment>);
+    render(
+      <MemoryRouter>
+        <InquiryReportDetailPanel
+          postId={123}
+          onClose={vi.fn()}
+          onStatusChange={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('textbox', { name: '댓글 작성' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '댓글 등록' })).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: '상태 변경' })).toBeDisabled();
+  });
+
   test('댓글 조회 실패를 빈 목록과 구분하고 다시 조회할 수 있다', async () => {
     const refetch = vi.fn();
     vi.mocked(useInquiryComments).mockReturnValue({

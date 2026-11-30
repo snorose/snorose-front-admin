@@ -12,6 +12,24 @@ beforeAll(() => {
 });
 
 describe('InquiryStatusSelect', () => {
+  test('댓글 처리 중에는 상태 변경을 시작할 수 없다', async () => {
+    const onStatusChange = vi.fn();
+    render(
+      <InquiryStatusSelect
+        disabled
+        inquiryId={1}
+        status='COMPLETED'
+        title='문의 제목'
+        onStatusChange={onStatusChange}
+      />
+    );
+    const select = screen.getByRole('combobox', { name: '상태 변경' });
+    expect(select).toBeDisabled();
+    await userEvent.setup().click(select);
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+    expect(onStatusChange).not.toHaveBeenCalled();
+  });
+
   test('철회된 항목은 이용자 철회로 표시하고 관리자 변경 옵션에는 추가하지 않는다', async () => {
     const user = userEvent.setup();
     render(
