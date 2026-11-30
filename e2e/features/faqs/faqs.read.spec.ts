@@ -1,10 +1,11 @@
 import type { Request, Response } from '@playwright/test';
 
+import type { FaqPage } from '../../../src/domains/Faqs/types';
 import { formatDateTimeToMinutes } from '../../../src/shared/utils/date-time-formatter';
 import { expect, test } from './faqs.fixture';
 
 test.describe('FAQ 실제 API read QA', () => {
-  test('[TC-ADM-FAQ-016] 텍스트 검색은 비활성화하고 카테고리는 즉시 적용·복원·초기화한다', async ({
+  test('[TC-ADM-FAQ-016] 검색어 입력 없이 카테고리를 즉시 적용·복원·초기화한다', async ({
     page,
     faqPage,
     faqApi,
@@ -13,26 +14,36 @@ test.describe('FAQ 실제 API read QA', () => {
     const all = (await faqApi.all()).map(({ faq }) => faq);
     const first = all.find((faq) => faq.faqCategory);
     test.skip(!first, '분류가 있는 FAQ가 1건 이상 필요합니다.');
-    const search = page.getByLabel('게시글 검색', { exact: true });
-    await expect(search).toBeDisabled();
+    await expect(page.getByRole('textbox')).toHaveCount(0);
     await expect(
       page.getByRole('combobox', { name: '게시글 검색 범위', exact: true })
-    ).toBeDisabled();
+    ).toHaveCount(0);
     await expect(
       page.getByRole('button', { name: '검색', exact: true })
-    ).toBeDisabled();
+    ).toHaveCount(0);
     const category = page.getByRole('combobox', {
       name: '카테고리',
       exact: true,
     });
     await expect(category).toBeEnabled();
     await category.click();
+    const categoryResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        response.request().method() === 'GET' &&
+        url.pathname === '/v1/admin/support/faq' &&
+        url.searchParams.get('category') === first!.faqCategory &&
+        url.searchParams.get('page') === '0'
+      );
+    });
     await page
       .getByRole('option', { name: first!.faqCategory, exact: true })
       .click();
+    const filtered = await expectSuccess(await categoryResponse);
     const expected = all.filter(
       (faq) => faq.faqCategory === first!.faqCategory
     );
+    expect(filtered.totalCount).toBe(expected.length);
     await expect(faqPage.rows).toHaveCount(Math.min(expected.length, 10));
     await expect(page.getByRole('status')).toHaveText(
       new RegExp(`총\\s*${expected.length}\\s*건`)
@@ -41,12 +52,12 @@ test.describe('FAQ 실제 API read QA', () => {
       `/report/faq?${new URLSearchParams({ keyword: '__ignored_keyword__', scope: 'title', category: first!.faqCategory })}`
     );
     await expect(faqPage.rows).toHaveCount(Math.min(expected.length, 10));
-    await expect(search).toHaveValue('');
+    await expect(page.getByRole('textbox')).toHaveCount(0);
     await expect(category).toHaveText(first!.faqCategory);
     await page.reload();
     await expect(faqPage.rows).toHaveCount(Math.min(expected.length, 10));
     await page
-      .getByRole('button', { name: '검색 조건 초기화', exact: true })
+      .getByRole('button', { name: '카테고리 필터 초기화', exact: true })
       .click();
     await expect(category).toHaveText('전체');
     await expect(faqPage.rows).toHaveCount(Math.min(all.length, 10));
@@ -212,7 +223,7 @@ test.describe('FAQ 실제 API read QA', () => {
     expect(writes).toHaveLength(0);
   });
 
-  test('[TC-ADM-FAQ-008] 잘못된 페이지를 보정하고 새로고침으로 전체 목록을 재조회한다', async ({
+  test('[TC-ADM-FAQ-008] 잘못된 페이지를 보정하고 새로고침으로 현재 페이지를 재조회한다', async ({
     page,
     faqPage,
     faqApi,
@@ -231,10 +242,11 @@ test.describe('FAQ 실제 API read QA', () => {
   });
 
   test('[TC-ADM-FAQ-010] 작성자 ID가 있으면 공통 회원 메뉴를 표시하고 없으면 이름만 표시한다', async ({
+    page,
     faqPage,
     faqApi,
   }) => {
-    await expectSuccess(await faqPage.goto());
+    const displayed = await expectSuccess(await faqPage.goto());
     const all = await faqApi.all();
     for (const [index, { faq }] of all.slice(0, 10).entries()) {
       const writerCell = faqPage.rows.nth(index).getByRole('cell').nth(3);
@@ -245,6 +257,33 @@ test.describe('FAQ 실제 API read QA', () => {
         faq.encryptedUserId?.trim() ? 1 : 0
       );
       await expect(writerCell.getByRole('link')).toHaveCount(0);
+    }
+    const author = displayed.data.find((faq) => faq.encryptedUserId?.trim());
+    if (author) {
+      const row = faqPage.row(author.faqId);
+      await row.getByRole('cell').nth(3).getByRole('button').click();
+      const memberResponse = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'GET' &&
+          new URL(response.url()).pathname.startsWith('/v1/admin/users/')
+      );
+      await page
+        .getByRole('menuitem', { name: '회원 정보', exact: true })
+        .click();
+      const response = await memberResponse;
+      expect(new URL(response.url()).pathname).toBe(
+        new URL(`/v1/admin/users/${author.encryptedUserId}`, response.url())
+          .pathname
+      );
+      expect(response.status()).toBe(200);
+      const body = await response.json();
+      expect(body.isSuccess).toBe(true);
+      await expect(
+        page.getByRole('dialog', { name: '회원 정보', exact: true })
+      ).toBeVisible();
+      await expect(
+        row.getByRole('button', { name: 'FAQ 수정', exact: true })
+      ).toHaveCount(0);
     }
   });
 
@@ -320,9 +359,46 @@ function isFaqWrite(request: Request) {
     ) && ['POST', 'PATCH', 'DELETE'].includes(request.method())
   );
 }
-async function expectSuccess(response: Response) {
+async function expectSuccess(response: Response): Promise<FaqPage> {
   expect(response.status(), `${response.request().method()} API 상태`).toBe(
     200
   );
-  expect((await response.json()).isSuccess).toBe(true);
+  const body = await response.json();
+  expect(body.isSuccess).toBe(true);
+  return body.result as FaqPage;
 }
+
+test('[TC-ADM-FAQ-015] 작성·수정에서 기존 카테고리만 선택할 수 있고 신규 추가 UI는 없다', async ({
+  page,
+  faqPage,
+  faqApi,
+}) => {
+  const existing = (await faqApi.all())[0]?.faq;
+  test.skip(!existing, '수정 화면을 확인할 기존 FAQ가 필요합니다.');
+  await faqPage.goto();
+  await faqPage.openCreate();
+  await faqPage.editor.getByRole('combobox', { name: /^분류/ }).click();
+  await expect(
+    page.getByRole('option', { name: '신규 카테고리 추가', exact: true })
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('option', { name: '가입 · 인증', exact: true })
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await faqPage.editor
+    .getByRole('button', { name: '취소', exact: true })
+    .click();
+  await faqPage.openEdit(existing!);
+  const select = faqPage.editor.getByRole('combobox', { name: /^분류/ });
+  await expect(select).toHaveText(existing!.faqCategory);
+  await select.click();
+  await expect(
+    page.getByRole('option', { name: '신규 카테고리 추가', exact: true })
+  ).toHaveCount(0);
+  await page
+    .getByRole('option', { name: existing!.faqCategory, exact: true })
+    .click();
+  await expect(
+    faqPage.editor.getByRole('group', { name: '새로 추가한 카테고리' })
+  ).toHaveCount(0);
+});

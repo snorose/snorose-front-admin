@@ -102,7 +102,7 @@ test('[TC-ADM-IR-029] 검색 패널 안의 필터를 즉시 적용하고 학번�
     await form.getByRole('button', { name: '검색', exact: true }).click();
     const result = await searchResponse;
     expect(result.status()).toBe(200);
-    expect(new URL(result.url()).searchParams.has('status')).toBe(false);
+    expect(new URL(result.url()).searchParams.get('status')).toBe(item.status);
     await expect(
       inquiryReport.table
         .getByRole('cell', { name: item.title, exact: true })
