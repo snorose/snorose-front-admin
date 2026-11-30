@@ -403,109 +403,33 @@ test('기존 URL의 검색어·범위로도 검색되지 않고 카테고리만 
   expect(getAllAdminFaqs).toHaveBeenCalledTimes(1);
 });
 
-test('신규 카테고리 팝업은 빈 값·중복·전체를 거부하고 확인 후 선택하여 FAQ와 함께 저장한다', async () => {
+test('FAQ 작성·수정에서는 기존 카테고리만 선택하고 신규 카테고리를 추가할 수 없다', async () => {
   const user = userEvent.setup();
   renderPage();
   await screen.findByRole('button', { name: faq.question });
   await user.click(screen.getByRole('button', { name: 'FAQ 작성하기' }));
-  await user.type(screen.getByLabelText(/^제목/), '신규 카테고리 제목');
-  await user.type(
-    screen.getByRole('textbox', { name: /^내용/ }),
-    '새로운 안내'
-  );
   await user.click(screen.getByRole('combobox', { name: /^분류/ }));
-  await user.click(screen.getByRole('option', { name: '신규 카테고리 추가' }));
-  const popup = screen.getByRole('dialog', { name: '신규 카테고리 추가' });
-  const input = within(popup).getByLabelText(/카테고리 이름/);
-  const confirm = within(popup).getByRole('button', { name: '확인' });
-  await user.click(confirm);
-  expect(within(popup).getByRole('alert')).toHaveTextContent('이름을 입력');
-  await user.type(input, ' 계정 ');
-  await user.click(confirm);
-  expect(within(popup).getByRole('alert')).toHaveTextContent('이미 있는');
-  await user.clear(input);
-  await user.type(input, '전체');
-  await user.click(confirm);
-  expect(within(popup).getByRole('alert')).toHaveTextContent('조회용');
-  await user.clear(input);
-  await user.type(input, '  새 카테고리  ');
-  await user.click(confirm);
-  expect(screen.getByRole('combobox', { name: /^분류/ })).toHaveTextContent(
-    '새 카테고리'
-  );
-  expect(createAdminFaq).not.toHaveBeenCalled();
+  expect(
+    screen.queryByRole('option', { name: '신규 카테고리 추가' })
+  ).not.toBeInTheDocument();
+  expect(screen.getByRole('option', { name: '계정' })).toBeInTheDocument();
+  await user.click(screen.getByRole('option', { name: '시험후기' }));
+  await user.type(screen.getByLabelText(/^제목/), '기존 카테고리 안내');
+  await user.type(screen.getByRole('textbox', { name: /^내용/ }), '안내 내용');
   await user.click(screen.getByRole('button', { name: 'FAQ 등록' }));
   await waitFor(() =>
     expect(createAdminFaq).toHaveBeenCalledWith({
-      category: '새 카테고리',
-      question: '신규 카테고리 제목',
-      answer: '새로운 안내',
-    })
-  );
-});
-
-test('새 카테고리 칩을 X로 삭제하면 선택을 해제하고 입력을 보존하며 다른 분류로 저장할 수 있다', async () => {
-  const user = userEvent.setup();
-  renderPage();
-  await openEdit(user);
-  await user.click(screen.getByRole('combobox', { name: /^분류/ }));
-  await user.click(screen.getByRole('option', { name: '신규 카테고리 추가' }));
-  const popup = screen.getByRole('dialog', { name: '신규 카테고리 추가' });
-  await user.type(
-    within(popup).getByLabelText(/카테고리 이름/),
-    '새 임시 카테고리'
-  );
-  await user.click(within(popup).getByRole('button', { name: '확인' }));
-  const chip = screen.getByRole('group', { name: '새로 추가한 카테고리' });
-  await user.click(
-    within(chip).getByRole('button', { name: '새 임시 카테고리 카테고리 삭제' })
-  );
-  expect(
-    screen.queryByRole('group', { name: '새로 추가한 카테고리' })
-  ).not.toBeInTheDocument();
-  const category = screen.getByRole('combobox', { name: /^분류/ });
-  expect(category).toHaveTextContent('분류를 선택해 주세요.');
-  expect(category).toHaveFocus();
-  expect(screen.getByLabelText(/^제목/)).toHaveValue(faq.question);
-  expect(screen.getByRole('textbox', { name: /^내용/ })).toHaveValue(
-    faq.answer
-  );
-  expect(deleteAdminFaq).not.toHaveBeenCalled();
-  expect(updateAdminFaq).not.toHaveBeenCalled();
-  await user.click(screen.getByRole('button', { name: '수정사항 저장' }));
-  expect(screen.getByRole('alert')).toHaveTextContent(
-    '분류, 제목, 내용을 모두 입력'
-  );
-  await user.click(category);
-  expect(
-    screen.queryByRole('option', { name: '새 임시 카테고리' })
-  ).not.toBeInTheDocument();
-  await user.click(screen.getByRole('option', { name: '시험후기' }));
-  await user.click(screen.getByRole('button', { name: '수정사항 저장' }));
-  await waitFor(() =>
-    expect(updateAdminFaq).toHaveBeenCalledWith(faq.faqId, {
       category: '시험후기',
-      question: faq.question,
-      answer: faq.answer,
+      question: '기존 카테고리 안내',
+      answer: '안내 내용',
     })
   );
-});
-
-test('카테고리 추가를 취소하면 기존 분류와 입력을 유지한다', async () => {
-  const user = userEvent.setup();
-  renderPage();
   await openEdit(user);
   await user.click(screen.getByRole('combobox', { name: /^분류/ }));
-  await user.click(screen.getByRole('option', { name: '신규 카테고리 추가' }));
-  const popup = screen.getByRole('dialog', { name: '신규 카테고리 추가' });
-  await user.type(
-    within(popup).getByLabelText(/카테고리 이름/),
-    '취소한 카테고리'
-  );
-  await user.click(within(popup).getByRole('button', { name: '취소' }));
-  expect(screen.getByRole('combobox', { name: /^분류/ })).toHaveTextContent(
-    '계정'
-  );
+  expect(
+    screen.queryByRole('option', { name: '신규 카테고리 추가' })
+  ).not.toBeInTheDocument();
+  await user.click(screen.getByRole('option', { name: '계정' }));
   expect(screen.getByLabelText(/^제목/)).toHaveValue(faq.question);
   expect(screen.getByRole('textbox', { name: /^내용/ })).toHaveValue(
     faq.answer
@@ -545,7 +469,7 @@ test('작성한 분류·제목·내용을 기존 API 필드로 보내고 목록�
   await screen.findByRole('button', { name: faq.question });
   await user.click(screen.getByRole('button', { name: 'FAQ 작성하기' }));
   await user.click(screen.getByRole('combobox', { name: /분류/ }));
-  expect(screen.getAllByRole('option')).toHaveLength(8);
+  expect(screen.getAllByRole('option')).toHaveLength(7);
   await user.click(screen.getByRole('option', { name: '가입 · 인증' }));
   await user.type(screen.getByLabelText(/^제목/), ' 새 제목 ');
   const answer = '첫 줄\n\nhttps://example.com/help';
