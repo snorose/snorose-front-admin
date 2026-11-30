@@ -334,7 +334,7 @@ test('같은 FAQ의 작성자 ID가 갱신되면 이전 회원 캐시를 비우�
   );
 });
 
-test('텍스트 검색은 비활성화하고 카테고리는 즉시 필터링하여 페이지·건수·펼침을 갱신한다', async () => {
+test('검색어 입력 없이 카테고리를 즉시 필터링하여 페이지·건수·펼침을 갱신한다', async () => {
   const user = userEvent.setup();
   vi.mocked(getAllAdminFaqs).mockResolvedValue(
     Array.from({ length: 12 }, (_, index) => ({
@@ -346,11 +346,13 @@ test('텍스트 검색은 비활성화하고 카테고리는 즉시 필터링하
   );
   renderPage('/report/faq?page=2');
   await user.click(await screen.findByRole('button', { name: '찾을 제목' }));
-  expect(screen.getByLabelText('게시글 검색')).toBeDisabled();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(
-    screen.getByRole('combobox', { name: '게시글 검색 범위' })
-  ).toBeDisabled();
-  expect(screen.getByRole('button', { name: '검색' })).toBeDisabled();
+    screen.queryByRole('combobox', { name: '게시글 검색 범위' })
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: '검색' })
+  ).not.toBeInTheDocument();
   const category = screen.getByRole('combobox', { name: '카테고리' });
   expect(category).toBeEnabled();
   await user.click(category);
@@ -365,13 +367,14 @@ test('텍스트 검색은 비활성화하고 카테고리는 즉시 필터링하
   expect(
     screen.queryByRole('button', { name: '제목 11' })
   ).not.toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: '검색 조건 초기화' }));
+  await user.click(
+    screen.getByRole('button', { name: '카테고리 필터 초기화' })
+  );
   expect(within(list).getByRole('status')).toHaveTextContent('12');
   expect(category).toHaveTextContent('전체');
 });
 
 test('기존 URL의 검색어·범위로도 검색되지 않고 카테고리만 복원한다', async () => {
-  const user = userEvent.setup();
   vi.mocked(getAllAdminFaqs).mockResolvedValue([
     faq,
     { ...faq, faqId: 24, faqCategory: '포인트', question: '포인트 FAQ' },
@@ -380,10 +383,10 @@ test('기존 URL의 검색어·범위로도 검색되지 않고 카테고리만 
     `/report/faq?${new URLSearchParams({ keyword: '찾을 수 없는 검색어', scope: 'content', category: '계정' })}`
   );
   await screen.findByRole('button', { name: faq.question });
-  expect(screen.getByLabelText('게시글 검색')).toHaveValue('');
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(
-    screen.getByRole('combobox', { name: '게시글 검색 범위' })
-  ).toHaveTextContent('제목+내용');
+    screen.queryByRole('combobox', { name: '게시글 검색 범위' })
+  ).not.toBeInTheDocument();
   expect(screen.getByRole('combobox', { name: '카테고리' })).toHaveTextContent(
     '계정'
   );
@@ -399,7 +402,9 @@ test('기존 URL의 검색어·범위로도 검색되지 않고 카테고리만 
   expect(
     screen.getByRole('button', { name: '포인트 FAQ' })
   ).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: '검색' }));
+  expect(
+    screen.queryByRole('button', { name: '검색' })
+  ).not.toBeInTheDocument();
   expect(getAllAdminFaqs).toHaveBeenCalledTimes(1);
 });
 
