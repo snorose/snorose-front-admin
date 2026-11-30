@@ -13,7 +13,10 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { InquiryListItem } from '@/shared/types';
 
-import { getAdminInquiriesAPI } from '@/apis/inquiries';
+import {
+  type AdminInquiryListParams,
+  getAdminInquiriesAPI,
+} from '@/apis/inquiries';
 
 import InquiryReportPage from './InquiryReportPage';
 
@@ -67,50 +70,95 @@ beforeAll(() => {
   HTMLElement.prototype.scrollIntoView = () => undefined;
 });
 
+function makeInquiries(): InquiryListItem[] {
+  return Array.from({ length: 12 }, (_, index) => ({
+    postId: index + 1,
+    title: `문의 ${index + 1}`,
+    encryptedUserId: 'user',
+    userLoginId: `user-${index + 1}`,
+    createdAt: '2026-10-10T12:00:00',
+    updatedAt: null,
+    isEdited: false,
+    status: 'PENDING',
+    group: 'INQUIRY',
+    subGroup: 'ETC_INQUIRY',
+  }));
+}
+
+function listPage(
+  rows: InquiryListItem[],
+  params: AdminInquiryListParams = {}
+) {
+  const filtered = rows.filter(
+    (row) =>
+      (!params.group || row.group === params.group) &&
+      (!params.status || row.status === params.status) &&
+      (!params.subGroup || row.subGroup === params.subGroup)
+  );
+  const page = params.page ?? 0;
+  const data = filtered.slice(page * 10, page * 10 + 10);
+  const totalPage = Math.ceil(filtered.length / 10);
+  return {
+    hasNext: page + 1 < totalPage,
+    totalPage,
+    totalCount: filtered.length,
+    currentCount: data.length,
+    data,
+  };
+}
+
 beforeEach(() => {
-  vi.mocked(getAdminInquiriesAPI).mockResolvedValue({
-    hasNext: false,
-    data: Array.from(
-      { length: 12 },
-      (_, index): InquiryListItem => ({
-        postId: index + 1,
-        title: `문의 ${index + 1}`,
-        encryptedUserId: 'user',
-        userLoginId: `user-${index + 1}`,
-        createdAt: '2026-10-10T12:00:00',
-        updatedAt: null,
-        isEdited: false,
-        status: 'PENDING',
-        group: 'INQUIRY',
-        subGroup: 'ETC_INQUIRY',
-      })
-    ),
-  });
+  vi.mocked(getAdminInquiriesAPI).mockImplementation(async (params) =>
+    listPage(makeInquiries(), params)
+  );
 });
 
 describe('문의·신고 어드민 바로가기', () => {
+  test('현재 페이지의 항목 수 대신 서버 전체 페이지 수로 페이지네이션을 유지한다', async () => {
+    vi.mocked(getAdminInquiriesAPI).mockResolvedValue({
+      hasNext: true,
+      totalPage: 20,
+      totalCount: 191,
+      currentCount: 1,
+      data: [makeInquiries()[0]],
+    });
+    renderPage('/report/inquiry?page=8');
+    await screen.findByText('user-1');
+    expect(screen.getByLabelText('현재 URL')).toHaveTextContent('page=8');
+    expect(screen.getByRole('link', { name: '8' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(getAdminInquiriesAPI).toHaveBeenCalledExactlyOnceWith(
+      { page: 7 },
+      expect.anything()
+    );
+  });
+
   test('검색 영역 안의 필터는 즉시 적용하고 미적용 검색어는 검색 버튼으로 서버에 전달한다', async () => {
     const user = userEvent.setup();
-    const original = await getAdminInquiriesAPI();
+    const original = makeInquiries();
     const report: InquiryListItem = {
-      ...original.data[11],
+      ...original[11],
       status: 'WITHDRAWN',
       group: 'REPORT',
       subGroup: 'USER_REPORT',
     };
-    const rows = [...original.data.slice(0, 11), report];
-    vi.mocked(getAdminInquiriesAPI).mockImplementation(async (params) => ({
-      hasNext: false,
-      data: params?.searchKey
-        ? [
-            {
-              ...report,
-              title: '학번 검색으로 찾은 신고',
-              userLoginId: 'searched-user',
-            },
-          ]
-        : rows.filter((row) => !params?.group || row.group === params.group),
-    }));
+    const rows = [...original.slice(0, 11), report];
+    vi.mocked(getAdminInquiriesAPI).mockImplementation(async (params) =>
+      listPage(
+        params?.searchKey
+          ? [
+              {
+                ...report,
+                title: '학번 검색으로 찾은 신고',
+                userLoginId: 'searched-user',
+              },
+            ]
+          : rows,
+        params
+      )
+    );
     renderPage('/report/inquiry?page=2&postId=12');
     await screen.findByText('user-12');
     const form = screen.getByRole('form', { name: '문의 및 신고 검색' });
@@ -128,16 +176,20 @@ describe('문의·신고 어드민 바로가기', () => {
     expect(screen.getByLabelText('현재 URL')).not.toHaveTextContent(
       'searchKey='
     );
-    const count = vi.mocked(getAdminInquiriesAPI).mock.calls.length;
     await user.click(within(form).getByRole('combobox', { name: '답변여부' }));
     await user.click(screen.getByRole('option', { name: '이용자 철회' }));
-    expect(getAdminInquiriesAPI).toHaveBeenCalledTimes(count);
-    expect(screen.getByText('user-12')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(getAdminInquiriesAPI).toHaveBeenLastCalledWith(
+        { page: 0, group: 'REPORT', status: 'WITHDRAWN' },
+        expect.anything()
+      )
+    );
+    expect(await screen.findByText('user-12')).toBeInTheDocument();
     expect(screen.getByLabelText('현재 URL')).toHaveTextContent('page=1');
     await user.click(within(form).getByRole('button', { name: '검색' }));
     expect(await screen.findByText('searched-user')).toBeInTheDocument();
     expect(getAdminInquiriesAPI).toHaveBeenLastCalledWith(
-      { searchKey: '20260000', group: 'REPORT', page: 0 },
+      { searchKey: '20260000', group: 'REPORT', status: 'WITHDRAWN', page: 0 },
       expect.anything()
     );
     expect(screen.getByLabelText('현재 URL')).toHaveTextContent(
@@ -202,10 +254,8 @@ describe('문의·신고 어드민 바로가기', () => {
 
   test('철회 항목을 표시하고 이용자 철회 필터 선택 시 첫 페이지에서 해당 항목만 조회한다', async () => {
     const user = userEvent.setup();
-    const originalResponse = await getAdminInquiriesAPI();
-    vi.mocked(getAdminInquiriesAPI).mockResolvedValue({
-      ...originalResponse,
-      data: originalResponse.data.map((item) =>
+    const rows = makeInquiries().map(
+      (item): InquiryListItem =>
         item.postId === 12
           ? {
               ...item,
@@ -214,8 +264,10 @@ describe('문의·신고 어드민 바로가기', () => {
               status: 'WITHDRAWN',
             }
           : item
-      ),
-    });
+    );
+    vi.mocked(getAdminInquiriesAPI).mockImplementation(async (params) =>
+      listPage(rows, params)
+    );
     renderPage('/report/inquiry?page=2');
     await screen.findByText('user-12');
     expect(
@@ -228,7 +280,7 @@ describe('문의·신고 어드민 바로가기', () => {
     expect(screen.getByLabelText('현재 URL')).toHaveTextContent(
       '/report/inquiry?page=1'
     );
-    expect(screen.getByText('user-12')).toBeInTheDocument();
+    expect(await screen.findByText('user-12')).toBeInTheDocument();
     expect(screen.queryByText('user-1')).not.toBeInTheDocument();
     expect(screen.queryByText('user-11')).not.toBeInTheDocument();
 

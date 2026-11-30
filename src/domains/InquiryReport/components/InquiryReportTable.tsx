@@ -79,8 +79,6 @@ const STATUS_OPTIONS = [
   // { label: '보류', value: 'HOLD' },
 ] as const;
 
-const PAGE_SIZE = 10;
-
 type GroupFilter = InquiryGroup | 'ALL';
 type StatusFilter = (typeof STATUS_OPTIONS)[number]['value'];
 type SubGroupFilter = InquirySubGroup | 'ALL';
@@ -113,12 +111,11 @@ export default function InquiryReportTable({
   }, [groupFilter]);
 
   const { data, isLoading, isError, refetch } = useInquiryList({
+    page: currentPage - 1,
     ...(searchKey ? { searchKey } : {}),
     ...(groupFilter !== 'ALL' ? { group: groupFilter } : {}),
-    // 기존 ETC와 ETC_INQUIRY를 함께 표시해야 하므로 기타 문의는 클라이언트에서 합칩니다.
-    ...(subGroupFilter !== 'ALL' && subGroupFilter !== 'ETC_INQUIRY'
-      ? { subGroup: subGroupFilter }
-      : {}),
+    ...(subGroupFilter !== 'ALL' ? { subGroup: subGroupFilter } : {}),
+    ...(statusFilter !== 'ALL' ? { status: statusFilter } : {}),
   });
 
   useEffect(() => {
@@ -136,24 +133,8 @@ export default function InquiryReportTable({
     setSearchParams(next, { replace: true });
   };
 
-  const filteredInquiries = useMemo(() => {
-    return (data ?? []).filter((inquiry) => {
-      return (
-        (groupFilter === 'ALL' || inquiry.group === groupFilter) &&
-        (subGroupFilter === 'ALL' ||
-          inquiry.subGroup === subGroupFilter ||
-          (subGroupFilter === 'ETC_INQUIRY' && inquiry.subGroup === 'ETC')) &&
-        (statusFilter === 'ALL' || inquiry.status === statusFilter)
-      );
-    });
-  }, [data, groupFilter, subGroupFilter, statusFilter]);
-
-  const inquiries = useMemo(() => {
-    const pageStartIndex = (currentPage - 1) * PAGE_SIZE;
-    return filteredInquiries.slice(pageStartIndex, pageStartIndex + PAGE_SIZE);
-  }, [currentPage, filteredInquiries]);
-
-  const totalPage = Math.ceil(filteredInquiries.length / PAGE_SIZE);
+  const inquiries = data?.data ?? [];
+  const totalPage = data?.totalPage ?? 0;
   const isEmpty = !isLoading && !isError && inquiries.length === 0;
 
   useEffect(() => {

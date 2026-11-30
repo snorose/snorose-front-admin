@@ -62,10 +62,20 @@ const detail: InquiryDetail = {
   attachments: [],
 };
 
+function listPage(data: InquiryListItem[]) {
+  return {
+    hasNext: false,
+    data,
+    totalPage: Math.ceil(data.length / 10),
+    totalCount: data.length,
+    currentCount: data.length,
+  };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(useInquiryList).mockReturnValue({
-    data: [item],
+    data: listPage([item]),
     isLoading: false,
   } as ReturnType<typeof useInquiryList>);
   vi.mocked(useInquiryDetail).mockReturnValue({
@@ -147,13 +157,13 @@ describe('문의·신고 공통 복사 UI', () => {
       const displayName = view === '담당자' ? '관리송이' : 'snowrose';
       if (view === '담당자') {
         vi.mocked(useInquiryList).mockReturnValue({
-          data: [
+          data: listPage([
             {
               ...item,
               manager: displayName,
               encryptedAdminId: encryptedUserId,
             },
-          ],
+          ]),
           isLoading: false,
         } as ReturnType<typeof useInquiryList>);
       }
@@ -217,10 +227,10 @@ describe('문의·신고 공통 복사 UI', () => {
 
   test('담당자는 작성일 뒤에 표시하고 ID가 없는 이름과 미지정 상태는 텍스트로 표시한다', () => {
     vi.mocked(useInquiryList).mockReturnValue({
-      data: [
+      data: listPage([
         { ...item, manager: '관리송이' },
         { ...item, postId: 124, manager: null },
-      ],
+      ]),
       isLoading: false,
     } as ReturnType<typeof useInquiryList>);
     render(
@@ -261,7 +271,7 @@ describe('문의·신고 공통 복사 UI', () => {
     '%s에서 암호화 ID가 없으면 이름만 표시한다',
     (view) => {
       vi.mocked(useInquiryList).mockReturnValue({
-        data: [{ ...item, encryptedUserId: '' }],
+        data: listPage([{ ...item, encryptedUserId: '' }]),
         isLoading: false,
       } as ReturnType<typeof useInquiryList>);
       vi.mocked(useInquiryDetail).mockReturnValue({
@@ -297,7 +307,7 @@ describe('문의·신고 공통 복사 UI', () => {
 
   test('목록에서 탈퇴 작성자는 ID가 있어도 회원 메뉴를 표시하지 않는다', () => {
     vi.mocked(useInquiryList).mockReturnValue({
-      data: [{ ...item, userLoginId: '탈퇴' }],
+      data: listPage([{ ...item, userLoginId: '탈퇴' }]),
       isLoading: false,
     } as ReturnType<typeof useInquiryList>);
     render(
