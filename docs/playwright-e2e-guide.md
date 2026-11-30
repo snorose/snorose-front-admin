@@ -5,7 +5,7 @@
 어드민 E2E는 mock 없이 실제 화면, dev API, dev DB를 연결해 검증합니다.
 
 - 브라우저: Chromium
-- E2E 서버 주소: `http://localhost:3000`
+- E2E 서버 주소: 기본 `http://localhost:3000` (`E2E_PORT`로 포트 변경 가능)
 - 일반 개발 서버: `npm run dev`의 기존 5173 포트 유지
 - API: `https://dev.snorose.com`
 - 실행 순서: 로그인 준비 → read/write TC 실행
@@ -45,7 +45,7 @@ E2E_QA_REPORT_ID=
 - 실제 계정과 ID가 들어 있는 `.env.e2e.local`은 Git에 커밋하지 않습니다.
 - 값이 없는 `.env.e2e.example`은 필요한 환경변수 인터페이스를 공유하기 위해 커밋합니다.
 
-문의 QA 데이터에는 공개 최상위 댓글이 있어야 하며, 댓글 첫 페이지에 새 E2E 댓글이 노출될 여유가 있어야 합니다.
+문의 QA 데이터에는 대댓글 테스트에 사용할 공개 최상위 댓글이 있어야 합니다.
 
 ## 3. 실행 명령
 
@@ -53,9 +53,12 @@ E2E_QA_REPORT_ID=
 
 ```bash
 npm run test:e2e
+
+# 3000번 포트가 사용 중이고 5173번 포트가 비어 있는 경우
+E2E_PORT=5173 npm run test:e2e
 ```
 
-`dev-auth` 로그인 후 모든 기능의 `*.read.spec.ts`, `*.write.spec.ts`를 실행합니다. 문의·신고 경로만 선택하면 로그인 준비 1개와 TC 29개(read 23개·write 6개), 총 30개를 수집합니다. 기존 문의·신고 TC에는 이전 UI 기준 단언이 남아 있으므로 최신 검증 범위는 기능별 README를 확인합니다.
+`dev-auth` 로그인 후 모든 기능의 `*.read.spec.ts`, `*.write.spec.ts`를 실행합니다. 문의·신고 경로만 선택하면 로그인 준비 1개와 TC 29개(read 23개·write 6개), 총 30개를 수집합니다. 최신 검증 결과와 생략한 TC는 기능별 README를 확인합니다.
 
 ### 조회 테스트만 실행
 
