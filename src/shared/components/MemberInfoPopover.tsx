@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   ChevronDown,
+  Copy,
   FileText,
   Loader2,
   MessageSquare,
@@ -102,11 +103,33 @@ export function MemberInfoPopover({
     const member = await fetchMemberInfo();
     if (!member) return;
 
-    const params = new URLSearchParams({
-      keywordAuthor: member.nickname,
-      page: '1',
-    });
+    const keywordAuthor =
+      path === PATHS.REVIEW_EXAM ? member.nickname : member.loginId;
+    if (path !== PATHS.REVIEW_EXAM && !keywordAuthor?.trim()) {
+      toast.error('아이디 정보가 없어 작성 내역을 검색할 수 없습니다.');
+      return;
+    }
+
+    const params = new URLSearchParams({ keywordAuthor, page: '1' });
     navigate(`${path}?${params.toString()}`);
+  };
+
+  const handleCopyLoginId = async () => {
+    setIsPopoverOpen(false);
+    const member = await fetchMemberInfo();
+    if (!member) return;
+
+    if (!member.loginId?.trim()) {
+      toast.error('복사할 아이디가 없습니다.');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(member.loginId);
+      toast.success('아이디를 복사했습니다.');
+    } catch {
+      toast.error('아이디를 복사하지 못했습니다.');
+    }
   };
 
   if (!canViewMemberInfo && !onViewNotices)
@@ -148,10 +171,16 @@ export function MemberInfoPopover({
           onClick={(event) => event.stopPropagation()}
         >
           {canViewMemberInfo && (
-            <DropdownMenu.Item onSelect={() => void handleInfoClick()}>
-              <UserRound aria-hidden='true' />
-              회원 정보
-            </DropdownMenu.Item>
+            <>
+              <DropdownMenu.Item onSelect={() => void handleInfoClick()}>
+                <UserRound aria-hidden='true' />
+                회원 정보
+              </DropdownMenu.Item>
+              <DropdownMenu.Item onSelect={() => void handleCopyLoginId()}>
+                <Copy aria-hidden='true' />
+                아이디 복사
+              </DropdownMenu.Item>
+            </>
           )}
           {hasMemberIdentity && !onViewNotices && (
             <>

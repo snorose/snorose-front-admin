@@ -38,7 +38,8 @@ afterEach(() => {
 });
 
 function CurrentPath() {
-  return <output data-testid='member-path'>{useLocation().pathname}</output>;
+  const { pathname, search } = useLocation();
+  return <output data-testid='member-path'>{pathname + search}</output>;
 }
 
 function renderAuthor(
@@ -64,6 +65,7 @@ test('기존 게시글·댓글·시험후기의 회원 정보·활동·제재 �
     screen.getAllByRole('menuitem').map((item) => item.textContent)
   ).toEqual([
     '회원 정보',
+    '아이디 복사',
     '작성 게시글',
     '작성 댓글',
     '작성 시험후기',
@@ -89,7 +91,7 @@ test('공지 작성자도 기존 팝업을 먼저 표시하고 팝업의 버튼�
   await user.click(screen.getByRole('button', { name: '작성자' }));
   expect(
     screen.getAllByRole('menuitem').map((item) => item.textContent)
-  ).toEqual(['회원 정보', '작성한 공지글']);
+  ).toEqual(['회원 정보', '아이디 복사', '작성한 공지글']);
   await user.click(screen.getByRole('menuitem', { name: '회원 정보' }));
   const dialog = await screen.findByRole('dialog', { name: '회원 정보' });
   expect(dialog).toHaveTextContent('김송이');
@@ -182,4 +184,32 @@ test('식별 정보와 가능한 동작이 모두 없으면 빈 메뉴 대신 �
   expect(screen.getByText('작성자')).toBeInTheDocument();
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
   expect(getUserDetailAPI).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['작성 게시글', '/posts/manage', 'author'],
+  ['작성 댓글', '/posts/comments', 'author'],
+  ['작성 시험후기', '/reviews/exam', '작성자'],
+])('%s에 해당하는 작성자 검색어로 이동한다', async (menuName, path, author) => {
+  const user = userEvent.setup();
+  renderAuthor();
+  await user.click(screen.getByRole('button', { name: '작성자' }));
+  await user.click(screen.getByRole('menuitem', { name: menuName }));
+
+  const params = new URLSearchParams({ keywordAuthor: author, page: '1' });
+  expect(screen.getByTestId('member-path')).toHaveTextContent(
+    `${path}?${params}`
+  );
+});
+
+test('아이디 복사는 회원의 로그인 아이디를 클립보드에 쓴다', async () => {
+  const user = userEvent.setup();
+  const writeText = vi.spyOn(navigator.clipboard, 'writeText');
+  renderAuthor();
+  await user.click(screen.getByRole('button', { name: '작성자' }));
+  await user.click(screen.getByRole('menuitem', { name: '아이디 복사' }));
+
+  expect(writeText).toHaveBeenCalledExactlyOnceWith('author');
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  writeText.mockRestore();
 });
