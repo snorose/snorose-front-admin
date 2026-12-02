@@ -36,6 +36,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 function CurrentPath() {
@@ -222,13 +223,40 @@ test('회원 조회에 실패하면 검색용으로 열었던 탭을 닫는다',
   expect(tab.close).toHaveBeenCalledOnce();
 });
 
-test('아이디 복사는 회원의 로그인 아이디를 클립보드에 쓴다', async () => {
+test('첫 복사에서 회원 조회가 끝나기 전에 클립보드 쓰기를 시작한다', async () => {
+  vi.stubGlobal(
+    'ClipboardItem',
+    class {
+      constructor(privateData: Record<string, Promise<Blob>>) {
+        this.data = privateData;
+      }
+
+      private readonly data: Record<string, Promise<Blob>>;
+
+      get types() {
+        return Object.keys(this.data);
+      }
+
+      getType(type: string) {
+        return this.data[type];
+      }
+    }
+  );
+
+  let completeLookup!: (memberId: string) => void;
+  const resolveMemberId = () =>
+    new Promise<string>((resolve) => {
+      completeLookup = resolve;
+    });
   const user = userEvent.setup();
-  const writeText = vi.spyOn(navigator.clipboard, 'writeText');
-  renderAuthor();
+  const write = vi.spyOn(navigator.clipboard, 'write');
+  renderAuthor({ encryptedUserId: '', resolveMemberId });
   await user.click(screen.getByRole('button', { name: '작성자' }));
   await user.click(screen.getByRole('menuitem', { name: '아이디 복사' }));
 
-  expect(writeText).toHaveBeenCalledExactlyOnceWith('author');
+  expect(write).toHaveBeenCalledOnce();
+  expect(getUserDetailAPI).not.toHaveBeenCalled();
   expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  await act(async () => completeLookup('resolved-author'));
+  await expect(navigator.clipboard.readText()).resolves.toBe('author');
 });

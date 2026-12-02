@@ -132,19 +132,34 @@ export function MemberInfoPopover({
 
   const handleCopyLoginId = async () => {
     setIsPopoverOpen(false);
-    const member = await fetchMemberInfo();
-    if (!member) return;
-
-    if (!member.loginId?.trim()) {
-      toast.error('복사할 아이디가 없습니다.');
+    const clipboard = navigator.clipboard;
+    if (!clipboard?.write || typeof ClipboardItem === 'undefined') {
+      toast.error('이 브라우저에서는 아이디를 복사할 수 없습니다.');
       return;
     }
 
+    let errorMessage = '아이디를 복사하지 못했습니다.';
+    const text = fetchMemberInfo().then((member) => {
+      if (!member) {
+        errorMessage = '';
+        throw new Error('회원 조회 실패');
+      }
+      if (!member.loginId?.trim()) {
+        errorMessage = '복사할 아이디가 없습니다.';
+        throw new Error(errorMessage);
+      }
+      return new Blob([member.loginId], { type: 'text/plain' });
+    });
+
     try {
-      await navigator.clipboard.writeText(member.loginId);
+      // Safari는 사용자 동작 중에 쓰기를 시작해야 한다. 조회 결과는 나중에 전달한다.
+      const write = clipboard.write([
+        new ClipboardItem({ 'text/plain': text }),
+      ]);
+      await Promise.all([text, write]);
       toast.success('아이디를 복사했습니다.');
     } catch {
-      toast.error('아이디를 복사하지 못했습니다.');
+      if (errorMessage) toast.error(errorMessage);
     }
   };
 
