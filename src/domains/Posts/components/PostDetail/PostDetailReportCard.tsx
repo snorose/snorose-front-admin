@@ -30,7 +30,7 @@ export default function PostDetailReportCard({
       reportsList={(data?.reports ?? []).map((report) => ({
         reporterNickname: report.reporterNickname,
         reportedAt: report.reportedAt,
-        reason: `${INQUIRY_REPORT_CAUSE_LABELS[report.reportCause as keyof typeof INQUIRY_REPORT_CAUSE_LABELS] ?? report.reportCause}${report.counted ? '' : ' (신고 수 미집계)'}`,
+        reason: `${INQUIRY_REPORT_CAUSE_LABELS[report.reportCause as keyof typeof INQUIRY_REPORT_CAUSE_LABELS] ?? report.reportCause}${report.counted ? '' : ' (신고 수 집계 제외)'}`,
       }))}
       totalCount={data?.totalCount ?? 0}
       isLoading={isLoading}

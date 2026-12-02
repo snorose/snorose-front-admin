@@ -50,17 +50,26 @@ it('신고 내역 새로고침 시 상세 신고수와 하단 신고 내역을 �
     defaultOptions: { queries: { staleTime: 300000, retry: false } },
   });
   client.setQueryData(['post', 10], post);
-  client.setQueryData(['postReports', 10], { totalCount: 0, reports: [] });
+  client.setQueryData(['postReportPosts', 10], {
+    reportCount: 0,
+    totalCount: 0,
+    reports: [],
+  });
   vi.mocked(getPost)
     .mockResolvedValueOnce(post)
     .mockResolvedValue({ ...post, reportCount: 1 });
   vi.mocked(getPostReports)
-    .mockResolvedValueOnce({ totalCount: 0, reports: [] })
+    .mockResolvedValueOnce({ reportCount: 0, totalCount: 0, reports: [] })
     .mockResolvedValue({
+      reportCount: 1,
       totalCount: 1,
       reports: [
         {
-          reason: 'POST_PERSONAL_ABUSE',
+          inquiryId: 100,
+          subGroup: 'POST_REPORT',
+          reportCause: 'POST_INSULT_OR_DEFAMATION',
+          status: 'PENDING',
+          counted: true,
           reporterNickname: '신고자 송이',
           reportedAt: '2026-11-04T13:00:00',
         },
