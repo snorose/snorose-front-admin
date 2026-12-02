@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChevronDown,
   Copy,
+  ExternalLink,
   FileText,
   Loader2,
   MessageSquare,
@@ -198,18 +199,21 @@ export function MemberInfoPopover({
               >
                 <FileText aria-hidden='true' />
                 작성 게시글
+                <ExternalLink className='ml-auto size-3.5' aria-hidden='true' />
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={() => void handleActivityClick(PATHS.POST_COMMENTS)}
               >
                 <MessageSquare aria-hidden='true' />
                 작성 댓글
+                <ExternalLink className='ml-auto size-3.5' aria-hidden='true' />
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={() => void handleActivityClick(PATHS.REVIEW_EXAM)}
               >
                 <BookOpen aria-hidden='true' />
                 작성 시험후기
+                <ExternalLink className='ml-auto size-3.5' aria-hidden='true' />
               </DropdownMenu.Item>
             </>
           )}
