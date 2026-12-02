@@ -45,7 +45,7 @@ describe('WarningFields', () => {
       'true'
     );
     expect(screen.getByRole('spinbutton', { name: '경고 횟수' })).toBe(
-      screen.getByLabelText('경고 횟수')
+      screen.getByLabelText(/^경고 횟수/)
     );
     expect(screen.getByRole('textbox', { name: '상세 사유' })).toBeEnabled();
   });

@@ -1,15 +1,17 @@
-import { Loader2 } from 'lucide-react';
-
-import { Button, Dialog } from '@/shared/components/ui';
+import { DescriptionListModal } from '@/shared/components';
 import type { MemberInfo } from '@/shared/types';
 
-import type { DemotionType } from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
+import {
+  type DemotionType,
+  getDemotionTypeLabel,
+} from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
 
 type PenaltyHistoryAddConfirmDialogProps = {
   demotionType: DemotionType;
   isSubmitting: boolean;
   isWarningMode: boolean;
   member: MemberInfo;
+  memo: string;
   onConfirm: () => void | Promise<void>;
   onOpenChange: (open: boolean) => void;
   open: boolean;
@@ -23,6 +25,7 @@ export default function PenaltyHistoryAddConfirmDialog({
   isSubmitting,
   isWarningMode,
   member,
+  memo,
   onConfirm,
   onOpenChange,
   open,
@@ -30,92 +33,38 @@ export default function PenaltyHistoryAddConfirmDialog({
   relegationMonth,
   warningCount,
 }: PenaltyHistoryAddConfirmDialogProps) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <Dialog.Content className='rounded-2xl p-0 sm:max-w-xl'>
-        <div className='space-y-7 px-8 py-8'>
-          <Dialog.Header>
-            <Dialog.Title className='text-xl leading-8 font-bold text-slate-950'>
-              <ConfirmTitle
-                demotionType={demotionType}
-                isWarningMode={isWarningMode}
-                member={member}
-                relegationEndDateTime={relegationEndDateTime}
-                relegationMonth={relegationMonth}
-                warningCount={warningCount}
-              />
-            </Dialog.Title>
-          </Dialog.Header>
-
-          <Dialog.Footer className='gap-2'>
-            <Button
-              type='button'
-              variant='outline'
-              size='default'
-              onClick={() => onOpenChange(false)}
-              disabled={isSubmitting}
-            >
-              취소
-            </Button>
-            <Button
-              type='button'
-              variant='destructive'
-              size='default'
-              onClick={onConfirm}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <Loader2 aria-hidden='true' className='animate-spin' />
-              ) : null}
-              확인
-            </Button>
-          </Dialog.Footer>
-        </div>
-      </Dialog.Content>
-    </Dialog>
-  );
-}
-
-function ConfirmTitle({
-  demotionType,
-  isWarningMode,
-  member,
-  relegationEndDateTime,
-  relegationMonth,
-  warningCount,
-}: {
-  demotionType: DemotionType;
-  isWarningMode: boolean;
-  member: MemberInfo;
-  relegationEndDateTime: string;
-  relegationMonth: number;
-  warningCount: number;
-}) {
-  if (isWarningMode) {
-    return (
-      <>
-        {member.userName}({member.studentNumber}) 회원을{' '}
-        <span className='text-rose-600'>{warningCount}회</span> 경고
-        적용하시겠습니까?
-      </>
-    );
-  }
-
-  if (demotionType === 'BLACKLIST') {
-    return (
-      <>
-        {member.userName}({member.studentNumber}) 회원을{' '}
-        <span className='text-rose-600'>영구강등</span>하시겠습니까?
-      </>
-    );
-  }
+  const sanctionType = isWarningMode
+    ? '경고'
+    : getDemotionTypeLabel(demotionType);
 
   return (
-    <>
-      {member.userName}({member.studentNumber}) 회원을{' '}
-      <span className='text-rose-600'>{relegationMonth}개월</span> 동안
-      강등하시겠습니까? 종료 일자는{' '}
-      <span className='text-rose-600'>{relegationEndDateTime}</span> 입니다.
-    </>
+    <DescriptionListModal
+      open={open}
+      onClose={() => onOpenChange(false)}
+      title={isWarningMode ? '경고 추가 확인' : '강등 추가 확인'}
+      description='아래 내용으로 제재를 적용하시겠습니까?'
+      className='max-h-[80dvh] overflow-y-auto'
+      items={[
+        { label: '이름', value: member.userName },
+        { label: '학번', value: member.studentNumber },
+        { label: '제재 유형', value: sanctionType },
+        ...(isWarningMode
+          ? [{ label: '경고 횟수', value: `${warningCount}회` }]
+          : []),
+        ...(!isWarningMode && demotionType === 'RELEGATION'
+          ? [
+              { label: '강등 기간', value: `${relegationMonth}개월` },
+              { label: '종료 예정일', value: relegationEndDateTime },
+            ]
+          : []),
+        ...(memo ? [{ label: '메모', value: memo }] : []),
+      ]}
+      isPending={isSubmitting}
+      action={{
+        label: '확인',
+        variant: 'destructive',
+        onClick: onConfirm,
+      }}
+    />
   );
 }
