@@ -33,7 +33,10 @@ export default function SanctionModal({
           <Dialog.Header>
             <Dialog.Title>제재 유형 선택</Dialog.Title>
             <Dialog.Description>
-              {memberInfo.userName}님에게 적용할 제재 유형을 선택하세요.
+              <strong className='text-foreground font-semibold'>
+                {memberInfo.userName}
+              </strong>
+              님에게 적용할 제재 유형을 선택하세요.
             </Dialog.Description>
           </Dialog.Header>
           <div className='flex gap-3 py-2'>
