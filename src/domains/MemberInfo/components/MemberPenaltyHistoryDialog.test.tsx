@@ -210,6 +210,60 @@ describe('회원 페이지 제재 추가', () => {
   });
 
   test.each(MODES)(
+    '경고 확인을 취소하면 메모를 유지하고 %s 모드로 다시 열면 초기화한다',
+    async (reopenMode) => {
+      const user = userEvent.setup();
+      const onOpenChange = vi.fn();
+      const dialog = (mode: AddPenaltyMode | null) => (
+        <PenaltyHistoryAddDialog
+          member={MEMBER}
+          mode={mode}
+          onOpenChange={onOpenChange}
+        />
+      );
+      const { rerender } = render(dialog('WARNING'));
+
+      await user.type(
+        screen.getByRole('textbox', { name: '메모' }),
+        '이전 메모'
+      );
+      await user.click(screen.getByRole('button', { name: '경고 추가' }));
+
+      const confirmation = screen.getByRole('dialog', {
+        name: '경고 추가 확인',
+      });
+      await user.click(
+        within(confirmation).getByRole('button', { name: '취소' })
+      );
+
+      expect(screen.getByRole('textbox', { name: '메모' })).toHaveValue(
+        '이전 메모'
+      );
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: '경고 추가' }));
+      expect(
+        screen.getByRole('dialog', { name: '경고 추가 확인' })
+      ).toBeInTheDocument();
+
+      rerender(dialog(null));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      rerender(dialog(reopenMode));
+      const reopenedDialog = screen.getByRole('dialog', {
+        name: reopenMode === 'WARNING' ? '경고 추가' : '강등 추가',
+      });
+      expect(
+        within(reopenedDialog).getByRole('textbox', { name: '메모' })
+      ).toHaveValue('');
+      expect(
+        screen.queryByRole('dialog', { name: /추가 확인/ })
+      ).not.toBeInTheDocument();
+      expect(warnPenaltyAPI).not.toHaveBeenCalled();
+    }
+  );
+
+  test.each(MODES)(
     '%s 최종 확인 중 일반강등 상태로 갱신되어도 추가할 수 있다',
     async (mode) => {
       const user = userEvent.setup();
