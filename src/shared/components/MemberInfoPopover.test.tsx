@@ -35,6 +35,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 
 function CurrentPath() {
@@ -190,15 +191,35 @@ test.each([
   ['작성 게시글', '/posts/manage'],
   ['작성 댓글', '/posts/comments'],
   ['작성 시험후기', '/reviews/exam'],
-])('%s에서 작성자의 로그인 아이디로 검색한다', async (menuName, path) => {
+])('%s을 새 탭에서 로그인 아이디로 검색한다', async (menuName, path) => {
   const user = userEvent.setup();
+  const tab = { opener: window, location: { replace: vi.fn() } };
+  const openTab = vi
+    .spyOn(window, 'open')
+    .mockReturnValue(tab as unknown as Window);
   renderAuthor();
   await user.click(screen.getByRole('button', { name: '작성자' }));
   await user.click(screen.getByRole('menuitem', { name: menuName }));
 
-  expect(screen.getByTestId('member-path')).toHaveTextContent(
-    `${path}?keywordAuthor=author&page=1`
+  expect(openTab).toHaveBeenCalledExactlyOnceWith('about:blank', '_blank');
+  expect(openTab).toHaveBeenCalledBefore(vi.mocked(getUserDetailAPI));
+  expect(tab.opener).toBeNull();
+  expect(tab.location.replace).toHaveBeenCalledExactlyOnceWith(
+    `${window.location.origin}${path}?keywordAuthor=author&page=1`
   );
+  expect(screen.getByTestId('member-path')).toHaveTextContent(/^\/$/);
+});
+
+test('회원 조회에 실패하면 검색용으로 열었던 탭을 닫는다', async () => {
+  const user = userEvent.setup();
+  const tab = { close: vi.fn() };
+  vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+  vi.mocked(getUserDetailAPI).mockRejectedValueOnce(new Error('조회 실패'));
+  renderAuthor();
+  await user.click(screen.getByRole('button', { name: '작성자' }));
+  await user.click(screen.getByRole('menuitem', { name: '작성 게시글' }));
+
+  expect(tab.close).toHaveBeenCalledOnce();
 });
 
 test('아이디 복사는 회원의 로그인 아이디를 클립보드에 쓴다', async () => {
@@ -210,5 +231,4 @@ test('아이디 복사는 회원의 로그인 아이디를 클립보드에 쓴�
 
   expect(writeText).toHaveBeenCalledExactlyOnceWith('author');
   expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-  writeText.mockRestore();
 });

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import {
   BookOpen,
@@ -40,7 +39,6 @@ export function MemberInfoPopover({
   onViewNotices,
   resolveMemberId,
 }: MemberInfoPopoverProps) {
-  const navigate = useNavigate();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [memberInfo, setMemberInfo] = useState<MemberInfo | null>(null);
   const [isFetching, setIsFetching] = useState(false);
@@ -100,10 +98,24 @@ export function MemberInfoPopover({
       | typeof PATHS.REVIEW_EXAM
   ) => {
     setIsPopoverOpen(false);
+    // 회원 조회를 기다리기 전에 열어야 브라우저가 사용자 동작으로 인식한다.
+    const tab = window.open('about:blank', '_blank');
+    if (!tab) {
+      toast.error(
+        '새 탭을 열 수 없습니다. 브라우저의 팝업 설정을 확인해 주세요.'
+      );
+      return;
+    }
+    tab.opener = null;
+
     const member = await fetchMemberInfo();
-    if (!member) return;
+    if (!member) {
+      tab.close();
+      return;
+    }
 
     if (!member.loginId?.trim()) {
+      tab.close();
       toast.error('아이디 정보가 없어 작성 내역을 검색할 수 없습니다.');
       return;
     }
@@ -112,7 +124,9 @@ export function MemberInfoPopover({
       keywordAuthor: member.loginId,
       page: '1',
     });
-    navigate(`${path}?${params.toString()}`);
+    const url = new URL(path, window.location.origin);
+    url.search = params.toString();
+    if (!tab.closed) tab.location.replace(url.href);
   };
 
   const handleCopyLoginId = async () => {
