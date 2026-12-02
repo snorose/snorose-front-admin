@@ -17,6 +17,8 @@ export const usePostList = (params: usePostListParams) => {
   const normalResult = useQuery({
     queryKey: ['posts', page, body],
     queryFn: () => searchPosts(page, { ...body }),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 
   const totalCount = useStableTotalCount(normalResult.data?.totalCount, body);

@@ -70,6 +70,8 @@ export default function PostDetailCommentList({
       });
     },
     enabled: !!postId,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
   const comments = useMemo(() => data?.data ?? [], [data]);
   const totalPage = useStableTotalPage(data?.totalPage, currentPage);

@@ -5,13 +5,12 @@ export type InquirySubGroup =
   | 'EVENT_INQUIRY'
   | 'NOTICE_INQUIRY'
   | 'ETC_INQUIRY'
-  | 'ETC'
   | 'POST_REPORT'
   | 'EXAM_REVIEW_REPORT'
   | 'COMMENT_REPORT'
   | 'USER_REPORT';
 
-export type InquiryStatus = 'PENDING' | 'COMPLETED' | 'HOLD';
+export type InquiryStatus = 'PENDING' | 'COMPLETED' | 'HOLD' | 'WITHDRAWN';
 
 export type InquiryCategory =
   | 'EXAM_REVIEW_INQUIRY'
@@ -48,6 +47,8 @@ export type InquiryListItem = {
   title: string;
   encryptedUserId: string;
   userLoginId: string;
+  manager?: string | null;
+  encryptedAdminId?: string | null;
   createdAt: string;
   updatedAt: string | null;
   isEdited: boolean;
@@ -132,6 +133,9 @@ export type AdminInquiryCommentDeleteResult = AdminInquiryCommentMutationResult;
 
 export type AdminInquiryListResult = {
   hasNext: boolean;
+  totalPage: number;
+  totalCount: number;
+  currentCount: number;
   data: InquiryListItem[];
 };
 

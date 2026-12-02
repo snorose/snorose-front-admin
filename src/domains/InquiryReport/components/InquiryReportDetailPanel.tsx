@@ -67,11 +67,19 @@ export default function InquiryReportDetailPanel({
 
   const { data: detailData, isLoading: isDetailLoading } =
     useInquiryDetail(postId);
-  const { data: commentsData, isLoading: isCommentsLoading } =
-    useInquiryComments(postId);
+  const {
+    data: commentsData,
+    isLoading: isCommentsLoading,
+    isError: isCommentsError,
+    refetch: refetchComments,
+  } = useInquiryComments(postId);
   const createComment = useCreateInquiryComment(postId);
   const updateComment = useUpdateInquiryComment(postId);
   const deleteComment = useDeleteInquiryComment(postId);
+  const isCommentPending =
+    createComment.isPending ||
+    updateComment.isPending ||
+    deleteComment.isPending;
 
   const detail = detailData;
   const comments = commentsData?.data ?? [];
@@ -116,6 +124,7 @@ export default function InquiryReportDetailPanel({
 
   const handleCommentSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isCommentPending) return;
 
     const trimmedComment = commentInput.trim();
     if (!trimmedComment) return;
@@ -127,23 +136,16 @@ export default function InquiryReportDetailPanel({
         content: trimmedComment,
       },
       {
-        onSuccess: async () => {
+        onSuccess: () => {
           setCommentInput('');
           setReplyParentId(null);
-
-          if (currentStatus === 'COMPLETED') return;
-
-          try {
-            await onStatusChange(detail.inquiryId, 'COMPLETED');
-          } catch {
-            // 상태 변경 오류는 useUpdateInquiryStatus에서 안내한다.
-          }
         },
       }
     );
   };
 
   const handleReplyStart = (commentId: number) => {
+    if (isCommentPending) return;
     setReplyParentId((prev) => (prev === commentId ? null : commentId));
   };
 
@@ -152,7 +154,7 @@ export default function InquiryReportDetailPanel({
   };
 
   const handleCommentEditStart = (comment: InquiryComment) => {
-    if (!canManageComment(comment)) return;
+    if (isCommentPending || !canManageComment(comment)) return;
 
     setEditingCommentId(comment.id);
     setEditingCommentValue(comment.content);
@@ -164,6 +166,7 @@ export default function InquiryReportDetailPanel({
   };
 
   const handleCommentEditSubmit = (commentId: number) => {
+    if (isCommentPending) return;
     const editingComment = findComment(comments, commentId);
     if (!editingComment || !canManageComment(editingComment)) return;
 
@@ -183,6 +186,7 @@ export default function InquiryReportDetailPanel({
   };
 
   const handleCommentDelete = (commentId: number) => {
+    if (isCommentPending) return;
     const targetComment = findComment(comments, commentId);
     if (!targetComment || !canManageComment(targetComment)) return;
 
@@ -210,6 +214,7 @@ export default function InquiryReportDetailPanel({
         </div>
         <div className='col-span-2 row-start-2 flex min-w-0 flex-wrap items-center gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-1'>
           <InquiryStatusSelect
+            disabled={isCommentPending}
             inquiryId={detail.inquiryId}
             status={currentStatus}
             title={detail.title}
@@ -290,15 +295,15 @@ export default function InquiryReportDetailPanel({
             <span className='flex min-w-0 items-center text-gray-800'>
               {isWriterWithdrawn ? (
                 <WithdrawnUserBadge />
-              ) : detail.userLoginId ? (
+              ) : detail.encryptedUserId?.trim() ? (
                 <MemberInfoPopover
                   key={detail.encryptedUserId}
                   className='w-full'
-                  displayName={detail.userLoginId}
+                  displayName={detail.userLoginId || '-'}
                   encryptedUserId={detail.encryptedUserId}
                 />
               ) : (
-                <span>-</span>
+                <span>{detail.userLoginId || '-'}</span>
               )}
             </span>
           </div>
@@ -349,13 +354,28 @@ export default function InquiryReportDetailPanel({
         <div className='flex items-center gap-1.5'>
           <p className='text-foreground text-sm font-semibold'>댓글</p>
           <span className='text-muted-foreground text-xs'>
-            ({commentCount}건)
+            {isCommentsError ? '조회 실패' : `(${commentCount}건)`}
           </span>
         </div>
 
         {isCommentsLoading ? (
           <div className='rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-4 text-center text-sm text-gray-400'>
             댓글을 불러오는 중입니다...
+          </div>
+        ) : isCommentsError ? (
+          <div
+            role='alert'
+            className='flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-4 text-sm text-gray-600'
+          >
+            댓글을 불러오지 못했습니다.
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              onClick={() => void refetchComments()}
+            >
+              다시 시도
+            </Button>
           </div>
         ) : visibleComments.length > 0 ? (
           <ul className='flex flex-col gap-2'>
@@ -364,6 +384,7 @@ export default function InquiryReportDetailPanel({
                 key={comment.id}
                 comment={comment}
                 depth={0}
+                disabled={isCommentPending}
                 editingCommentId={editingCommentId}
                 editingCommentValue={editingCommentValue}
                 replyParentId={replyParentId}
@@ -402,6 +423,7 @@ export default function InquiryReportDetailPanel({
             </div>
           )}
           <Textarea
+            disabled={isCommentPending}
             aria-label={replyParentComment ? '대댓글 작성' : '댓글 작성'}
             aria-describedby={commentDescriptionId}
             value={commentInput}
@@ -422,7 +444,7 @@ export default function InquiryReportDetailPanel({
             <Button
               type='submit'
               size='sm'
-              disabled={!isCommentInputValid || createComment.isPending}
+              disabled={!isCommentInputValid || isCommentPending}
             >
               {replyParentComment ? '대댓글 등록' : '댓글 등록'}
             </Button>

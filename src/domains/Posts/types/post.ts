@@ -1,4 +1,3 @@
-import type { AdminReportHistory } from '@/shared/types/report-history';
 import type { AdminStatusHistory } from '@/shared/types/status-history';
 
 export interface AdminGetPostResponse {
@@ -29,9 +28,18 @@ export interface AdminPostListResult {
   data: AdminGetPostResponse[];
 }
 
-export type AdminPostReportResponse = AdminReportHistory;
+export interface AdminPostReportResponse {
+  inquiryId: number;
+  subGroup: string;
+  reportCause: string;
+  status: string;
+  counted: boolean;
+  reporterNickname: string;
+  reportedAt: string;
+}
 
 export interface AdminPostReportListResult {
+  reportCount: number;
   totalCount: number;
   reports: AdminPostReportResponse[];
 }
