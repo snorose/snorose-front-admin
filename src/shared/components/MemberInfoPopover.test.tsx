@@ -65,10 +65,10 @@ test('기존 게시글·댓글·시험후기의 회원 정보·활동·제재 �
     screen.getAllByRole('menuitem').map((item) => item.textContent)
   ).toEqual([
     '회원 정보',
-    '아이디 복사',
     '작성 게시글',
     '작성 댓글',
     '작성 시험후기',
+    '아이디 복사',
     '제재하기',
   ]);
   expect(getUserDetailAPI).not.toHaveBeenCalled();
@@ -91,7 +91,7 @@ test('공지 작성자도 기존 팝업을 먼저 표시하고 팝업의 버튼�
   await user.click(screen.getByRole('button', { name: '작성자' }));
   expect(
     screen.getAllByRole('menuitem').map((item) => item.textContent)
-  ).toEqual(['회원 정보', '아이디 복사', '작성한 공지글']);
+  ).toEqual(['회원 정보', '작성한 공지글', '아이디 복사']);
   await user.click(screen.getByRole('menuitem', { name: '회원 정보' }));
   const dialog = await screen.findByRole('dialog', { name: '회원 정보' });
   expect(dialog).toHaveTextContent('김송이');

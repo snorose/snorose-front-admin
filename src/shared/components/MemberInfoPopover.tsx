@@ -172,16 +172,10 @@ export function MemberInfoPopover({
           onClick={(event) => event.stopPropagation()}
         >
           {canViewMemberInfo && (
-            <>
-              <DropdownMenu.Item onSelect={() => void handleInfoClick()}>
-                <UserRound aria-hidden='true' />
-                회원 정보
-              </DropdownMenu.Item>
-              <DropdownMenu.Item onSelect={() => void handleCopyLoginId()}>
-                <Copy aria-hidden='true' />
-                아이디 복사
-              </DropdownMenu.Item>
-            </>
+            <DropdownMenu.Item onSelect={() => void handleInfoClick()}>
+              <UserRound aria-hidden='true' />
+              회원 정보
+            </DropdownMenu.Item>
           )}
           {hasMemberIdentity && !onViewNotices && (
             <>
@@ -215,6 +209,18 @@ export function MemberInfoPopover({
               <FileText aria-hidden='true' />
               작성한 공지글
             </DropdownMenu.Item>
+          )}
+          {canViewMemberInfo && (
+            <>
+              <DropdownMenu.Separator />
+              <DropdownMenu.Item
+                className='text-primary hover:bg-primary/10 focus:text-primary focus:hover:bg-primary/10 font-medium'
+                onSelect={() => void handleCopyLoginId()}
+              >
+                <Copy className='text-current' aria-hidden='true' />
+                아이디 복사
+              </DropdownMenu.Item>
+            </>
           )}
           {canSanction && (
             <>
