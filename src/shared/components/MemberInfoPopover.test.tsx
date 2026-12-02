@@ -187,18 +187,17 @@ test('식별 정보와 가능한 동작이 모두 없으면 빈 메뉴 대신 �
 });
 
 test.each([
-  ['작성 게시글', '/posts/manage', 'author'],
-  ['작성 댓글', '/posts/comments', 'author'],
-  ['작성 시험후기', '/reviews/exam', '작성자'],
-])('%s에 해당하는 작성자 검색어로 이동한다', async (menuName, path, author) => {
+  ['작성 게시글', '/posts/manage'],
+  ['작성 댓글', '/posts/comments'],
+  ['작성 시험후기', '/reviews/exam'],
+])('%s에서 작성자의 로그인 아이디로 검색한다', async (menuName, path) => {
   const user = userEvent.setup();
   renderAuthor();
   await user.click(screen.getByRole('button', { name: '작성자' }));
   await user.click(screen.getByRole('menuitem', { name: menuName }));
 
-  const params = new URLSearchParams({ keywordAuthor: author, page: '1' });
   expect(screen.getByTestId('member-path')).toHaveTextContent(
-    `${path}?${params}`
+    `${path}?keywordAuthor=author&page=1`
   );
 });
 

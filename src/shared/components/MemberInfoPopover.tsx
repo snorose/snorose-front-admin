@@ -103,14 +103,15 @@ export function MemberInfoPopover({
     const member = await fetchMemberInfo();
     if (!member) return;
 
-    const keywordAuthor =
-      path === PATHS.REVIEW_EXAM ? member.nickname : member.loginId;
-    if (path !== PATHS.REVIEW_EXAM && !keywordAuthor?.trim()) {
+    if (!member.loginId?.trim()) {
       toast.error('아이디 정보가 없어 작성 내역을 검색할 수 없습니다.');
       return;
     }
 
-    const params = new URLSearchParams({ keywordAuthor, page: '1' });
+    const params = new URLSearchParams({
+      keywordAuthor: member.loginId,
+      page: '1',
+    });
     navigate(`${path}?${params.toString()}`);
   };
 
