@@ -8,7 +8,7 @@ import { Dialog } from './dialog';
 interface ConfirmModalProps {
   isOpen: boolean;
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   onConfirm: () => void;
   onClose: () => void;
   confirmText?: string;

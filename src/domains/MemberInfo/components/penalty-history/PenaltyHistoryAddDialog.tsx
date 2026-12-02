@@ -1,9 +1,8 @@
 import { useId, useMemo, useRef, useState } from 'react';
 
-import { AlertTriangle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { Button, Dialog, Textarea } from '@/shared/components/ui';
+import { ConfirmModal, Textarea } from '@/shared/components/ui';
 import type { AdminBlacklistReq, MemberInfo } from '@/shared/types';
 import { getErrorMessage } from '@/shared/utils';
 
@@ -67,7 +66,7 @@ export default function PenaltyHistoryAddDialog({
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [invalidFieldName, setInvalidFieldName] = useState<string>();
-  const contentRef = useRef<HTMLDivElement>(null);
+  const fieldsRef = useRef<HTMLDivElement>(null);
 
   const isWarningMode = mode === 'WARNING';
   const isOpen = mode !== null;
@@ -75,7 +74,6 @@ export default function PenaltyHistoryAddDialog({
   const selectedReason = isWarningMode ? warningReason : demotionReason;
   const needsCustomReason = selectedReason === 'ETC';
   const title = isWarningMode ? '경고 추가' : '강등 추가';
-  const submitLabel = isWarningMode ? '경고 추가' : '강등 추가';
   const relegationEndDateTime = getRelegationEndDateTimeLabel(relegationMonth);
 
   const demotionReasonOptions = useMemo(
@@ -193,7 +191,7 @@ export default function PenaltyHistoryAddDialog({
   const showValidationError = (message: string, fieldName: string) => {
     toast.error(message);
     setInvalidFieldName(fieldName);
-    const field = contentRef.current?.querySelector<HTMLElement>(
+    const field = fieldsRef.current?.querySelector<HTMLElement>(
       `[name="${fieldName}"], [data-field-name="${fieldName}"]`
     );
 
@@ -253,118 +251,88 @@ export default function PenaltyHistoryAddDialog({
   };
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) closeDialog();
-      }}
-    >
-      <Dialog.Content ref={contentRef} className='rounded-2xl p-0 sm:max-w-xl'>
-        <div className='space-y-8 px-8 py-8'>
-          <Dialog.Header className='gap-3'>
-            <Dialog.Title className='flex items-center gap-3 text-2xl font-bold text-slate-950'>
-              <AlertTriangle className='h-6 w-6' />
-              {title}
-            </Dialog.Title>
-            <Dialog.Description className='text-base font-medium text-slate-500'>
-              회원에게 {isWarningMode ? '경고' : '강등'}을 추가합니다.
-            </Dialog.Description>
-          </Dialog.Header>
+    <>
+      <ConfirmModal
+        isOpen={isOpen}
+        title={title}
+        description={`회원에게 ${isWarningMode ? '경고를' : '강등을'} 추가합니다.`}
+        confirmText={title}
+        confirmVariant='destructive'
+        confirmDisabled={isPenaltyBlocked}
+        isPending={isSubmitting}
+        footerClassName='mt-3 gap-4'
+        onClose={closeDialog}
+        onConfirm={handleRequestSubmit}
+      >
+        {isPenaltyBlocked ? (
+          <p
+            role='alert'
+            className='rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600'
+          >
+            {PENALTY_ADD_BLOCKED_MESSAGE}
+          </p>
+        ) : (
+          <div ref={fieldsRef} className='flex flex-col gap-4'>
+            {isWarningMode ? (
+              <WarningFields
+                customReason={customReason}
+                invalidFieldName={invalidFieldName}
+                needsCustomReason={needsCustomReason}
+                onCustomReasonChange={(value) => {
+                  setCustomReason(value);
+                  setInvalidFieldName(undefined);
+                }}
+                onReasonChange={handleChangeWarningReason}
+                onWarningCountChange={(value) => {
+                  setWarningCount(value);
+                  setInvalidFieldName(undefined);
+                }}
+                reason={warningReason}
+                warningCount={warningCount}
+              />
+            ) : (
+              <DemotionFields
+                customReason={customReason}
+                demotionReason={demotionReason}
+                demotionReasonOptions={demotionReasonOptions}
+                demotionType={demotionType}
+                invalidFieldName={invalidFieldName}
+                needsCustomReason={needsCustomReason}
+                onCustomReasonChange={(value) => {
+                  setCustomReason(value);
+                  setInvalidFieldName(undefined);
+                }}
+                onDemotionReasonChange={handleChangeDemotionReason}
+                onDemotionTypeChange={handleChangeDemotionType}
+                onRelegationMonthChange={(value) => {
+                  setRelegationMonth(value);
+                  setInvalidFieldName(undefined);
+                }}
+                relegationEndDateTime={relegationEndDateTime}
+                relegationMonth={relegationMonth}
+              />
+            )}
 
-          {isPenaltyBlocked ? (
-            <p
-              role='alert'
-              className='rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600'
-            >
-              {PENALTY_ADD_BLOCKED_MESSAGE}
-            </p>
-          ) : (
-            <div className='space-y-5'>
-              {isWarningMode ? (
-                <WarningFields
-                  customReason={customReason}
-                  invalidFieldName={invalidFieldName}
-                  needsCustomReason={needsCustomReason}
-                  onCustomReasonChange={(value) => {
-                    setCustomReason(value);
-                    setInvalidFieldName(undefined);
-                  }}
-                  onReasonChange={handleChangeWarningReason}
-                  onWarningCountChange={(value) => {
-                    setWarningCount(value);
-                    setInvalidFieldName(undefined);
-                  }}
-                  reason={warningReason}
-                  warningCount={warningCount}
-                />
-              ) : (
-                <DemotionFields
-                  customReason={customReason}
-                  demotionReason={demotionReason}
-                  demotionReasonOptions={demotionReasonOptions}
-                  demotionType={demotionType}
-                  invalidFieldName={invalidFieldName}
-                  needsCustomReason={needsCustomReason}
-                  onCustomReasonChange={(value) => {
-                    setCustomReason(value);
-                    setInvalidFieldName(undefined);
-                  }}
-                  onDemotionReasonChange={handleChangeDemotionReason}
-                  onDemotionTypeChange={handleChangeDemotionType}
-                  onRelegationMonthChange={(value) => {
-                    setRelegationMonth(value);
-                    setInvalidFieldName(undefined);
-                  }}
-                  relegationEndDateTime={relegationEndDateTime}
-                  relegationMonth={relegationMonth}
-                />
-              )}
-
-              <Field label='메모' htmlFor={memoId}>
-                <Textarea
-                  id={memoId}
-                  aria-describedby={memoDescriptionId}
-                  value={memo}
-                  onChange={(event) => setMemo(event.target.value)}
-                  placeholder='관리자명: 내용'
-                  maxLength={MEMO_MAX_LENGTH}
-                  className='min-h-32 resize-none'
-                />
-                <p
-                  id={memoDescriptionId}
-                  className='text-right text-sm font-medium text-slate-400'
-                >
-                  {memo.length}/{MEMO_MAX_LENGTH}
-                </p>
-              </Field>
-            </div>
-          )}
-
-          <Dialog.Footer className='gap-2'>
-            <Button
-              type='button'
-              variant='outline'
-              size='default'
-              onClick={closeDialog}
-              disabled={isSubmitting}
-            >
-              취소
-            </Button>
-            <Button
-              type='button'
-              variant='destructive-outline'
-              size='default'
-              onClick={handleRequestSubmit}
-              disabled={isSubmitting || isPenaltyBlocked}
-            >
-              {isSubmitting ? (
-                <Loader2 aria-hidden='true' className='animate-spin' />
-              ) : null}
-              {submitLabel}
-            </Button>
-          </Dialog.Footer>
-        </div>
-      </Dialog.Content>
+            <Field label='메모' htmlFor={memoId}>
+              <Textarea
+                id={memoId}
+                aria-describedby={memoDescriptionId}
+                value={memo}
+                onChange={(event) => setMemo(event.target.value)}
+                placeholder='관리자명: 내용'
+                maxLength={MEMO_MAX_LENGTH}
+                className='min-h-[120px] resize-none'
+              />
+              <p
+                id={memoDescriptionId}
+                className='text-right text-xs text-gray-500'
+              >
+                {memo.length}/{MEMO_MAX_LENGTH}
+              </p>
+            </Field>
+          </div>
+        )}
+      </ConfirmModal>
 
       <PenaltyHistoryAddConfirmDialog
         demotionType={demotionType}
@@ -378,7 +346,7 @@ export default function PenaltyHistoryAddDialog({
         relegationMonth={relegationMonth}
         warningCount={warningCount}
       />
-    </Dialog>
+    </>
   );
 }
 

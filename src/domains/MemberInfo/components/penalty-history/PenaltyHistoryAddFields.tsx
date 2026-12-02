@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from 'react';
 
-import { Input, Label, Select } from '@/shared/components/ui';
+import { Input, Select } from '@/shared/components/ui';
 
 import type { DemotionType } from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
 import { WARNING_REASON_OPTIONS } from '@/domains/MemberInfo/constants/memberInfo';
@@ -76,10 +76,7 @@ export function WarningFields({
           className='disabled:bg-muted disabled:cursor-not-allowed'
         />
         {!needsCustomReason ? (
-          <p
-            id={`${inputId}-count-help`}
-            className='text-muted-foreground text-sm font-medium'
-          >
+          <p id={`${inputId}-count-help`} className='text-xs text-gray-500'>
             선택한 사유의 기본 경고 횟수가 적용됩니다.
           </p>
         ) : null}
@@ -150,10 +147,7 @@ export function DemotionFields({
               onRelegationMonthChange(Math.max(1, Number(event.target.value)))
             }
           />
-          <p
-            id={`${inputId}-end-date`}
-            className='text-muted-foreground text-sm font-semibold'
-          >
+          <p id={`${inputId}-end-date`} className='text-xs text-gray-500'>
             {relegationEndDateTime} 까지 강등
           </p>
         </Field>
@@ -196,10 +190,10 @@ export function Field({
   htmlFor?: string;
 }) {
   return (
-    <div className='space-y-2'>
-      <Label htmlFor={htmlFor} className='text-base font-bold'>
+    <div className='flex flex-col gap-1'>
+      <label htmlFor={htmlFor} className='text-sm font-medium text-gray-700'>
         {label}
-      </Label>
+      </label>
       {children}
     </div>
   );
