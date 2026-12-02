@@ -33,7 +33,7 @@ export function WarningFields({
   const inputId = useId();
   return (
     <>
-      <Field label='사유' htmlFor={`${inputId}-reason`}>
+      <Field label='사유' htmlFor={`${inputId}-reason`} required>
         <ReasonSelect
           id={`${inputId}-reason`}
           fieldName='warningReason'
@@ -44,10 +44,11 @@ export function WarningFields({
           value={reason}
         />
         {needsCustomReason ? (
-          <Field label='상세 사유' htmlFor={`${inputId}-customReason`}>
+          <Field label='상세 사유' htmlFor={`${inputId}-customReason`} required>
             <Input
               id={`${inputId}-customReason`}
               name='customReason'
+              required
               aria-invalid={invalidFieldName === 'customReason'}
               value={customReason}
               onChange={(event) => onCustomReasonChange(event.target.value)}
@@ -57,7 +58,7 @@ export function WarningFields({
         ) : null}
       </Field>
 
-      <Field label='경고 횟수' htmlFor={`${inputId}-warningCount`}>
+      <Field label='경고 횟수' htmlFor={`${inputId}-warningCount`} required>
         <Input
           id={`${inputId}-warningCount`}
           name='warningCount'
@@ -70,6 +71,7 @@ export function WarningFields({
           step={1}
           value={warningCount}
           disabled={!needsCustomReason}
+          required={needsCustomReason}
           onChange={(event) =>
             onWarningCountChange(Math.max(1, Number(event.target.value)))
           }
@@ -115,8 +117,12 @@ export function DemotionFields({
   const inputId = useId();
   return (
     <>
-      <Field label='강등 종류' htmlFor={`${inputId}-demotionType`}>
-        <Select value={demotionType} onValueChange={onDemotionTypeChange}>
+      <Field label='강등 종류' htmlFor={`${inputId}-demotionType`} required>
+        <Select
+          value={demotionType}
+          onValueChange={onDemotionTypeChange}
+          required
+        >
           <Select.Trigger
             id={`${inputId}-demotionType`}
             data-field-name='demotionType'
@@ -133,10 +139,15 @@ export function DemotionFields({
       </Field>
 
       {demotionType === 'RELEGATION' ? (
-        <Field label='강등 기간 (월)' htmlFor={`${inputId}-relegationMonth`}>
+        <Field
+          label='강등 기간 (월)'
+          htmlFor={`${inputId}-relegationMonth`}
+          required
+        >
           <Input
             id={`${inputId}-relegationMonth`}
             name='relegationMonth'
+            required
             aria-describedby={`${inputId}-end-date`}
             aria-invalid={invalidFieldName === 'relegationMonth'}
             type='number'
@@ -153,7 +164,7 @@ export function DemotionFields({
         </Field>
       ) : null}
 
-      <Field label='사유' htmlFor={`${inputId}-reason`}>
+      <Field label='사유' htmlFor={`${inputId}-reason`} required>
         <ReasonSelect
           id={`${inputId}-reason`}
           fieldName='demotionReason'
@@ -164,10 +175,11 @@ export function DemotionFields({
           value={demotionReason}
         />
         {needsCustomReason ? (
-          <Field label='상세 사유' htmlFor={`${inputId}-customReason`}>
+          <Field label='상세 사유' htmlFor={`${inputId}-customReason`} required>
             <Input
               id={`${inputId}-customReason`}
               name='customReason'
+              required
               aria-invalid={invalidFieldName === 'customReason'}
               value={customReason}
               onChange={(event) => onCustomReasonChange(event.target.value)}
@@ -184,15 +196,22 @@ export function Field({
   children,
   label,
   htmlFor,
+  required = false,
 }: {
   children: ReactNode;
   label: string;
   htmlFor?: string;
+  required?: boolean;
 }) {
   return (
     <div className='flex flex-col gap-1'>
       <label htmlFor={htmlFor} className='text-sm font-medium text-gray-700'>
         {label}
+        {required && (
+          <span aria-hidden='true' className='ml-1 text-red-400'>
+            *
+          </span>
+        )}
       </label>
       {children}
     </div>
@@ -217,7 +236,7 @@ function ReasonSelect({
   value: string;
 }) {
   return (
-    <Select value={value} onValueChange={onValueChange}>
+    <Select value={value} onValueChange={onValueChange} required>
       <Select.Trigger
         id={id}
         data-field-name={fieldName}
