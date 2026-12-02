@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -167,17 +167,28 @@ describe('회원 페이지 제재 추가', () => {
         />
       );
 
+      await user.type(
+        screen.getByRole('textbox', { name: '메모' }),
+        '관리자: 확인'
+      );
       await user.click(
         screen.getByRole('button', {
           name: mode === 'WARNING' ? '경고 추가' : '강등 추가',
         })
       );
-      await user.click(screen.getByRole('button', { name: '확인' }));
+      const confirmation = within(
+        screen.getByRole('dialog', {
+          name: mode === 'WARNING' ? '경고 추가 확인' : '강등 추가 확인',
+        })
+      );
+      expect(confirmation.getByText('관리자: 확인')).toBeInTheDocument();
+      await user.click(confirmation.getByRole('button', { name: '확인' }));
 
       await waitFor(() => expect(onApplied).toHaveBeenCalledOnce());
       expect(warnPenaltyAPI).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
           encryptedUserId: MEMBER.encryptedUserId,
+          memo: '관리자: 확인',
           type: mode === 'WARNING' ? 'WARNING' : 'RELEGATION',
         })
       );

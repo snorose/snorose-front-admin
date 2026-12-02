@@ -11,6 +11,7 @@ type PenaltyHistoryAddConfirmDialogProps = {
   isSubmitting: boolean;
   isWarningMode: boolean;
   member: MemberInfo;
+  memo: string;
   onConfirm: () => void | Promise<void>;
   onOpenChange: (open: boolean) => void;
   open: boolean;
@@ -24,6 +25,7 @@ export default function PenaltyHistoryAddConfirmDialog({
   isSubmitting,
   isWarningMode,
   member,
+  memo,
   onConfirm,
   onOpenChange,
   open,
@@ -41,6 +43,7 @@ export default function PenaltyHistoryAddConfirmDialog({
       onClose={() => onOpenChange(false)}
       title={isWarningMode ? '경고 추가 확인' : '강등 추가 확인'}
       description='아래 내용으로 제재를 적용하시겠습니까?'
+      className='max-h-[80dvh] overflow-y-auto'
       items={[
         { label: '이름', value: member.userName },
         { label: '학번', value: member.studentNumber },
@@ -54,6 +57,7 @@ export default function PenaltyHistoryAddConfirmDialog({
               { label: '종료 예정일', value: relegationEndDateTime },
             ]
           : []),
+        ...(memo ? [{ label: '메모', value: memo }] : []),
       ]}
       isPending={isSubmitting}
       action={{

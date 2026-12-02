@@ -346,6 +346,7 @@ export default function PenaltyHistoryAddDialog({
         isSubmitting={isSubmitting}
         isWarningMode={isWarningMode}
         member={member}
+        memo={memo.trim()}
         onConfirm={handleConfirmSubmit}
         onOpenChange={setIsConfirmOpen}
         open={isOpen && isConfirmOpen && !isPenaltyBlocked}
