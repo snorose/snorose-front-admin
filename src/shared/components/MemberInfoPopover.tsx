@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import {
   BookOpen,
   ChevronDown,
+  Copy,
+  ExternalLink,
   FileText,
   Loader2,
   MessageSquare,
@@ -39,7 +40,6 @@ export function MemberInfoPopover({
   onViewNotices,
   resolveMemberId,
 }: MemberInfoPopoverProps) {
-  const navigate = useNavigate();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [memberInfo, setMemberInfo] = useState<MemberInfo | null>(null);
   const [isFetching, setIsFetching] = useState(false);
@@ -99,14 +99,68 @@ export function MemberInfoPopover({
       | typeof PATHS.REVIEW_EXAM
   ) => {
     setIsPopoverOpen(false);
+    // 회원 조회를 기다리기 전에 열어야 브라우저가 사용자 동작으로 인식한다.
+    const tab = window.open('about:blank', '_blank');
+    if (!tab) {
+      toast.error(
+        '새 탭을 열 수 없습니다. 브라우저의 팝업 설정을 확인해 주세요.'
+      );
+      return;
+    }
+    tab.opener = null;
+
     const member = await fetchMemberInfo();
-    if (!member) return;
+    if (!member) {
+      tab.close();
+      return;
+    }
+
+    if (!member.loginId?.trim()) {
+      tab.close();
+      toast.error('아이디 정보가 없어 작성 내역을 검색할 수 없습니다.');
+      return;
+    }
 
     const params = new URLSearchParams({
-      keywordAuthor: member.nickname,
+      keywordAuthor: member.loginId,
       page: '1',
     });
-    navigate(`${path}?${params.toString()}`);
+    const url = new URL(path, window.location.origin);
+    url.search = params.toString();
+    if (!tab.closed) tab.location.replace(url.href);
+  };
+
+  const handleCopyLoginId = async () => {
+    setIsPopoverOpen(false);
+    const clipboard = navigator.clipboard;
+    if (!clipboard?.write || typeof ClipboardItem === 'undefined') {
+      toast.error('이 브라우저에서는 아이디를 복사할 수 없습니다.');
+      return;
+    }
+
+    let errorMessage = '아이디를 복사하지 못했습니다.';
+    const text = fetchMemberInfo().then((member) => {
+      if (!member) {
+        errorMessage = '';
+        throw new Error('회원 조회 실패');
+      }
+      if (!member.loginId?.trim()) {
+        errorMessage = '복사할 아이디가 없습니다.';
+        throw new Error(errorMessage);
+      }
+      return new Blob([member.loginId], { type: 'text/plain' });
+    });
+
+    try {
+      // Safari는 사용자 동작 중에 쓰기를 시작해야 한다. 조회 결과는 나중에 전달한다.
+      const write = clipboard.write([
+        new ClipboardItem({ 'text/plain': text }),
+      ]);
+      await Promise.all([text, write]);
+      toast.success('아이디를 복사했습니다.');
+    } catch {
+      if (errorMessage) toast.error(errorMessage);
+    }
   };
 
   if (!canViewMemberInfo && !onViewNotices)
@@ -160,18 +214,21 @@ export function MemberInfoPopover({
               >
                 <FileText aria-hidden='true' />
                 작성 게시글
+                <ExternalLink className='ml-auto size-3.5' aria-hidden='true' />
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={() => void handleActivityClick(PATHS.POST_COMMENTS)}
               >
                 <MessageSquare aria-hidden='true' />
                 작성 댓글
+                <ExternalLink className='ml-auto size-3.5' aria-hidden='true' />
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={() => void handleActivityClick(PATHS.REVIEW_EXAM)}
               >
                 <BookOpen aria-hidden='true' />
                 작성 시험후기
+                <ExternalLink className='ml-auto size-3.5' aria-hidden='true' />
               </DropdownMenu.Item>
             </>
           )}
@@ -185,6 +242,18 @@ export function MemberInfoPopover({
               <FileText aria-hidden='true' />
               작성한 공지글
             </DropdownMenu.Item>
+          )}
+          {canViewMemberInfo && (
+            <>
+              <DropdownMenu.Separator />
+              <DropdownMenu.Item
+                className='text-primary hover:bg-primary/10 focus:text-primary focus:hover:bg-primary/10 font-medium'
+                onSelect={() => void handleCopyLoginId()}
+              >
+                <Copy className='text-current' aria-hidden='true' />
+                아이디 복사
+              </DropdownMenu.Item>
+            </>
           )}
           {canSanction && (
             <>
