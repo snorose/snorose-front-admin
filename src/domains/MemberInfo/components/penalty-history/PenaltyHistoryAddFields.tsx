@@ -154,6 +154,7 @@ export function DemotionFields({
             min={1}
             step={1}
             value={relegationMonth}
+            className='py-2 text-sm'
             onChange={(event) =>
               onRelegationMonthChange(Math.max(1, Number(event.target.value)))
             }

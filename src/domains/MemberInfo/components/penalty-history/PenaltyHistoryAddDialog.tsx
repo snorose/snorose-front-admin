@@ -328,7 +328,7 @@ export default function PenaltyHistoryAddDialog({
                 onChange={(event) => setMemo(event.target.value)}
                 placeholder='관리자명: 내용'
                 maxLength={MEMO_MAX_LENGTH}
-                className='min-h-[120px] resize-none'
+                className='min-h-[120px] resize-none text-sm'
               />
               <p
                 id={memoDescriptionId}
