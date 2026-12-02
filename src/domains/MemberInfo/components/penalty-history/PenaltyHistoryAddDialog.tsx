@@ -48,6 +48,8 @@ export default function PenaltyHistoryAddDialog({
 }: PenaltyHistoryAddDialogProps) {
   const memoId = useId();
   const memoDescriptionId = useId();
+  const [previousMode, setPreviousMode] = useState(mode);
+  const [displayMode, setDisplayMode] = useState(mode);
   const [warningReason, setWarningReason] = useState(
     DEFAULT_WARNING_REASON?.value ?? ''
   );
@@ -68,7 +70,7 @@ export default function PenaltyHistoryAddDialog({
   const [invalidFieldName, setInvalidFieldName] = useState<string>();
   const fieldsRef = useRef<HTMLDivElement>(null);
 
-  const isWarningMode = mode === 'WARNING';
+  const isWarningMode = displayMode === 'WARNING';
   const isOpen = mode !== null;
   const isPenaltyBlocked = isPenaltyAddTemporarilyBlocked(member);
   const selectedReason = isWarningMode ? warningReason : demotionReason;
@@ -96,10 +98,16 @@ export default function PenaltyHistoryAddDialog({
     setIsConfirmOpen(false);
   };
 
-  const closeDialog = () => {
-    resetForm();
-    onOpenChange(false);
-  };
+  // 닫히는 동안 기존 폼을 유지하고 다음에 열릴 때 초기화한다.
+  if (mode !== previousMode) {
+    setPreviousMode(mode);
+    if (mode !== null) {
+      setDisplayMode(mode);
+      resetForm();
+    }
+  }
+
+  const closeDialog = () => onOpenChange(false);
 
   const handleChangeWarningReason = (value: string) => {
     setInvalidFieldName(undefined);
@@ -234,8 +242,7 @@ export default function PenaltyHistoryAddDialog({
       toast.success(
         `${member.userName}님에게 ${isWarningMode ? '경고' : getDemotionTypeLabel(demotionType)}이 추가되었습니다. 사유: ${displayReason}`
       );
-      resetForm();
-      onOpenChange(false);
+      closeDialog();
     } catch (error) {
       toast.error(
         getErrorMessage(
@@ -341,7 +348,7 @@ export default function PenaltyHistoryAddDialog({
         member={member}
         onConfirm={handleConfirmSubmit}
         onOpenChange={setIsConfirmOpen}
-        open={isConfirmOpen && !isPenaltyBlocked}
+        open={isOpen && isConfirmOpen && !isPenaltyBlocked}
         relegationEndDateTime={relegationEndDateTime}
         relegationMonth={relegationMonth}
         warningCount={warningCount}
