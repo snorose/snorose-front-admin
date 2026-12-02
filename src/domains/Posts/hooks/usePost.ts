@@ -16,8 +16,10 @@ export const usePost = (postId: number | null) => {
     queryKey,
     queryFn: () => getPost(postId!),
     enabled: !!postId,
-    staleTime: isDeleted ? Infinity : undefined,
+    staleTime: isDeleted ? Infinity : 0,
     gcTime: isDeleted ? Infinity : undefined,
+    refetchOnMount: !isDeleted,
+    refetchOnWindowFocus: !isDeleted,
   });
 
   return {

@@ -133,6 +133,6 @@ export const getPostReports = async (
 ): Promise<AdminPostReportListResult> => {
   const response = await axiosInstance.get<
     BaseResponse<AdminPostReportListResult>
-  >(`/v1/admin/posts/${postId}/reports`);
+  >(`/v1/admin/posts/${postId}/report-posts`);
   return response.data.result;
 };
