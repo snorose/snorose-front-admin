@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 
 import { toast } from 'sonner';
 
+import { ModalMemberNickname } from '@/shared/components';
 import {
   Button,
   ConfirmModal,
@@ -215,7 +216,15 @@ export default function WarnPenaltyTab({
         onConfirm={handleConfirm}
         confirmText='예, 진행합니다'
         closeText='아니요, 취소합니다'
-        title={`${member.userName} (${member.studentNumber}) 회원에게 경고를 부여하시겠습니까?`}
+        title={
+          <>
+            <ModalMemberNickname
+              nickname={member.nickname}
+              studentNumber={member.studentNumber}
+            />
+            님에게 경고를 부여하시겠습니까?
+          </>
+        }
         description={`현재 경고 수: ${member.totalWarningCount} → 적용 후: ${
           member.totalWarningCount + warnCount
         }`}

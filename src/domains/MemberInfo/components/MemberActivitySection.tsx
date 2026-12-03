@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, ChevronRight } from 'lucide-react';
 
 import { StatusBadge } from '@/shared/components';
+import { ModalMemberNickname } from '@/shared/components';
 import { Dialog } from '@/shared/components/ui';
 
 import DownloadedExamReviewTab from './DownloadedExamReviewTab';
@@ -16,9 +17,11 @@ const SHORTCUT_CLASS_NAME =
 export default function MemberActivitySection({
   nickname,
   encryptedUserId,
+  studentNumber,
 }: {
   nickname: string;
   encryptedUserId?: string;
+  studentNumber?: string;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -47,8 +50,11 @@ export default function MemberActivitySection({
           <Dialog.Header>
             <Dialog.Title>다운로드 받은 시험후기</Dialog.Title>
             <Dialog.Description>
-              <span className='text-blue-700'>{nickname}</span>님이 다운로드한
-              시험후기 내역입니다.
+              <ModalMemberNickname
+                nickname={nickname}
+                studentNumber={studentNumber}
+              />
+              님이 다운로드한 시험후기 내역입니다.
             </Dialog.Description>
           </Dialog.Header>
           {open && encryptedUserId && (
