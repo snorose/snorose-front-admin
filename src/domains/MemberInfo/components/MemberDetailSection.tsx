@@ -160,7 +160,10 @@ export default function MemberDetailSection({
             onPointAdjustmentOpen={() => setIsPointDialogOpen(true)}
             onPointHistoryOpen={() => setIsPointHistoryOpen(true)}
           />
-          <MemberActivitySection nickname={member.nickname} />
+          <MemberActivitySection
+            nickname={member.nickname}
+            encryptedUserId={member.encryptedUserId}
+          />
           <MemberWithdrawalSection />
         </div>
       </div>

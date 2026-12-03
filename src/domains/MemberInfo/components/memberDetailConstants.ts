@@ -40,7 +40,7 @@ export const DETAIL_SHORTCUTS: DetailShortcut[] = [
   },
   {
     title: '다운로드 받은 시험후기',
-    description: '다운로드 이력 API 연동 후 제공됩니다.',
+    description: '해당 회원이 다운로드한 시험후기를 조회합니다.',
     icon: Download,
   },
   {

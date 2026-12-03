@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { BookOpen, ChevronRight } from 'lucide-react';
 
 import { StatusBadge } from '@/shared/components';
+import { Dialog } from '@/shared/components/ui';
 
+import DownloadedExamReviewTab from './DownloadedExamReviewTab';
 import { SectionCard } from './MemberDetailCard';
 import { DETAIL_SHORTCUTS, type DetailShortcut } from './memberDetailConstants';
 
@@ -12,9 +15,12 @@ const SHORTCUT_CLASS_NAME =
 
 export default function MemberActivitySection({
   nickname,
+  encryptedUserId,
 }: {
   nickname: string;
+  encryptedUserId?: string;
 }) {
+  const [open, setOpen] = useState(false);
   return (
     <SectionCard
       icon={BookOpen}
@@ -24,10 +30,34 @@ export default function MemberActivitySection({
       <ul className='grid gap-2'>
         {DETAIL_SHORTCUTS.map((shortcut) => (
           <li key={shortcut.title} className='min-w-0'>
-            <ActivityShortcut shortcut={shortcut} nickname={nickname} />
+            <ActivityShortcut
+              shortcut={shortcut}
+              nickname={nickname}
+              onClick={
+                shortcut.title === '다운로드 받은 시험후기' && encryptedUserId
+                  ? () => setOpen(true)
+                  : undefined
+              }
+            />
           </li>
         ))}
       </ul>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog.Content className='max-h-[calc(100dvh-4rem)] overflow-y-auto sm:max-w-4xl'>
+          <Dialog.Header>
+            <Dialog.Title>다운로드 받은 시험후기</Dialog.Title>
+            <Dialog.Description>
+              {nickname} 회원이 다운로드한 시험후기 내역입니다.
+            </Dialog.Description>
+          </Dialog.Header>
+          {open && encryptedUserId && (
+            <DownloadedExamReviewTab
+              key={encryptedUserId}
+              encryptedUserId={encryptedUserId}
+            />
+          )}
+        </Dialog.Content>
+      </Dialog>
     </SectionCard>
   );
 }
@@ -35,7 +65,9 @@ export default function MemberActivitySection({
 function ActivityShortcut({
   shortcut,
   nickname,
+  onClick,
 }: {
+  onClick?: () => void;
   shortcut: DetailShortcut;
   nickname: string;
 }) {
@@ -50,6 +82,19 @@ function ActivityShortcut({
       </span>
     </>
   );
+
+  if (onClick) {
+    return (
+      <button
+        type='button'
+        onClick={onClick}
+        className={`${SHORTCUT_CLASS_NAME} text-foreground hover:bg-muted focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none`}
+      >
+        {content}
+        <ChevronRight className='size-4 shrink-0' aria-hidden='true' />
+      </button>
+    );
+  }
 
   if (href) {
     return (
