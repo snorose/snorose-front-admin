@@ -1,10 +1,7 @@
 import { useState } from 'react';
 
-import { Copy } from 'lucide-react';
-import { toast } from 'sonner';
-
-import { PaginationBar } from '@/shared/components';
-import { Button, Table } from '@/shared/components/ui';
+import { CopyableValue, PaginationBar } from '@/shared/components';
+import { Table } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
 import { convertCategoryEnumToString } from '@/domains/MemberInfo/utils/memberInfoFormatters';
@@ -42,12 +39,6 @@ export default function PointHistoryTab({
     currentPage * PAGE_SIZE
   );
 
-  // 포인트 ID 클릭시 복사
-  const handleCopy = async (sourceId: number) => {
-    await navigator.clipboard.writeText(String(sourceId));
-    toast.success('복사되었습니다.');
-  };
-
   return (
     <div className='no-scrollbar scroll-hidden overflow-x-scroll'>
       <Table className='border- w-full border-separate border-spacing-0 rounded-lg border-2 border-solid [&_td]:border-r [&_td]:border-b [&_th]:border-r [&_th]:border-b'>
@@ -79,19 +70,10 @@ export default function PointHistoryTab({
 
                 {/* 포인트 ID 복사 */}
                 <Table.Cell className='text-center'>
-                  <div className='flex items-center justify-center gap-1'>
-                    <span>{history.sourceId}</span>
-
-                    <Button
-                      type='button'
-                      variant='ghost'
-                      size='icon-sm'
-                      onClick={() => handleCopy(history.sourceId)}
-                      aria-label={`포인트 ID ${history.sourceId} 복사`}
-                    >
-                      <Copy className='h-4 w-4' />
-                    </Button>
-                  </div>
+                  <CopyableValue
+                    value={history.sourceId}
+                    label={`포인트 ID ${history.sourceId}`}
+                  />
                 </Table.Cell>
 
                 <Table.Cell className='text-center'>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Check, Copy } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { Button, InputGroup } from '@/shared/components/ui';
 import { cn } from '@/shared/lib';
@@ -60,6 +61,7 @@ export function CopyableValue({
       resetTimer.current = setTimeout(() => setCopiedValue(null), 2000);
     } catch {
       setCopiedValue(null);
+      toast.error('복사하지 못했습니다. 다시 시도해주세요.');
     } finally {
       isCopyingRef.current = false;
       setIsCopying(false);
@@ -84,7 +86,7 @@ export function CopyableValue({
       {isCopied ? (
         <Check className='size-3 text-green-600' aria-hidden='true' />
       ) : (
-        <Copy className='size-3' aria-hidden='true' />
+        <Copy className='size-3 text-gray-600' aria-hidden='true' />
       )}
     </Button>
   );

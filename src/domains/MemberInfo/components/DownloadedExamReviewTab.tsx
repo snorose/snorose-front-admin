@@ -1,10 +1,8 @@
 import { useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
-import { Copy } from 'lucide-react';
-import { toast } from 'sonner';
 
-import { PaginationBar } from '@/shared/components';
+import { CopyableValue, PaginationBar } from '@/shared/components';
 import { Button, Table } from '@/shared/components/ui';
 
 import { getMemberDownloadedExamReviewsAPI } from '@/apis';
@@ -34,15 +32,6 @@ export default function DownloadedExamReviewTab({
   });
   const pageData = data?.data ?? [];
 
-  const handleCopy = async (postId: number) => {
-    try {
-      await navigator.clipboard.writeText(String(postId));
-      toast.success('복사되었습니다.');
-    } catch {
-      toast.error('복사하지 못했습니다. 다시 시도해주세요.');
-    }
-  };
-
   return (
     <div className='min-w-0'>
       {data && (
@@ -71,18 +60,10 @@ export default function DownloadedExamReviewTab({
                     {(currentPage - 1) * PAGE_SIZE + index + 1}
                   </Table.Cell>
                   <Table.Cell className='text-center'>
-                    <div className='flex items-center justify-center gap-1'>
-                      <span>{history.postId}</span>
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='icon-sm'
-                        onClick={() => handleCopy(history.postId)}
-                        aria-label={`시험후기 ID ${history.postId} 복사`}
-                      >
-                        <Copy className='size-3.5' />
-                      </Button>
-                    </div>
+                    <CopyableValue
+                      value={history.postId}
+                      label={`시험후기 ID ${history.postId}`}
+                    />
                   </Table.Cell>
 
                   <Table.Cell className='text-center'>
