@@ -1,7 +1,9 @@
 import { PageHeader } from '@/shared/components';
 
-import { MemberDetailSection } from '@/domains/MemberInfo';
-import { MemberDirectorySection } from '@/domains/MemberInfo/components';
+import {
+  MemberDetailSection,
+  MemberDirectorySection,
+} from '@/domains/MemberInfo/components';
 import { useMemberInfoPageState } from '@/domains/MemberInfo/hooks';
 
 export default function MemberInfoPage() {
