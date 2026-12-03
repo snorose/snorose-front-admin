@@ -2,11 +2,13 @@ import type { UIEvent } from 'react';
 
 import { ArrowUpRight, Copy, History, Loader2, WifiOff } from 'lucide-react';
 
+import { ModalMemberNickname } from '@/shared/components';
 import { Button, Dialog } from '@/shared/components/ui';
 import type { MemberInfo } from '@/shared/types';
 
-import PointHistoryCard from '@/domains/MemberInfo/components/point-history/PointHistoryCard';
-import { useMemberPointHistory } from '@/domains/MemberInfo/hooks/useMemberPointHistory';
+import { useMemberPointHistory } from '@/domains/MemberInfo/hooks';
+
+import PointHistoryCard from './point-history/PointHistoryCard';
 
 type MemberPointHistoryDialogProps = {
   member: MemberInfo;
@@ -59,8 +61,11 @@ export default function MemberPointHistoryDialog({
             포인트 증감 히스토리
           </Dialog.Title>
           <Dialog.Description className='pr-6'>
-            {member.userName}({member.studentNumber})의 전체 포인트 증감 내역을
-            확인할 수 있습니다.
+            <ModalMemberNickname
+              nickname={member.nickname}
+              studentNumber={member.studentNumber}
+            />
+            님의 전체 포인트 증감 내역을 확인할 수 있습니다.
           </Dialog.Description>
           <div className='text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-xs'>
             <span className='inline-flex items-center gap-1'>

@@ -14,7 +14,7 @@ import {
   PenaltyUserInfoView,
   TabList,
   getPenaltyTabs,
-} from '@/domains/MemberInfo';
+} from '@/domains/MemberInfo/components';
 
 import { getUserDetailAPI, searchUsersAPI } from '@/apis';
 

@@ -109,6 +109,7 @@ export type PenaltyUserInfo = Pick<
   | 'loginId'
   | 'encryptedUserId'
   | 'userName'
+  | 'nickname'
   | 'studentNumber'
   | 'userRoleId'
   | 'totalWarningCount'
@@ -162,3 +163,10 @@ export interface AdminBlacklistReq {
   relegationMonth?: number | null;
   memo?: string | null;
 }
+
+export type AdminUserExamReviewListResult = {
+  hasNext: boolean;
+  totalPage: number;
+  totalCount: number;
+  data: { postId: number; title: string; downloadedAt: string }[];
+};

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
+import { ModalMemberNickname } from '@/shared/components';
 import { Button, Dialog } from '@/shared/components/ui';
 import type { MemberInfo } from '@/shared/types';
 
-import PenaltyHistoryAddDialog from '@/domains/MemberInfo/components/penalty-history/PenaltyHistoryAddDialog';
-import type { AddPenaltyMode } from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
+import { PenaltyHistoryAddDialog } from '@/domains/MemberInfo/components';
+import type { AddPenaltyMode } from '@/domains/MemberInfo/utils';
 
 interface SanctionModalProps {
   isOpen: boolean;
@@ -33,9 +34,10 @@ export default function SanctionModal({
           <Dialog.Header>
             <Dialog.Title>제재 유형 선택</Dialog.Title>
             <Dialog.Description>
-              <strong className='text-foreground font-semibold'>
-                {memberInfo.userName}
-              </strong>
+              <ModalMemberNickname
+                nickname={memberInfo.nickname}
+                studentNumber={memberInfo.studentNumber}
+              />
               님에게 적용할 제재 유형을 선택하세요.
             </Dialog.Description>
           </Dialog.Header>

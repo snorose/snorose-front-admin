@@ -83,7 +83,7 @@ test.describe('회원 포인트 증감 히스토리 — 실제 dev API 조회', 
     const dialog = page.getByRole('dialog', { name: '포인트 증감 히스토리' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(
-      `${member.userName}(${member.studentNumber})`
+      `${member.nickname}${member.studentNumber?.trim() ? ` (${member.studentNumber.trim()})` : ''}`
     );
     await expect(dialog.getByRole('listitem')).toHaveCount(
       firstPage.data.length
@@ -242,7 +242,7 @@ test.describe('회원 포인트 증감 히스토리 — 실제 dev API 조회', 
     await openMember(page, emptyMember);
     await page.getByRole('button', { name: '포인트 이력 열기' }).click();
     await expect(dialog).toContainText(
-      `${emptyMember.userName}(${emptyMember.studentNumber})`
+      `${emptyMember.nickname}${emptyMember.studentNumber?.trim() ? ` (${emptyMember.studentNumber.trim()})` : ''}`
     );
     await expect(dialog).toContainText('포인트 증감 내역이 없습니다.');
     await expect(dialog.getByRole('listitem')).toHaveCount(0);
@@ -554,7 +554,8 @@ test.describe('포인트 팝업 댓글 바로가기 — 실제 dev API', () => {
       { sortTypes: ['COMMENT_COUNT'], sortDirection: 'DESC' }
     );
     let fixture:
-      { comment: Comment; first: Comments; next: Comments } | undefined;
+      | { comment: Comment; first: Comments; next: Comments }
+      | undefined;
     for (const post of posts.data) {
       const search = {
         searchQuery: String(post.postId),

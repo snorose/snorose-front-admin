@@ -2,8 +2,9 @@ import { Coins, History } from 'lucide-react';
 
 import { Button } from '@/shared/components/ui';
 
-import { SectionCard } from '@/domains/MemberInfo/components/MemberDetailCard';
-import { formatPoint } from '@/domains/MemberInfo/utils/memberDirectory';
+import { formatPoint } from '@/domains/MemberInfo/utils';
+
+import { SectionCard } from './MemberDetailCard';
 
 type MemberPointSectionProps = {
   pointBalance: number;

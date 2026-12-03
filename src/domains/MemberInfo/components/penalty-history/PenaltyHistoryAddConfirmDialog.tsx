@@ -4,7 +4,7 @@ import type { MemberInfo } from '@/shared/types';
 import {
   type DemotionType,
   getDemotionTypeLabel,
-} from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
+} from '@/domains/MemberInfo/utils';
 
 type PenaltyHistoryAddConfirmDialogProps = {
   demotionType: DemotionType;

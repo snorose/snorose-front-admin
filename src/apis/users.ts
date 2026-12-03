@@ -1,6 +1,7 @@
 import { axiosInstance } from '@/shared/axios/instance';
 import type { BaseResponse } from '@/shared/types';
 import type {
+  AdminUserExamReviewListResult,
   AdminUserListParams,
   AdminUserListResult,
   EditMemberInfo,
@@ -45,5 +46,19 @@ export const getUserDetailAPI = async (
   const response = await axiosInstance.get<BaseResponse<MemberInfo>>(
     `/v1/admin/users/${encryptedUserId}`
   );
+  return response.data.result;
+};
+
+export const getMemberDownloadedExamReviewsAPI = async (
+  encryptedUserId: string,
+  page: number,
+  signal?: AbortSignal
+): Promise<AdminUserExamReviewListResult> => {
+  const response = await axiosInstance.get<
+    BaseResponse<AdminUserExamReviewListResult>
+  >(`/v1/admin/users/${encodeURIComponent(encryptedUserId)}/exam-reviews`, {
+    params: { page },
+    signal,
+  });
   return response.data.result;
 };

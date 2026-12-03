@@ -2,21 +2,19 @@ import type { UIEvent } from 'react';
 
 import { History, Loader2, Plus, Trash2 } from 'lucide-react';
 
-import { StatusBadge } from '@/shared/components';
+import { ModalMemberNickname, StatusBadge } from '@/shared/components';
 import { Button, Dialog } from '@/shared/components/ui';
 import type { BlacklistHistoryItem, MemberInfo } from '@/shared/types';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
 import {
   PENALTY_ADD_BLOCKED_MESSAGE,
-  isPenaltyAddTemporarilyBlocked,
-} from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
-import {
   getPenaltyBadgeMeta,
   getPenaltyProgressBadgeMeta,
   getWarningCountFromHistory,
+  isPenaltyAddTemporarilyBlocked,
   isPermanentDemotionType,
-} from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
+} from '@/domains/MemberInfo/utils';
 
 type PenaltyHistoryTimelineDialogProps = {
   canAddWarning: boolean;
@@ -76,8 +74,11 @@ export default function PenaltyHistoryTimelineDialog({
               제재 이력 타임라인
             </Dialog.Title>
             <Dialog.Description>
-              {member.userName}({member.studentNumber})님의 전체 제재 이력을
-              확인할 수 있습니다.
+              <ModalMemberNickname
+                nickname={member.nickname}
+                studentNumber={member.studentNumber}
+              />
+              님의 전체 제재 이력을 확인할 수 있습니다.
             </Dialog.Description>
           </Dialog.Header>
 

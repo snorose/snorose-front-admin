@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from 'react';
 
 import { toast } from 'sonner';
 
+import { ModalMemberNickname } from '@/shared/components';
 import {
   Button,
   ConfirmModal,
@@ -12,11 +13,11 @@ import {
 import type { AdminBlacklistReq, PenaltyUserInfo } from '@/shared/types';
 import { getErrorMessage } from '@/shared/utils';
 
-import { isPositiveInteger } from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
 import {
   BLACKLIST_DEMOTE_OPTIONS,
   RELEGATION_DEMOTE_OPTIONS,
-} from '@/domains/MemberInfo/constants/memberInfo';
+} from '@/domains/MemberInfo/constants';
+import { isPositiveInteger } from '@/domains/MemberInfo/utils';
 
 import { warnPenaltyAPI } from '@/apis';
 
@@ -272,7 +273,15 @@ export default function DemotionPenaltyTab({
         onConfirm={handleConfirm}
         confirmText='예, 진행합니다'
         closeText='아니요, 취소합니다'
-        title={`${member.userName} (${member.studentNumber}) 회원을 강등시키겠습니까?`}
+        title={
+          <>
+            <ModalMemberNickname
+              nickname={member.nickname}
+              studentNumber={member.studentNumber}
+            />
+            님을 강등시키겠습니까?
+          </>
+        }
         description={`기간: ${months}개월 / 종료 예정일: ${calculatedEndDate}`}
       />
     </div>

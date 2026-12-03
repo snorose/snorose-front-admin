@@ -11,7 +11,7 @@ import type {
 } from '@/shared/types';
 import { getErrorMessage } from '@/shared/utils';
 
-import { toBlacklistHistoryItem } from '@/domains/MemberInfo/utils/memberDirectory';
+import { toBlacklistHistoryItem } from '@/domains/MemberInfo/utils';
 
 import { blacklistHistoryAPI, editUsersAPI, getUserDetailAPI } from '@/apis';
 

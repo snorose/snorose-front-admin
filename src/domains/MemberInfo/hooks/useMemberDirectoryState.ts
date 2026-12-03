@@ -21,7 +21,7 @@ import {
   getAdmissionYearOptions,
   getRoleOptions,
   mapMemberInfoToAdminUserListItem,
-} from '@/domains/MemberInfo/utils/memberDirectory';
+} from '@/domains/MemberInfo/utils';
 
 import { getAllUsersAPI } from '@/apis';
 

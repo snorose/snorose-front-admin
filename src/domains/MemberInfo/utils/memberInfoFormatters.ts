@@ -1,4 +1,4 @@
-import { USER_ROLES } from '@/domains/MemberInfo/constants/memberInfo';
+import { USER_ROLES } from '@/domains/MemberInfo/constants';
 
 // memberInfo
 /**
