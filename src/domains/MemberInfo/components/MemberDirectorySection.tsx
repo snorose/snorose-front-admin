@@ -14,13 +14,14 @@ import { Button, InputGroup, Label, Table } from '@/shared/components/ui';
 import type { AdminUserListItem } from '@/shared/types';
 import { formatDateOnly } from '@/shared/utils';
 
-import MemberDirectoryActionBar from '@/domains/MemberInfo/components/MemberDirectoryActionBar';
-import SortableHead from '@/domains/MemberInfo/components/SortableHead';
-import type { DirectoryFilterOption } from '@/domains/MemberInfo/utils/memberDirectory';
 import {
+  type DirectoryFilterOption,
   formatPoint,
   getRoleBadgeMeta,
-} from '@/domains/MemberInfo/utils/memberDirectory';
+} from '@/domains/MemberInfo/utils';
+
+import MemberDirectoryActionBar from './MemberDirectoryActionBar';
+import SortableHead from './SortableHead';
 
 interface MemberDirectorySectionProps {
   currentPage: number;
