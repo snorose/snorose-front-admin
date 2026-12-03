@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
-import { Copy, ExternalLink } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { PaginationBar } from '@/shared/components';
@@ -43,12 +43,6 @@ export default function DownloadedExamReviewTab({
     }
   };
 
-  const handleGoToReview = (title: string) => {
-    const keyword = encodeURIComponent(title);
-    const url = `/reviews/exam?keyword=${keyword}&page=1`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
   return (
     <div className='no-scrollbar scroll-hidden overflow-x-scroll'>
       {data && (
@@ -64,7 +58,6 @@ export default function DownloadedExamReviewTab({
             <Table.Head className='text-center'>id</Table.Head>
             <Table.Head className='text-center'>시험후기명</Table.Head>
             <Table.Head className='text-center'>다운로드 일시</Table.Head>
-            <Table.Head className='text-center'>시험후기관리</Table.Head>
           </Table.Row>
         </Table.Header>
 
@@ -94,27 +87,26 @@ export default function DownloadedExamReviewTab({
                   </div>
                 </Table.Cell>
 
-                <Table.Cell className='text-center'>{history.title}</Table.Cell>
+                <Table.Cell className='text-center'>
+                  <a
+                    href={`/reviews/exam?keyword=${encodeURIComponent(history.title)}&page=1`}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='text-primary underline-offset-4 hover:underline! focus-visible:underline!'
+                    aria-label={`${history.title} (새 창에서 열기)`}
+                  >
+                    {history.title}
+                  </a>
+                </Table.Cell>
                 <Table.Cell className='text-center whitespace-nowrap'>
                   {formatDateTime(history.downloadedAt)}
-                </Table.Cell>
-                <Table.Cell className='text-center'>
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='icon-sm'
-                    onClick={() => handleGoToReview(history.title)}
-                    aria-label={`${history.title} 시험후기 바로가기`}
-                  >
-                    <ExternalLink className='h-4 w-4' />
-                  </Button>
                 </Table.Cell>
               </Table.Row>
             ))
           ) : (
             <Table.Row>
               <Table.Cell
-                colSpan={5}
+                colSpan={4}
                 className='py-6 text-center text-gray-500'
               >
                 {isPaused ? (
