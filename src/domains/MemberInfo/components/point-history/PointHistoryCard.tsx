@@ -11,8 +11,8 @@ import {
   getPointCategoryLabel,
   getPointDetailLabel,
   getPointSourceLabel,
-} from './point-history-labels';
-import { getPointSourceTarget } from './point-history-source';
+  getPointSourceTarget,
+} from '@/domains/MemberInfo/utils';
 
 type PointHistoryCardProps = {
   history: MemberPointHistory;

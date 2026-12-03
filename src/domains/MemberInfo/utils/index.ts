@@ -29,6 +29,12 @@ export {
   convertUserRoleIdToEnum,
 } from './memberInfoFormatters';
 export {
+  getPointCategoryLabel,
+  getPointDetailLabel,
+  getPointSourceLabel,
+} from './point-history-labels';
+export { getPointSourceTarget } from './point-history-source';
+export {
   type MemberEditFormErrors,
   type MemberEditFormValues,
   validateMemberEditForm,

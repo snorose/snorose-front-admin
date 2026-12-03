@@ -5,5 +5,10 @@ export { default as MemberDirectoryActionBar } from './MemberDirectoryActionBar'
 export { default as MemberDirectorySection } from './MemberDirectorySection';
 export { MemberEmailInfoTooltip } from './MemberEmailInfoTooltip';
 export { default as MemberInfoEditForm } from './MemberInfoEditForm';
+export { default as MemberPointAdjustmentConfirmDialog } from './MemberPointAdjustmentConfirmDialog';
+export { default as MemberPointAdjustmentDialog } from './MemberPointAdjustmentDialog';
+export { default as MemberPointHistoryDialog } from './MemberPointHistoryDialog';
+export { default as MemberPointSection } from './MemberPointSection';
 export { default as MemberWithdrawalSection } from './MemberWithdrawalSection';
+export { default as UserPointHistoryTab } from './PointHistoryTab';
 export { default as SortableHead } from './SortableHead';

@@ -4,7 +4,12 @@ import type { MemberPointHistory } from '@/shared/types';
 import { buildCommentDetailUrl } from '@/domains/Comments/utils/commentUrls';
 
 type PointSourceKind =
-  'post' | 'comment' | 'exam' | 'lecture' | 'admin' | 'other';
+  | 'post'
+  | 'comment'
+  | 'exam'
+  | 'lecture'
+  | 'admin'
+  | 'other';
 
 function getPointSourceKind(category: string, source: string): PointSourceKind {
   // 어드민 삭제의 sourceId는 관리자가 아닌 삭제 대상의 ID다.
