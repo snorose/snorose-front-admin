@@ -61,11 +61,8 @@
 
 ```ts
 import {
-  EditableField,
-  EditableRoleField,
-  type FieldItem,
   MemberEmailInfoTooltip,
-  ReadonlyField,
+  MemberInfoEditForm,
 } from '@/domains/MemberInfo/components';
 import { MEMBER_INFO_EDIT_FORM_ID } from '@/domains/MemberInfo/constants';
 import {
