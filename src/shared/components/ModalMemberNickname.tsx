@@ -10,7 +10,7 @@ export default function ModalMemberNickname({
   return (
     <span className='text-sm font-normal text-blue-600'>
       {nickname}
-      {studentNumber?.trim() ? `(${studentNumber.trim()})` : ''}
+      {studentNumber?.trim() ? ` (${studentNumber.trim()})` : ''}
     </span>
   );
 }
