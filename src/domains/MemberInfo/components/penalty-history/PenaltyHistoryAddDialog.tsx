@@ -6,12 +6,7 @@ import { ConfirmModal, Textarea } from '@/shared/components/ui';
 import type { AdminBlacklistReq, MemberInfo } from '@/shared/types';
 import { getErrorMessage } from '@/shared/utils';
 
-import PenaltyHistoryAddConfirmDialog from '@/domains/MemberInfo/components/penalty-history/PenaltyHistoryAddConfirmDialog';
-import {
-  DemotionFields,
-  Field,
-  WarningFields,
-} from '@/domains/MemberInfo/components/penalty-history/PenaltyHistoryAddFields';
+import { BLACKLIST_DEMOTE_OPTIONS } from '@/domains/MemberInfo/constants/memberInfo';
 import {
   type AddPenaltyMode,
   DEFAULT_BLACKLIST_REASON,
@@ -26,12 +21,18 @@ import {
   getRelegationEndDateTimeLabel,
   getWarningCountByReason,
   isPenaltyAddTemporarilyBlocked,
-} from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
-import { isPositiveInteger } from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
-import { BLACKLIST_DEMOTE_OPTIONS } from '@/domains/MemberInfo/constants/memberInfo';
-import { isPermanentDemotionPenalty } from '@/domains/MemberInfo/utils/memberDirectory';
+  isPermanentDemotionPenalty,
+  isPositiveInteger,
+} from '@/domains/MemberInfo/utils';
 
 import { warnPenaltyAPI } from '@/apis';
+
+import PenaltyHistoryAddConfirmDialog from './PenaltyHistoryAddConfirmDialog';
+import {
+  DemotionFields,
+  Field,
+  WarningFields,
+} from './PenaltyHistoryAddFields';
 
 type PenaltyHistoryAddDialogProps = {
   member: MemberInfo;

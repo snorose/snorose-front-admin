@@ -11,7 +11,7 @@ import {
   getWarningCountFromHistory,
   isPermanentDemotionType,
   isWarningType,
-} from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
+} from '@/domains/MemberInfo/utils';
 import { toBlacklistHistoryItem } from '@/domains/MemberInfo/utils/memberDirectory';
 
 import { blacklistHistoryAPI } from '@/apis';

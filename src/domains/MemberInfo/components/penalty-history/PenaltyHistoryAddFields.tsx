@@ -2,8 +2,8 @@ import { type ReactNode, useId } from 'react';
 
 import { Input, Select } from '@/shared/components/ui';
 
-import type { DemotionType } from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
 import { WARNING_REASON_OPTIONS } from '@/domains/MemberInfo/constants/memberInfo';
+import type { DemotionType } from '@/domains/MemberInfo/utils';
 
 type ReasonOption = {
   value: string;

@@ -7,6 +7,8 @@ export { default as MemberDirectoryActionBar } from './MemberDirectoryActionBar'
 export { default as MemberDirectorySection } from './MemberDirectorySection';
 export { MemberEmailInfoTooltip } from './MemberEmailInfoTooltip';
 export { default as MemberInfoEditForm } from './MemberInfoEditForm';
+export { default as MemberPenaltyHistoryDialog } from './MemberPenaltyHistoryDialog';
+export { default as MemberPenaltySummaryCard } from './MemberPenaltySummaryCard';
 export { default as MemberPointAdjustmentConfirmDialog } from './MemberPointAdjustmentConfirmDialog';
 export { default as MemberPointAdjustmentDialog } from './MemberPointAdjustmentDialog';
 export { default as MemberPointHistoryDialog } from './MemberPointHistoryDialog';

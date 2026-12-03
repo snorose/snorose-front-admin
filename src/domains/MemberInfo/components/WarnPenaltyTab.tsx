@@ -13,11 +13,11 @@ import {
 import type { AdminBlacklistReq, PenaltyUserInfo } from '@/shared/types';
 import { getErrorMessage } from '@/shared/utils';
 
+import { WARNING_REASON_OPTIONS } from '@/domains/MemberInfo/constants/memberInfo';
 import {
   getWarningCountByReason,
   isPositiveInteger,
-} from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
-import { WARNING_REASON_OPTIONS } from '@/domains/MemberInfo/constants/memberInfo';
+} from '@/domains/MemberInfo/utils';
 import { isPermanentDemotionPenalty } from '@/domains/MemberInfo/utils/memberDirectory';
 
 import { warnPenaltyAPI } from '@/apis';

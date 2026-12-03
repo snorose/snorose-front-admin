@@ -1,14 +1,15 @@
 import type { MemberInfo } from '@/shared/types';
 
 import {
-  findReasonLabel,
-  getWarningCountByReason,
-} from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
-import {
   BLACKLIST_DEMOTE_OPTIONS,
   RELEGATION_DEMOTE_OPTIONS,
   WARNING_REASON_OPTIONS,
 } from '@/domains/MemberInfo/constants/memberInfo';
+
+import {
+  findReasonLabel,
+  getWarningCountByReason,
+} from './penalty-history-utils';
 
 export type AddPenaltyMode = 'WARNING' | 'DEMOTION';
 export type DemotionType = 'RELEGATION' | 'BLACKLIST';

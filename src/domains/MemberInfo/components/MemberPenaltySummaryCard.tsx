@@ -7,14 +7,15 @@ import { Button, Separator } from '@/shared/components/ui';
 import type { BlacklistHistoryItem, MemberInfo } from '@/shared/types';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
-import { SectionCard } from '@/domains/MemberInfo/components/MemberDetailCard';
-import MemberPenaltyHistoryDialog from '@/domains/MemberInfo/components/MemberPenaltyHistoryDialog';
-import { isWarningType } from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
 import {
   getPenaltyStatus,
   getRemainingPenaltyLabel,
   isWarningPenalty,
-} from '@/domains/MemberInfo/utils/memberDirectory';
+  isWarningType,
+} from '@/domains/MemberInfo/utils';
+
+import { SectionCard } from './MemberDetailCard';
+import MemberPenaltyHistoryDialog from './MemberPenaltyHistoryDialog';
 
 type MemberPenaltySummaryCardProps = {
   hasNextPenaltyHistory: boolean;

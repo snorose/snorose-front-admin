@@ -5,14 +5,15 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { BlacklistHistoryItem, MemberInfo } from '@/shared/types';
 
+import {
+  type AddPenaltyMode,
+  PENALTY_ADD_BLOCKED_MESSAGE,
+} from '@/domains/MemberInfo/utils';
+
 import { warnPenaltyAPI } from '@/apis';
 
 import MemberPenaltyHistoryDialog from './MemberPenaltyHistoryDialog';
 import PenaltyHistoryAddDialog from './penalty-history/PenaltyHistoryAddDialog';
-import {
-  type AddPenaltyMode,
-  PENALTY_ADD_BLOCKED_MESSAGE,
-} from './penalty-history/penalty-history-add-utils';
 
 vi.mock('@/apis', () => ({ warnPenaltyAPI: vi.fn() }));
 vi.mock('sonner', () => ({
