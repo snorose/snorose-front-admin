@@ -144,7 +144,9 @@ describe('CopyableValue', () => {
       render(<CopyableValue value='snowrose' label='아이디' />);
       fireEvent.click(screen.getByRole('button'));
       await waitFor(() => expect(screen.getByRole('button')).toBeEnabled());
-      expect(toast.error).not.toHaveBeenCalled();
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+        '복사하지 못했습니다. 다시 시도해주세요.'
+      );
       expect(toast.success).not.toHaveBeenCalled();
       expect(screen.getByRole('button')).toBeEnabled();
     }
