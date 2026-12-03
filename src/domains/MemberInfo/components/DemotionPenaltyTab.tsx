@@ -16,7 +16,7 @@ import { getErrorMessage } from '@/shared/utils';
 import {
   BLACKLIST_DEMOTE_OPTIONS,
   RELEGATION_DEMOTE_OPTIONS,
-} from '@/domains/MemberInfo/constants/memberInfo';
+} from '@/domains/MemberInfo/constants';
 import { isPositiveInteger } from '@/domains/MemberInfo/utils';
 
 import { warnPenaltyAPI } from '@/apis';

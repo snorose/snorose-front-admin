@@ -5,9 +5,9 @@ export { default as MemberDetailSection } from './components/MemberDetailSection
 export { default as MemberDirectoryActionBar } from './components/MemberDirectoryActionBar';
 export { default as MemberDirectorySection } from './components/MemberDirectorySection';
 export { default as MemberInfoEditForm } from './components/MemberInfoEditForm';
+export { getMemberInfoTabs } from './components/MemberInfoTabs.config';
 export { default as PenaltyUserInfoView } from './components/PenaltyUserInfoView';
 export { default as UserPointHistoryTab } from './components/PointHistoryTab';
 export { default as TabList } from './components/TabList';
+export { getPenaltyTabs } from './components/UserPenaltyTabs.config';
 export { default as WarnPenaltyTab } from './components/WarnPenaltyTab';
-export { getMemberInfoTabs } from './constants/MemberInfoTabs.config';
-export { getPenaltyTabs } from './constants/UserPenaltyTabs.config';

@@ -7,5 +7,3 @@ export {
   USER_ROLES,
   WARNING_REASON_OPTIONS,
 } from './memberInfo';
-export { getMemberInfoTabs } from './MemberInfoTabs.config';
-export { getPenaltyTabs } from './UserPenaltyTabs.config';

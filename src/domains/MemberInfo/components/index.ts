@@ -1,3 +1,5 @@
+export { default as BlacklistHistoryTab } from './BlacklistHistoryTab';
+export { default as DemotionPenaltyTab } from './DemotionPenaltyTab';
 export { default as DownloadedExamReviewTab } from './DownloadedExamReviewTab';
 export { default as MemberActivitySection } from './MemberActivitySection';
 export { SectionCard } from './MemberDetailCard';
@@ -7,6 +9,7 @@ export { default as MemberDirectoryActionBar } from './MemberDirectoryActionBar'
 export { default as MemberDirectorySection } from './MemberDirectorySection';
 export { MemberEmailInfoTooltip } from './MemberEmailInfoTooltip';
 export { default as MemberInfoEditForm } from './MemberInfoEditForm';
+export { getMemberInfoTabs } from './MemberInfoTabs.config';
 export { default as MemberPenaltyHistoryDialog } from './MemberPenaltyHistoryDialog';
 export { default as MemberPenaltySummaryCard } from './MemberPenaltySummaryCard';
 export { default as MemberPointAdjustmentConfirmDialog } from './MemberPointAdjustmentConfirmDialog';
@@ -14,5 +17,9 @@ export { default as MemberPointAdjustmentDialog } from './MemberPointAdjustmentD
 export { default as MemberPointHistoryDialog } from './MemberPointHistoryDialog';
 export { default as MemberPointSection } from './MemberPointSection';
 export { default as MemberWithdrawalSection } from './MemberWithdrawalSection';
+export { default as PenaltyUserInfoView } from './PenaltyUserInfoView';
 export { default as UserPointHistoryTab } from './PointHistoryTab';
 export { default as SortableHead } from './SortableHead';
+export { default as TabList } from './TabList';
+export { getPenaltyTabs } from './UserPenaltyTabs.config';
+export { default as WarnPenaltyTab } from './WarnPenaltyTab';

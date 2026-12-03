@@ -1,6 +1,7 @@
 import type { PenaltyUserInfo } from '@/shared/types';
 
-import { DemotionPenaltyTab, WarnPenaltyTab } from '@/domains/MemberInfo';
+import DemotionPenaltyTab from './DemotionPenaltyTab';
+import WarnPenaltyTab from './WarnPenaltyTab';
 
 export const getPenaltyTabs = ({
   member,

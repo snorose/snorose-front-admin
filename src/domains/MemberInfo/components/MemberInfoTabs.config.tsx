@@ -1,8 +1,6 @@
-import {
-  DownloadedExamReviewTab,
-  UserPointHistoryTab,
-  BlacklistHistoryTab,
-} from '@/domains/MemberInfo';
+import BlacklistHistoryTab from './BlacklistHistoryTab';
+import DownloadedExamReviewTab from './DownloadedExamReviewTab';
+import UserPointHistoryTab from './PointHistoryTab';
 
 export const getMemberInfoTabs = (
   encryptedUserId: string,
