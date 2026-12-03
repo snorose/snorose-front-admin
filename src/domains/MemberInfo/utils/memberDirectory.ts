@@ -10,11 +10,12 @@ import type {
   UserBlacklistHistory,
 } from '@/shared/types';
 
-import { USER_ROLES } from '@/domains/MemberInfo/constants/memberInfo';
+import { USER_ROLES } from '@/domains/MemberInfo/constants';
+
 import {
   convertBlacklistTypeToLabel,
   convertUserRoleIdToEnum,
-} from '@/domains/MemberInfo/utils/memberInfoFormatters';
+} from './memberInfoFormatters';
 
 export type FilterValue = 'ALL' | string;
 

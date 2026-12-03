@@ -4,7 +4,7 @@ import {
   BLACKLIST_DEMOTE_OPTIONS,
   RELEGATION_DEMOTE_OPTIONS,
   WARNING_REASON_OPTIONS,
-} from '@/domains/MemberInfo/constants/memberInfo';
+} from '@/domains/MemberInfo/constants';
 
 import {
   findReasonLabel,

@@ -6,7 +6,7 @@ import { ConfirmModal, Textarea } from '@/shared/components/ui';
 import type { AdminBlacklistReq, MemberInfo } from '@/shared/types';
 import { getErrorMessage } from '@/shared/utils';
 
-import { BLACKLIST_DEMOTE_OPTIONS } from '@/domains/MemberInfo/constants/memberInfo';
+import { BLACKLIST_DEMOTE_OPTIONS } from '@/domains/MemberInfo/constants';
 import {
   type AddPenaltyMode,
   DEFAULT_BLACKLIST_REASON,

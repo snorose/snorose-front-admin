@@ -17,6 +17,7 @@ export { default as MemberPointAdjustmentDialog } from './MemberPointAdjustmentD
 export { default as MemberPointHistoryDialog } from './MemberPointHistoryDialog';
 export { default as MemberPointSection } from './MemberPointSection';
 export { default as MemberWithdrawalSection } from './MemberWithdrawalSection';
+export { default as PenaltyHistoryAddDialog } from './penalty-history/PenaltyHistoryAddDialog';
 export { default as PenaltyUserInfoView } from './PenaltyUserInfoView';
 export { default as UserPointHistoryTab } from './PointHistoryTab';
 export { default as SortableHead } from './SortableHead';

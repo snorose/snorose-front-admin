@@ -2,7 +2,7 @@ import { type ReactNode, useId } from 'react';
 
 import { Input, Select } from '@/shared/components/ui';
 
-import { WARNING_REASON_OPTIONS } from '@/domains/MemberInfo/constants/memberInfo';
+import { WARNING_REASON_OPTIONS } from '@/domains/MemberInfo/constants';
 import type { DemotionType } from '@/domains/MemberInfo/utils';
 
 type ReasonOption = {

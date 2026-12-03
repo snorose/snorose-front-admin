@@ -16,7 +16,7 @@ import { beforeAll, beforeEach, expect, test, vi } from 'vitest';
 
 import type { AdminUserListItem } from '@/shared/types';
 
-import { useMemberDirectoryState } from '@/domains/MemberInfo/hooks/useMemberDirectoryState';
+import { useMemberDirectoryState } from '@/domains/MemberInfo/hooks';
 
 import {
   getAllUsersAPI,
