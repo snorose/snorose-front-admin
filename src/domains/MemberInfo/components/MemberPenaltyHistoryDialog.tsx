@@ -4,11 +4,14 @@ import { toast } from 'sonner';
 
 import type { BlacklistHistoryItem, MemberInfo } from '@/shared/types';
 
-import PenaltyHistoryAddDialog from '@/domains/MemberInfo/components/penalty-history/PenaltyHistoryAddDialog';
-import PenaltyHistoryTimelineDialog from '@/domains/MemberInfo/components/penalty-history/PenaltyHistoryTimelineDialog';
-import type { AddPenaltyMode } from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
-import { toDate } from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
-import { isPermanentDemotionPenalty } from '@/domains/MemberInfo/utils/memberDirectory';
+import {
+  type AddPenaltyMode,
+  isPermanentDemotionPenalty,
+  toDate,
+} from '@/domains/MemberInfo/utils';
+
+import PenaltyHistoryAddDialog from './penalty-history/PenaltyHistoryAddDialog';
+import PenaltyHistoryTimelineDialog from './penalty-history/PenaltyHistoryTimelineDialog';
 
 type MemberPenaltyHistoryDialogProps = {
   hasNext: boolean;

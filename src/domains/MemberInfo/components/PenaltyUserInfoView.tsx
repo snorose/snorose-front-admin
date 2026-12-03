@@ -4,9 +4,11 @@ import { CopyableValue } from '@/shared/components';
 import { Input, Label } from '@/shared/components/ui';
 import type { PenaltyUserInfo } from '@/shared/types';
 
-import { PENALTY_USER_INFO } from '@/domains/MemberInfo/constants/memberInfo';
-import { getActivePenaltyLabel } from '@/domains/MemberInfo/utils/memberDirectory';
-import { convertUserRoleIdToEnum } from '@/domains/MemberInfo/utils/memberInfoFormatters';
+import { PENALTY_USER_INFO } from '@/domains/MemberInfo/constants';
+import {
+  convertUserRoleIdToEnum,
+  getActivePenaltyLabel,
+} from '@/domains/MemberInfo/utils';
 
 export default function PenaltyUserInfo({
   member,

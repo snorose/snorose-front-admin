@@ -3,8 +3,8 @@ import { PageHeader } from '@/shared/components';
 import {
   MemberDetailSection,
   MemberDirectorySection,
-} from '@/domains/MemberInfo';
-import { useMemberInfoPageState } from '@/domains/MemberInfo/hooks/useMemberInfoPageState';
+} from '@/domains/MemberInfo/components';
+import { useMemberInfoPageState } from '@/domains/MemberInfo/hooks';
 
 export default function MemberInfoPage() {
   const {

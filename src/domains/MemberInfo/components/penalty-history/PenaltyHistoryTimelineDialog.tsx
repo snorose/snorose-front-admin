@@ -9,14 +9,12 @@ import { formatDateTimeToMinutes } from '@/shared/utils';
 
 import {
   PENALTY_ADD_BLOCKED_MESSAGE,
-  isPenaltyAddTemporarilyBlocked,
-} from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
-import {
   getPenaltyBadgeMeta,
   getPenaltyProgressBadgeMeta,
   getWarningCountFromHistory,
+  isPenaltyAddTemporarilyBlocked,
   isPermanentDemotionType,
-} from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
+} from '@/domains/MemberInfo/utils';
 
 type PenaltyHistoryTimelineDialogProps = {
   canAddWarning: boolean;

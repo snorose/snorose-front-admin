@@ -1,7 +1,7 @@
 import {
   convertCategoryEnumToString,
   convertSourceEnumToString,
-} from '@/domains/MemberInfo/utils/memberInfoFormatters';
+} from './memberInfoFormatters';
 
 export function getPointCategoryLabel(category: string) {
   // 명세 목록 외에 실제 dev 응답에서 확인된 시험후기 복구 유형.

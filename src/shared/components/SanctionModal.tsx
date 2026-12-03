@@ -4,8 +4,8 @@ import { ModalMemberNickname } from '@/shared/components';
 import { Button, Dialog } from '@/shared/components/ui';
 import type { MemberInfo } from '@/shared/types';
 
-import PenaltyHistoryAddDialog from '@/domains/MemberInfo/components/penalty-history/PenaltyHistoryAddDialog';
-import type { AddPenaltyMode } from '@/domains/MemberInfo/components/penalty-history/penalty-history-add-utils';
+import { PenaltyHistoryAddDialog } from '@/domains/MemberInfo/components';
+import type { AddPenaltyMode } from '@/domains/MemberInfo/utils';
 
 interface SanctionModalProps {
   isOpen: boolean;

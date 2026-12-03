@@ -13,11 +13,11 @@ import {
 import type { AdminBlacklistReq, PenaltyUserInfo } from '@/shared/types';
 import { getErrorMessage } from '@/shared/utils';
 
-import { isPositiveInteger } from '@/domains/MemberInfo/components/penalty-history/penalty-history-utils';
 import {
   BLACKLIST_DEMOTE_OPTIONS,
   RELEGATION_DEMOTE_OPTIONS,
-} from '@/domains/MemberInfo/constants/memberInfo';
+} from '@/domains/MemberInfo/constants';
+import { isPositiveInteger } from '@/domains/MemberInfo/utils';
 
 import { warnPenaltyAPI } from '@/apis';
 

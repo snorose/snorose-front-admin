@@ -11,21 +11,22 @@ import type {
   MemberInfo,
 } from '@/shared/types';
 
-import MemberActivitySection from '@/domains/MemberInfo/components/MemberActivitySection';
-import { SectionCard } from '@/domains/MemberInfo/components/MemberDetailCard';
-import MemberDetailInfoGrid from '@/domains/MemberInfo/components/MemberDetailInfoGrid';
-import MemberInfoEditForm from '@/domains/MemberInfo/components/MemberInfoEditForm';
-import MemberPenaltySummaryCard from '@/domains/MemberInfo/components/MemberPenaltySummaryCard';
-import MemberPointAdjustmentDialog from '@/domains/MemberInfo/components/MemberPointAdjustmentDialog';
-import MemberPointHistoryDialog from '@/domains/MemberInfo/components/MemberPointHistoryDialog';
-import MemberPointSection from '@/domains/MemberInfo/components/MemberPointSection';
-import MemberWithdrawalSection from '@/domains/MemberInfo/components/MemberWithdrawalSection';
-import { MEMBER_INFO_EDIT_FORM_ID } from '@/domains/MemberInfo/constants/memberInfo';
-import { memberPointHistoryQueryKey } from '@/domains/MemberInfo/hooks/useMemberPointHistory';
+import { MEMBER_INFO_EDIT_FORM_ID } from '@/domains/MemberInfo/constants';
+import { memberPointHistoryQueryKey } from '@/domains/MemberInfo/hooks';
 import {
   formatDisplayValue,
   getRoleBadgeMeta,
-} from '@/domains/MemberInfo/utils/memberDirectory';
+} from '@/domains/MemberInfo/utils';
+
+import MemberActivitySection from './MemberActivitySection';
+import { SectionCard } from './MemberDetailCard';
+import MemberDetailInfoGrid from './MemberDetailInfoGrid';
+import MemberInfoEditForm from './MemberInfoEditForm';
+import MemberPenaltySummaryCard from './MemberPenaltySummaryCard';
+import MemberPointAdjustmentDialog from './MemberPointAdjustmentDialog';
+import MemberPointHistoryDialog from './MemberPointHistoryDialog';
+import MemberPointSection from './MemberPointSection';
+import MemberWithdrawalSection from './MemberWithdrawalSection';
 
 type MemberDetailSectionProps = {
   isDetailLoading: boolean;

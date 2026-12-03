@@ -4,7 +4,7 @@ import { CopyableValue, PaginationBar } from '@/shared/components';
 import { Table } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
-import { convertCategoryEnumToString } from '@/domains/MemberInfo/utils/memberInfoFormatters';
+import { convertCategoryEnumToString } from '@/domains/MemberInfo/utils';
 
 import { USERPOINT_SAMPLE_DATA } from '@/__mocks__';
 

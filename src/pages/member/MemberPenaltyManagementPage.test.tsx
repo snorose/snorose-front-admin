@@ -18,7 +18,7 @@ vi.mock('sonner', () => ({
   toast: { info: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock('@/domains/MemberInfo', () => ({
+vi.mock('@/domains/MemberInfo/components', () => ({
   BlacklistHistoryTab: () => null,
   PenaltyUserInfoView: ({ member }: { member: MemberInfo | null }) => (
     <div>{member?.userName}</div>

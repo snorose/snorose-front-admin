@@ -6,8 +6,9 @@ import { ModalMemberNickname } from '@/shared/components';
 import { Button, Dialog } from '@/shared/components/ui';
 import type { MemberInfo } from '@/shared/types';
 
-import PointHistoryCard from '@/domains/MemberInfo/components/point-history/PointHistoryCard';
-import { useMemberPointHistory } from '@/domains/MemberInfo/hooks/useMemberPointHistory';
+import { useMemberPointHistory } from '@/domains/MemberInfo/hooks';
+
+import PointHistoryCard from './point-history/PointHistoryCard';
 
 type MemberPointHistoryDialogProps = {
   member: MemberInfo;

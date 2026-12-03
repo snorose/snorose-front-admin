@@ -4,9 +4,11 @@ import { CopyableValue, DatePicker, StatusBadge } from '@/shared/components';
 import { Field, Input, Select } from '@/shared/components/ui';
 import { cn } from '@/shared/lib';
 
-import { USER_ROLES } from '@/domains/MemberInfo/constants/memberInfo';
-import { getRoleBadgeMeta } from '@/domains/MemberInfo/utils/memberDirectory';
-import type { MemberEditFormValues } from '@/domains/MemberInfo/utils/validateMemberEditForm';
+import { USER_ROLES } from '@/domains/MemberInfo/constants';
+import {
+  type MemberEditFormValues,
+  getRoleBadgeMeta,
+} from '@/domains/MemberInfo/utils';
 
 export type EditableFieldItem = {
   type: 'editable';

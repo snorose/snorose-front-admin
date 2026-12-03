@@ -5,23 +5,22 @@ import { toast } from 'sonner';
 import type { EditMemberInfo, MemberInfo } from '@/shared/types';
 import { formatDateOnly, formatDateTimeToMinutes } from '@/shared/utils';
 
-import { MemberEmailInfoTooltip } from '@/domains/MemberInfo/components/MemberEmailInfoTooltip';
+import { MEMBER_INFO_EDIT_FORM_ID } from '@/domains/MemberInfo/constants';
+import {
+  type MemberEditFormErrors,
+  convertUserRoleIdToEnum,
+  createMemberDiffPayload,
+  formatDisplayValue,
+  validateMemberEditForm,
+} from '@/domains/MemberInfo/utils';
+
+import { MemberEmailInfoTooltip } from './MemberEmailInfoTooltip';
 import {
   EditableField,
   EditableRoleField,
   type FieldItem,
   ReadonlyField,
-} from '@/domains/MemberInfo/components/MemberInfoEditFormFields';
-import { MEMBER_INFO_EDIT_FORM_ID } from '@/domains/MemberInfo/constants/memberInfo';
-import {
-  createMemberDiffPayload,
-  formatDisplayValue,
-} from '@/domains/MemberInfo/utils/memberDirectory';
-import { convertUserRoleIdToEnum } from '@/domains/MemberInfo/utils/memberInfoFormatters';
-import {
-  type MemberEditFormErrors,
-  validateMemberEditForm,
-} from '@/domains/MemberInfo/utils/validateMemberEditForm';
+} from './MemberInfoEditFormFields';
 
 type MemberInfoEditFormProps = {
   member: MemberInfo;

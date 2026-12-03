@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 
-import { useMemberDetailState } from '@/domains/MemberInfo/hooks/useMemberDetailState';
-import { useMemberDirectoryState } from '@/domains/MemberInfo/hooks/useMemberDirectoryState';
+import { useMemberDetailState } from './useMemberDetailState';
+import { useMemberDirectoryState } from './useMemberDirectoryState';
 
 export function useMemberInfoPageState() {
   const { memberKey: rawMemberKey } = useParams<{ memberKey?: string }>();
