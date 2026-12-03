@@ -80,7 +80,7 @@ export default function DownloadedExamReviewTab({
                         onClick={() => handleCopy(history.postId)}
                         aria-label={`시험후기 ID ${history.postId} 복사`}
                       >
-                        <Copy className='h-4 w-4' />
+                        <Copy className='size-3.5' />
                       </Button>
                     </div>
                   </Table.Cell>
