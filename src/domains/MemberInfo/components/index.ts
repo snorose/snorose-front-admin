@@ -1,3 +1,5 @@
+export { default as DownloadedExamReviewTab } from './DownloadedExamReviewTab';
+export { default as MemberActivitySection } from './MemberActivitySection';
 export { SectionCard } from './MemberDetailCard';
 export { default as MemberDetailInfoGrid } from './MemberDetailInfoGrid';
 export { default as MemberDetailSection } from './MemberDetailSection';

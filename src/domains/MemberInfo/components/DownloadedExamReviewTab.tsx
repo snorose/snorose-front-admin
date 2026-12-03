@@ -5,9 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { CopyableValue, PaginationBar } from '@/shared/components';
 import { Button, Table } from '@/shared/components/ui';
 
-import { getMemberDownloadedExamReviewsAPI } from '@/apis';
+import { formatDateTimeWithSeconds as formatDateTime } from '@/domains/MemberInfo/utils';
 
-import { formatDateTime } from '../utils/formatDateTime';
+import { getMemberDownloadedExamReviewsAPI } from '@/apis';
 
 interface DownloadedExamReviewTabProps {
   encryptedUserId?: string;

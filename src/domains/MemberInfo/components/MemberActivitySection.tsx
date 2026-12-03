@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom';
 
 import { BookOpen, ChevronRight } from 'lucide-react';
 
-import { StatusBadge } from '@/shared/components';
-import { ModalMemberNickname } from '@/shared/components';
+import { ModalMemberNickname, StatusBadge } from '@/shared/components';
 import { Dialog } from '@/shared/components/ui';
+
+import {
+  DETAIL_SHORTCUTS,
+  type DetailShortcut,
+} from '@/domains/MemberInfo/constants';
 
 import DownloadedExamReviewTab from './DownloadedExamReviewTab';
 import { SectionCard } from './MemberDetailCard';
-import { DETAIL_SHORTCUTS, type DetailShortcut } from './memberDetailConstants';
 
 const SHORTCUT_CLASS_NAME =
   'border-border flex min-h-12 w-full min-w-0 items-center gap-3 rounded-md border px-3 py-2.5 text-left text-sm transition-colors';
