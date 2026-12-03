@@ -47,7 +47,8 @@ export default function MemberActivitySection({
           <Dialog.Header>
             <Dialog.Title>다운로드 받은 시험후기</Dialog.Title>
             <Dialog.Description>
-              {nickname} 회원이 다운로드한 시험후기 내역입니다.
+              <span className='text-blue-700'>{nickname}</span>님이 다운로드한
+              시험후기 내역입니다.
             </Dialog.Description>
           </Dialog.Header>
           {open && encryptedUserId && (

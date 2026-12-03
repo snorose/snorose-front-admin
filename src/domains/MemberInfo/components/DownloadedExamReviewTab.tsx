@@ -46,7 +46,7 @@ export default function DownloadedExamReviewTab({
   return (
     <div className='min-w-0'>
       {data && (
-        <p className='text-muted-foreground mb-3 text-sm'>
+        <p className='text-muted-foreground mb-1 text-right text-xs'>
           전체 {data.totalCount.toLocaleString()}건 · 최근 다운로드순
         </p>
       )}
