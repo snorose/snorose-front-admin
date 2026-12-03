@@ -162,6 +162,7 @@ export default function MemberDetailSection({
           />
           <MemberActivitySection
             nickname={member.nickname}
+            studentNumber={member.studentNumber}
             encryptedUserId={member.encryptedUserId}
           />
           <MemberWithdrawalSection />

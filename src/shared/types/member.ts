@@ -109,6 +109,7 @@ export type PenaltyUserInfo = Pick<
   | 'loginId'
   | 'encryptedUserId'
   | 'userName'
+  | 'nickname'
   | 'studentNumber'
   | 'userRoleId'
   | 'totalWarningCount'
