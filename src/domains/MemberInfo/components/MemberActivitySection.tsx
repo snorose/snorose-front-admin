@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { BookOpen, ChevronRight } from 'lucide-react';
+import { BookOpen, ChevronRight, ExternalLink } from 'lucide-react';
 
 import { ModalMemberNickname, StatusBadge } from '@/shared/components';
 import { Dialog } from '@/shared/components/ui';
@@ -101,7 +101,10 @@ function ActivityShortcut({
         className={`${SHORTCUT_CLASS_NAME} text-foreground hover:bg-muted focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none`}
       >
         {content}
-        <ChevronRight className='size-4 shrink-0' aria-hidden='true' />
+        <ChevronRight
+          className='text-muted-foreground size-4 shrink-0'
+          aria-hidden='true'
+        />
       </button>
     );
   }
@@ -110,11 +113,13 @@ function ActivityShortcut({
     return (
       <Link
         to={href}
+        target='_blank'
+        rel='noopener noreferrer'
         title={shortcut.description}
         className={`${SHORTCUT_CLASS_NAME} text-foreground hover:bg-muted focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none`}
       >
         {content}
-        <ChevronRight
+        <ExternalLink
           className='text-muted-foreground size-4 shrink-0'
           aria-hidden='true'
         />

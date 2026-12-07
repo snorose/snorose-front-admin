@@ -45,7 +45,7 @@ export function ExamReviewReasonModal({
       confirmDisabled={!reason.trim()}
       isPending={isPending}
       closeText='취소'
-      footerClassName='mt-3 grid grid-cols-2 gap-4 sm:grid sm:grid-cols-2 sm:justify-normal [&>button]:w-full'
+      footerClassName='grid grid-cols-2 gap-4 sm:grid sm:grid-cols-2 sm:justify-normal [&>button]:w-full'
       onClose={onClose}
       onConfirm={onConfirm}
     >

@@ -1,11 +1,10 @@
 import { type ReactNode, useId, useState } from 'react';
 
-import { CheckCircle, Coins, TrendingDown, TrendingUp } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
-  Button,
-  Dialog,
+  ConfirmModal,
   Input,
   Label,
   Select,
@@ -172,118 +171,91 @@ export default function MemberPointAdjustmentDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={handleOpenChange}>
-        <Dialog.Content className='rounded-2xl sm:max-w-xl'>
-          <Dialog.Header>
-            <Dialog.Title className='flex items-center gap-2 text-2xl'>
-              <Coins className='h-6 w-6' />
-              포인트 지급/차감
-            </Dialog.Title>
-            <Dialog.Description className='text-base'>
-              양수를 입력하면 지급, 음수를 입력하면 차감됩니다.
-            </Dialog.Description>
-          </Dialog.Header>
+      <ConfirmModal
+        isOpen={open}
+        title='포인트 지급/차감'
+        description='양수를 입력하면 지급, 음수를 입력하면 차감됩니다.'
+        confirmText={previewDifference < 0 ? '차감' : '지급'}
+        confirmVariant={previewDifference < 0 ? 'destructive' : 'default'}
+        isPending={isSubmitting}
+        footerClassName='gap-4'
+        onClose={() => handleOpenChange(false)}
+        onConfirm={handleApply}
+      >
+        <div className='flex flex-col gap-4 [&_input::placeholder]:text-sm [&_textarea::placeholder]:text-sm'>
+          {/* <div className='rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700'>
+          현재 보유 포인트: {member.pointBalance.toLocaleString()}P
+        </div> */}
 
-          <div className='space-y-5 py-2'>
-            {/* <div className='rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700'>
-              현재 보유 포인트: {member.pointBalance.toLocaleString()}P
-            </div> */}
+          <Field label='카테고리' htmlFor={`${inputId}-category`} required>
+            <Select
+              value={selectedCategory}
+              onValueChange={handleCategoryChange}
+            >
+              <Select.Trigger id={`${inputId}-category`} className='w-full'>
+                <Select.Value placeholder='카테고리를 선택해주세요' />
+              </Select.Trigger>
+              <Select.Content>
+                {POINT_CATEGORY_OPTIONS.map(({ label, value }) => (
+                  <Select.Item key={value} value={value}>
+                    {label}
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </Select>
+          </Field>
 
-            <Field label='카테고리' htmlFor={`${inputId}-category`} required>
-              <Select
-                value={selectedCategory}
-                onValueChange={handleCategoryChange}
-              >
-                <Select.Trigger id={`${inputId}-category`} className='w-full'>
-                  <Select.Value placeholder='카테고리를 선택해주세요' />
-                </Select.Trigger>
-                <Select.Content>
-                  {POINT_CATEGORY_OPTIONS.map(({ label, value }) => (
-                    <Select.Item key={value} value={value}>
-                      {label}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select>
-            </Field>
-
-            {isCustomCategory ? (
-              <Field
-                label='카테고리 직접 입력'
-                htmlFor={`${inputId}-custom-category`}
-                required
-              >
-                <Input
-                  id={`${inputId}-custom-category`}
-                  type='text'
-                  value={customCategory}
-                  onChange={(event) => setCustomCategory(event.target.value)}
-                  placeholder='카테고리를 입력해주세요'
-                />
-              </Field>
-            ) : null}
-
+          {isCustomCategory ? (
             <Field
-              label='포인트 수량'
-              htmlFor={`${inputId}-difference`}
+              label='카테고리 직접 입력'
+              htmlFor={`${inputId}-custom-category`}
               required
             >
               <Input
-                id={`${inputId}-difference`}
-                type='number'
-                step={1}
-                value={difference}
-                onChange={(event) => setDifference(event.target.value)}
-                placeholder='예: 100 (지급) 또는 -50 (차감)'
-                readOnly={isAutoFilled}
-                className={
-                  isAutoFilled ? 'bg-muted cursor-not-allowed' : undefined
-                }
-              />
-              {hasPointPreview ? (
-                <div
-                  className={`mt-3 flex items-center gap-1 text-lg font-semibold ${
-                    isPreviewReward ? 'text-green-600' : 'text-red-600'
-                  }`}
-                >
-                  {isPreviewReward ? (
-                    <TrendingUp className='h-5 w-5' />
-                  ) : (
-                    <TrendingDown className='h-5 w-5' />
-                  )}
-                  <span>
-                    {Math.abs(previewDifference).toLocaleString()}P{' '}
-                    {isPreviewReward ? '지급' : '차감'}
-                  </span>
-                </div>
-              ) : null}
-            </Field>
-
-            <Field label='메모' htmlFor={`${inputId}-memo`} required>
-              <Textarea
-                id={`${inputId}-memo`}
-                value={memo}
-                onChange={(event) => setMemo(event.target.value)}
-                placeholder='메모를 입력해주세요'
-                className='min-h-28 resize-none'
+                id={`${inputId}-custom-category`}
+                type='text'
+                value={customCategory}
+                onChange={(event) => setCustomCategory(event.target.value)}
+                placeholder='카테고리를 입력해주세요'
               />
             </Field>
-          </div>
+          ) : null}
 
-          <Dialog.Footer>
-            <Button
-              type='button'
-              variant='outline'
-              onClick={() => handleOpenChange(false)}
+          <Field label='포인트 수량' htmlFor={`${inputId}-difference`} required>
+            <Input
+              id={`${inputId}-difference`}
+              type='number'
+              step={1}
+              value={difference}
+              onChange={(event) => setDifference(event.target.value)}
+              placeholder='예: 100 (지급) 또는 -50 (차감)'
+              readOnly={isAutoFilled}
+              className={
+                isAutoFilled ? 'bg-muted cursor-not-allowed' : undefined
+              }
+            />
+            <p
+              className={`min-h-5 text-sm font-medium ${
+                isPreviewReward ? 'text-green-600' : 'text-red-600'
+              }`}
             >
-              취소
-            </Button>
-            <Button type='button' onClick={handleApply} disabled={isSubmitting}>
-              지급
-            </Button>
-          </Dialog.Footer>
-        </Dialog.Content>
-      </Dialog>
+              {hasPointPreview
+                ? `${Math.abs(previewDifference).toLocaleString()}P ${isPreviewReward ? '지급' : '차감'}`
+                : null}
+            </p>
+          </Field>
+
+          <Field label='메모' htmlFor={`${inputId}-memo`} required>
+            <Textarea
+              id={`${inputId}-memo`}
+              value={memo}
+              onChange={(event) => setMemo(event.target.value)}
+              placeholder='메모를 입력해주세요'
+              className='min-h-28 resize-none'
+            />
+          </Field>
+        </div>
+      </ConfirmModal>
 
       {/* <MemberPointAdjustmentConfirmDialog
         category={displayCategory}
