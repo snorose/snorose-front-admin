@@ -7,7 +7,14 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { BOARD_OPTIONS } from '@/shared/utils';
 
-import { getCommentChildrenList, searchComments, searchPosts } from '@/apis';
+import {
+  addPostFilterKeyword,
+  getCommentChildrenList,
+  getPostFilterKeywords,
+  searchComments,
+  searchPosts,
+  updatePostFilterKeywords,
+} from '@/apis';
 
 import PostCommentPage from './PostCommentPage';
 import PostManagePage from './PostManagePage';
@@ -17,6 +24,9 @@ vi.mock('@/apis', async (importOriginal) => ({
   searchPosts: vi.fn(),
   searchComments: vi.fn(),
   getCommentChildrenList: vi.fn(),
+  getPostFilterKeywords: vi.fn(),
+  addPostFilterKeyword: vi.fn(),
+  updatePostFilterKeywords: vi.fn(),
 }));
 
 beforeAll(() => {
@@ -64,6 +74,93 @@ const urlParams = () =>
   new URLSearchParams(screen.getByTestId('location').textContent ?? '');
 
 describe('게시글·댓글 필터 URL와 요청 연결', () => {
+  test('키워드 저장 중에는 모달을 닫거나 다시 저장할 수 없다', async () => {
+    const user = userEvent.setup();
+    let completeSave!: (keywords: string) => void;
+    const pendingSave = new Promise<string>((resolve) => {
+      completeSave = resolve;
+    });
+    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+    vi.mocked(updatePostFilterKeywords).mockReturnValue(pendingSave);
+    renderPage(PostManagePage, ['/posts/manage']);
+
+    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
+    expect(await screen.findByText('출첵')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '전체 목록 수정' }));
+    await user.type(
+      screen.getByRole('textbox', { name: '전체 키워드' }),
+      '|ㅊㅊ'
+    );
+    await user.click(screen.getByRole('button', { name: '저장' }));
+
+    const savingButton = await screen.findByRole('button', { name: '저장 중' });
+    expect(savingButton).toBeDisabled();
+    expect(screen.getByRole('button', { name: '취소' })).toBeDisabled();
+    expect(
+      screen.queryByRole('button', { name: '창 닫기' })
+    ).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(savingButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(updatePostFilterKeywords).toHaveBeenCalledTimes(1);
+
+    completeSave('출첵|ㅊㅊ');
+    expect(await screen.findByText('ㅊㅊ')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '창 닫기' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  test('전체 키워드를 수정하고 빈 목록으로 저장할 수 있다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+    vi.mocked(updatePostFilterKeywords)
+      .mockResolvedValueOnce('ㅊㅊ|출첵')
+      .mockResolvedValueOnce('');
+    renderPage(PostManagePage, ['/posts/manage']);
+
+    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
+    expect(await screen.findByText('출첵')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '전체 목록 수정' }));
+    const editor = screen.getByRole('textbox', { name: '전체 키워드' });
+    expect(editor).toHaveValue('출첵');
+    await user.clear(editor);
+    await user.type(editor, 'ㅊㅊ| 출첵|ㅊㅊ');
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    expect(await screen.findByText('ㅊㅊ')).toBeInTheDocument();
+    expect(vi.mocked(updatePostFilterKeywords).mock.calls[0]?.[0]).toBe(
+      'ㅊㅊ| 출첵|ㅊㅊ'
+    );
+
+    await user.click(screen.getByRole('button', { name: '전체 목록 수정' }));
+    await user.clear(screen.getByRole('textbox', { name: '전체 키워드' }));
+    await user.click(screen.getByRole('button', { name: '전체 삭제' }));
+    expect(
+      await screen.findByText('등록된 키워드가 없습니다.')
+    ).toBeInTheDocument();
+    expect(vi.mocked(updatePostFilterKeywords).mock.calls[1]?.[0]).toBe('');
+  });
+
+  test('키워드를 추가하면 목록을 갱신하고 게시글 검색은 실행하지 않는다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+    vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|[ㅊ ㅊ]');
+    renderPage(PostManagePage, ['/posts/manage']);
+    await waitFor(() => expect(searchPosts).toHaveBeenCalled());
+    vi.mocked(searchPosts).mockClear();
+
+    expect(getPostFilterKeywords).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
+    expect(await screen.findByText('출첵')).toBeInTheDocument();
+    await user.type(
+      screen.getByRole('textbox', { name: '추가할 키워드' }),
+      '[[ㅊ ㅊ]{Enter}'
+    );
+
+    expect(await screen.findByText('[ㅊ ㅊ]')).toBeInTheDocument();
+    expect(vi.mocked(addPostFilterKeyword).mock.calls[0]?.[0]).toBe('[ㅊ ㅊ]');
+    expect(searchPosts).not.toHaveBeenCalled();
+  });
+
   test.each([
     {
       name: '게시글',

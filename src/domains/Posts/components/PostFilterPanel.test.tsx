@@ -1,3 +1,6 @@
+import type { ReactElement } from 'react';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
@@ -13,11 +16,18 @@ beforeAll(() => {
   HTMLElement.prototype.scrollIntoView = () => undefined;
 });
 
+function renderWithQueries(element: ReactElement) {
+  const queryClient = new QueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>{element}</QueryClientProvider>
+  );
+}
+
 describe('PostFilterPanel', () => {
   test('공지 Checkbox는 레이블·Space로 토글하고 검색할 때만 조건을 적용한다', async () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
-    render(<PostFilterPanel onFilterChange={onFilterChange} />);
+    renderWithQueries(<PostFilterPanel onFilterChange={onFilterChange} />);
     const checkbox = screen.getByRole('checkbox', { name: '공지만 보기' });
     expect(checkbox).toHaveAttribute('data-slot', 'checkbox');
     expect(checkbox).not.toBeChecked();
@@ -37,7 +47,7 @@ describe('PostFilterPanel', () => {
   test('게시판을 여러 개 선택해 숫자 배열로 전달하고 선택 해제로 조건을 지운다', async () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
-    render(
+    renderWithQueries(
       <PostFilterPanel
         initialFilters={{ boardIds: [BOARD_OPTIONS[0].value] }}
         onFilterChange={onFilterChange}
@@ -74,7 +84,7 @@ describe('PostFilterPanel', () => {
   test('관리 상태를 복수 선택하고 마지막 해제 시 조건을 생략한다', async () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
-    render(<PostFilterPanel onFilterChange={onFilterChange} />);
+    renderWithQueries(<PostFilterPanel onFilterChange={onFilterChange} />);
     const status = screen.getByRole('button', { name: '관리 상태' });
     await user.click(status);
     await user.click(screen.getByRole('menuitemcheckbox', { name: '노출' }));
@@ -112,7 +122,7 @@ describe('PostFilterPanel', () => {
         isKeywordExist: false,
         isNotice: true,
       };
-      render(
+      renderWithQueries(
         <PostFilterPanel
           initialFilters={initialFilters}
           onFilterChange={onFilterChange}
@@ -141,7 +151,7 @@ describe('PostFilterPanel', () => {
   test('날짜 선택·해제 결과를 검색에 전달하고 전체 초기화한다', async () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
-    render(
+    renderWithQueries(
       <PostFilterPanel
         initialFilters={{ startDate: '2026-10-01', endDate: '2026-10-09' }}
         onFilterChange={onFilterChange}
@@ -189,7 +199,7 @@ describe('PostFilterPanel', () => {
   test('검색 범위 변경에 따라 게시글 검색 placeholder가 유지된다', async () => {
     const user = userEvent.setup();
 
-    render(<PostFilterPanel onFilterChange={vi.fn()} />);
+    renderWithQueries(<PostFilterPanel onFilterChange={vi.fn()} />);
 
     expect(screen.getByPlaceholderText('게시글 검색어')).toBeInTheDocument();
 
@@ -205,7 +215,7 @@ describe('PostFilterPanel', () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
 
-    render(<PostFilterPanel onFilterChange={onFilterChange} />);
+    renderWithQueries(<PostFilterPanel onFilterChange={onFilterChange} />);
 
     await user.click(screen.getByRole('combobox', { name: '정렬' }));
     await user.click(screen.getByRole('option', { name: '조회 수' }));
@@ -224,7 +234,7 @@ describe('PostFilterPanel', () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
 
-    render(
+    renderWithQueries(
       <PostFilterPanel
         initialFilters={{ isKeywordExist: true }}
         onFilterChange={onFilterChange}
