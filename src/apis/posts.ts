@@ -12,6 +12,19 @@ import type {
   AdminPostStatusHistoryListResult,
 } from '@/domains/Posts/types/post';
 
+export const getPostFilterKeywords = async (
+  signal?: AbortSignal
+): Promise<string[]> => {
+  const response = await axiosInstance.get<BaseResponse<string>>(
+    '/v1/admin/keywords',
+    { signal }
+  );
+  return response.data.result
+    .split('|')
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
+};
+
 // 게시글 조건 조회 api
 export const searchPosts = async (
   page: number,
