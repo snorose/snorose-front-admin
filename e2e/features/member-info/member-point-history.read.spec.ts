@@ -1,4 +1,10 @@
-import { type BrowserContext, type Page, expect, test } from '@playwright/test';
+import {
+  type BrowserContext,
+  type Locator,
+  type Page,
+  expect,
+  test,
+} from '@playwright/test';
 
 import type {
   AdminUserListResult,
@@ -37,6 +43,13 @@ const isHistoryResponse = (url: string, page: number) => {
     parsed.searchParams.get('page') === String(page)
   );
 };
+
+function getHistoryFieldValue(card: Locator, label: RegExp) {
+  return card
+    .locator('dt')
+    .filter({ hasText: label })
+    .locator('xpath=following-sibling::*[1][self::dd]');
+}
 
 async function openMember(page: Page, member: MemberInfo) {
   await page.goto(`/member/info/${encodeURIComponent(member.encryptedUserId)}`);
@@ -99,17 +112,31 @@ test.describe('회원 포인트 증감 히스토리 — 실제 dev API 조회', 
       await expect(card.locator('time')).toHaveText(
         log.createdAt.slice(0, 16).replace('T', ' ')
       );
+      await expect(getHistoryFieldValue(card, /^로그 ID$/)).toHaveText(
+        String(log.id)
+      );
       await expect(
-        card.getByText('로그 ID', { exact: true }).locator('..').locator('dd')
-      ).toHaveText(String(log.id));
-      // sourceId는 로그 ID와 구분하여 실제 응답값 그대로 표시합니다.
-      await expect(card.locator('dl > div').nth(3).locator('dd')).toHaveText(
-        log.sourceId == null ? '-' : String(log.sourceId)
+        getHistoryFieldValue(
+          card,
+          /^(관련 게시글|관련 댓글|시험후기|강의후기|관리자|출처) ID$/
+        )
+      ).toHaveText(log.sourceId == null ? '-' : String(log.sourceId));
+
+      const detail = getHistoryFieldValue(
+        card,
+        /^(관련 글 제목|관련 댓글 내용|출처 상세 정보)$/
       );
-      await expect(card.locator('dl > div').last().locator('dd')).toHaveText(
-        log.sourceDetail ?? '-'
-      );
-      if (log.category === 'ADMIN_EXAM_REVIEW_DELETE' && log.sourceDetail) {
+      const sourceDetail = log.sourceDetail?.trim();
+      if (sourceDetail && sourceDetail !== '-') {
+        await expect(detail).toHaveText(sourceDetail);
+      } else {
+        await expect(detail).toHaveCount(0);
+      }
+      if (
+        log.category === 'ADMIN_EXAM_REVIEW_DELETE' &&
+        sourceDetail &&
+        sourceDetail !== '-'
+      ) {
         await expect(card).toContainText('관리자 임의 시험후기 삭제');
         await expect(
           card.getByText('관련 글 제목', { exact: true })
@@ -324,7 +351,7 @@ test.describe('포인트 출처 ID 이동 — 실제 dev API와 관리 화면', 
       'response',
       (response) => new URL(response.url()).pathname === `/v1/admin/posts/${id}`
     );
-    await expect(source.link.locator('svg.lucide-arrow-up-right')).toHaveCount(
+    await expect(source.link.locator('svg.lucide-external-link')).toHaveCount(
       1
     );
     await expect(source.link.locator('svg.lucide-copy')).toHaveCount(0);
@@ -382,7 +409,7 @@ test.describe('포인트 출처 ID 이동 — 실제 dev API와 관리 화면', 
     );
     await expect(source.link).toHaveAttribute('href', `/posts/comments/${id}`);
     await expect(source.link).toHaveAttribute('target', '_blank');
-    await expect(source.link.locator('svg.lucide-arrow-up-right')).toHaveCount(
+    await expect(source.link.locator('svg.lucide-external-link')).toHaveCount(
       1
     );
     const originalUrl = page.url();
@@ -457,7 +484,7 @@ test.describe('포인트 출처 ID 이동 — 실제 dev API와 관리 화면', 
         url.searchParams.get('keywordPost') === String(id)
       );
     });
-    await expect(source.link.locator('svg.lucide-arrow-up-right')).toHaveCount(
+    await expect(source.link.locator('svg.lucide-external-link')).toHaveCount(
       1
     );
     await expect(source.link.locator('svg.lucide-copy')).toHaveCount(0);
@@ -523,7 +550,7 @@ test('이동 대상이 없는 실제 출처 ID는 복사 아이콘으로 클립�
     exact: true,
   });
   await expect(copy.locator('svg.lucide-copy')).toHaveCount(1);
-  await expect(card.locator('svg.lucide-arrow-up-right')).toHaveCount(0);
+  await expect(card.locator('svg.lucide-external-link')).toHaveCount(0);
   const currentUrl = page.url();
   await copy.click();
   await expect
