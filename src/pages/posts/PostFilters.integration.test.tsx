@@ -179,13 +179,25 @@ describe('게시글·댓글 필터 URL와 요청 연결', () => {
       search: searchComments,
     },
   ])(
-    '키워드를 추가하면 현재 의심 키워드 조건으로 $name 목록을 다시 조회한다',
+    '키워드를 추가하면 현재 페이지와 검색 조건으로 $name 목록을 다시 조회한다',
     async ({ Page, path, search }) => {
       const user = userEvent.setup();
       vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
       vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|[ㅊ ㅊ]');
-      renderPage(Page, [`${path}?isKeywordExist=true&page=1`]);
-      await waitFor(() => expect(search).toHaveBeenCalled());
+      const currentPage = 2;
+      const appliedFilters = { isKeywordExist: true, keywordAuthor: 'admin' };
+      const initialParams = new URLSearchParams({
+        isKeywordExist: String(appliedFilters.isKeywordExist),
+        keywordAuthor: appliedFilters.keywordAuthor,
+        page: String(currentPage),
+      });
+      renderPage(Page, [`${path}?${initialParams}`]);
+      await waitFor(() =>
+        expect(search).toHaveBeenCalledExactlyOnceWith(
+          currentPage,
+          expect.objectContaining(appliedFilters)
+        )
+      );
       vi.mocked(search).mockClear();
 
       expect(getPostFilterKeywords).not.toHaveBeenCalled();
@@ -204,11 +216,15 @@ describe('게시글·댓글 필터 URL와 요청 연결', () => {
       );
       await waitFor(() => {
         expect(search).toHaveBeenCalledExactlyOnceWith(
-          1,
-          expect.objectContaining({ isKeywordExist: true })
+          currentPage,
+          expect.objectContaining(appliedFilters)
         );
       });
       expect(urlParams().get('isKeywordExist')).toBe('true');
+      expect(urlParams().get('keywordAuthor')).toBe(
+        appliedFilters.keywordAuthor
+      );
+      expect(urlParams().get('page')).toBe(String(currentPage));
     }
   );
 
