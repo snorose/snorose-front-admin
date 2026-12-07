@@ -1,6 +1,11 @@
 import { useId, useState } from 'react';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import {
@@ -20,29 +25,52 @@ import {
 } from '@/apis';
 
 const POST_FILTER_KEYWORDS_QUERY_KEY = ['posts', 'filter-keywords'] as const;
+const POST_FILTER_KEYWORDS_MUTATION = {
+  mutationKey: ['posts', 'save-filter-keywords'],
+} as const;
 
 export default function PostFilterKeywordsDialog() {
+  const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const isSaving = useIsMutating(POST_FILTER_KEYWORDS_MUTATION) > 0;
+
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (queryClient.isMutating(POST_FILTER_KEYWORDS_MUTATION) === 0) {
+          setOpen(nextOpen);
+        }
+      }}
+    >
       <Dialog.Trigger asChild>
-        <Button type='button' variant='link' size='xs' className='h-auto p-0'>
+        <Button
+          type='button'
+          variant='link'
+          size='xs'
+          className='h-auto p-0'
+          disabled={isSaving}
+        >
           등록 키워드 관리
         </Button>
       </Dialog.Trigger>
-      <Dialog.Content className='flex max-h-[80dvh] flex-col gap-7 overflow-hidden'>
+      <Dialog.Content
+        className='flex max-h-[80dvh] flex-col gap-7 overflow-hidden'
+        showCloseButton={!isSaving}
+      >
         <Dialog.Header className='shrink-0'>
           <Dialog.Title>의심 키워드 관리</Dialog.Title>
           <Dialog.Description>
             게시글 필터링에 사용되는 키워드입니다.
           </Dialog.Description>
         </Dialog.Header>
-        <PostFilterKeywordForm />
+        <PostFilterKeywordForm isSaving={isSaving} />
       </Dialog.Content>
     </Dialog>
   );
 }
 
-function PostFilterKeywordForm() {
+function PostFilterKeywordForm({ isSaving }: { isSaving: boolean }) {
   const inputId = useId();
   const queryClient = useQueryClient();
   const [keyword, setKeyword] = useState('');
@@ -58,7 +86,8 @@ function PostFilterKeywordForm() {
     queryFn: ({ signal }) => getPostFilterKeywords(signal),
     retry: false,
   });
-  const { mutate, isPending, error, reset } = useMutation({
+  const { mutate, error, reset } = useMutation({
+    ...POST_FILTER_KEYWORDS_MUTATION,
     mutationFn: ({ value, replace }: { value: string; replace: boolean }) =>
       replace ? updatePostFilterKeywords(value) : addPostFilterKeyword(value),
     onSuccess: async (keywords, { replace }) => {
@@ -83,7 +112,7 @@ function PostFilterKeywordForm() {
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        if (isPending) return;
+        if (queryClient.isMutating(POST_FILTER_KEYWORDS_MUTATION) > 0) return;
         if (draft !== null && draft !== data) {
           mutate({ value: clearsList ? '' : draft, replace: true });
         } else if (draft === null && keyword.trim()) {
@@ -105,7 +134,7 @@ function PostFilterKeywordForm() {
                   size='xs'
                   className='h-auto p-0'
                   disabled={
-                    data === undefined || isFetching || isError || isPending
+                    data === undefined || isFetching || isError || isSaving
                   }
                   onClick={() => {
                     if (data === undefined) return;
@@ -162,7 +191,7 @@ function PostFilterKeywordForm() {
                   id={inputId}
                   value={keyword}
                   placeholder='예: 출첵'
-                  disabled={isPending}
+                  disabled={isSaving}
                   aria-invalid={Boolean(error)}
                   aria-describedby={describedBy}
                   onChange={(event) => {
@@ -170,8 +199,8 @@ function PostFilterKeywordForm() {
                     if (error) reset();
                   }}
                 />
-                <Button type='submit' disabled={!keyword.trim() || isPending}>
-                  {isPending ? '추가 중' : '추가'}
+                <Button type='submit' disabled={!keyword.trim() || isSaving}>
+                  {isSaving ? '추가 중' : '추가'}
                 </Button>
               </div>
             </div>
@@ -185,7 +214,7 @@ function PostFilterKeywordForm() {
               id={inputId}
               value={draft}
               rows={4}
-              disabled={isPending}
+              disabled={isSaving}
               aria-invalid={Boolean(error)}
               aria-describedby={describedBy}
               onChange={(event) => {
@@ -222,7 +251,7 @@ function PostFilterKeywordForm() {
             type='button'
             variant='outline'
             className='h-auto min-h-9 w-full whitespace-normal'
-            disabled={isPending}
+            disabled={isSaving}
             onClick={() => {
               setDraft(null);
               reset();
@@ -234,9 +263,9 @@ function PostFilterKeywordForm() {
             type='submit'
             variant={clearsList ? 'destructive' : 'default'}
             className='h-auto min-h-9 w-full whitespace-normal'
-            disabled={isPending || draft === data}
+            disabled={isSaving || draft === data}
           >
-            {isPending ? '저장 중' : clearsList ? '전체 삭제' : '저장'}
+            {isSaving ? '저장 중' : clearsList ? '전체 삭제' : '저장'}
           </Button>
         </Dialog.Footer>
       )}

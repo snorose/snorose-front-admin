@@ -74,6 +74,42 @@ const urlParams = () =>
   new URLSearchParams(screen.getByTestId('location').textContent ?? '');
 
 describe('게시글·댓글 필터 URL와 요청 연결', () => {
+  test('키워드 저장 중에는 모달을 닫거나 다시 저장할 수 없다', async () => {
+    const user = userEvent.setup();
+    let completeSave!: (keywords: string) => void;
+    const pendingSave = new Promise<string>((resolve) => {
+      completeSave = resolve;
+    });
+    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+    vi.mocked(updatePostFilterKeywords).mockReturnValue(pendingSave);
+    renderPage(PostManagePage, ['/posts/manage']);
+
+    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
+    expect(await screen.findByText('출첵')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '전체 목록 수정' }));
+    await user.type(
+      screen.getByRole('textbox', { name: '전체 키워드' }),
+      '|ㅊㅊ'
+    );
+    await user.click(screen.getByRole('button', { name: '저장' }));
+
+    const savingButton = await screen.findByRole('button', { name: '저장 중' });
+    expect(savingButton).toBeDisabled();
+    expect(screen.getByRole('button', { name: '취소' })).toBeDisabled();
+    expect(
+      screen.queryByRole('button', { name: '창 닫기' })
+    ).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(savingButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(updatePostFilterKeywords).toHaveBeenCalledTimes(1);
+
+    completeSave('출첵|ㅊㅊ');
+    expect(await screen.findByText('ㅊㅊ')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '창 닫기' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   test('전체 키워드를 수정하고 빈 목록으로 저장할 수 있다', async () => {
     const user = userEvent.setup();
     vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
