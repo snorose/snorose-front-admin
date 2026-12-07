@@ -96,11 +96,14 @@ function PostFilterKeywordForm({ isSaving }: { isSaving: boolean }) {
       });
       queryClient.setQueryData(POST_FILTER_KEYWORDS_QUERY_KEY, keywords);
       void queryClient.invalidateQueries({
-        predicate: ({ queryKey: [resource, page, filters] }) =>
-          (resource === 'posts' || resource === 'comments') &&
-          typeof page === 'number' &&
-          typeof filters === 'object' &&
-          filters !== null,
+        predicate: ({ queryKey: [resource, idOrPage, scope, childPage] }) =>
+          typeof idOrPage === 'number' &&
+          (((resource === 'posts' || resource === 'comments') &&
+            typeof scope === 'object' &&
+            scope !== null) ||
+            (resource === 'comments' &&
+              scope === 'children' &&
+              typeof childPage === 'number')),
       });
       setKeyword('');
       setDraft(null);

@@ -74,6 +74,31 @@ const urlParams = () =>
   new URLSearchParams(screen.getByTestId('location').textContent ?? '');
 
 describe('게시글·댓글 필터 URL와 요청 연결', () => {
+  test('키워드를 추가하면 현재 대댓글 페이지를 다시 조회한다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+    vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|ㅊㅊ');
+    renderPage(PostCommentPage, ['/posts/comments?parentId=17&page=2']);
+
+    await waitFor(() =>
+      expect(getCommentChildrenList).toHaveBeenCalledWith(17, 1)
+    );
+    vi.mocked(getCommentChildrenList).mockClear();
+    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
+    expect(await screen.findByText('출첵')).toBeInTheDocument();
+    await user.type(
+      screen.getByRole('textbox', { name: '추가할 키워드' }),
+      'ㅊㅊ{Enter}'
+    );
+
+    await waitFor(() =>
+      expect(getCommentChildrenList).toHaveBeenCalledExactlyOnceWith(17, 1)
+    );
+    expect(urlParams().get('parentId')).toBe('17');
+    expect(urlParams().get('page')).toBe('2');
+    expect(searchComments).not.toHaveBeenCalled();
+  });
+
   test('키워드 저장 중에는 모달을 닫거나 다시 저장할 수 없다', async () => {
     const user = userEvent.setup();
     let completeSave!: (keywords: string) => void;
