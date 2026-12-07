@@ -182,7 +182,7 @@ export default function MemberPointAdjustmentDialog({
         onClose={() => handleOpenChange(false)}
         onConfirm={handleApply}
       >
-        <div className='flex flex-col gap-4'>
+        <div className='flex flex-col gap-4 [&_input::placeholder]:text-sm [&_textarea::placeholder]:text-sm'>
           {/* <div className='rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700'>
           현재 보유 포인트: {member.pointBalance.toLocaleString()}P
         </div> */}
