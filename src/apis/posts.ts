@@ -32,6 +32,16 @@ export const addPostFilterKeyword = async (
   return response.data.result;
 };
 
+export const updatePostFilterKeywords = async (
+  keyword: string
+): Promise<string> => {
+  const response = await axiosInstance.put<BaseResponse<string>>(
+    '/v1/admin/keywords',
+    { keyword }
+  );
+  return response.data.result;
+};
+
 // 게시글 조건 조회 api
 export const searchPosts = async (
   page: number,

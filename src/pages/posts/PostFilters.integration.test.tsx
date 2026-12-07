@@ -13,6 +13,7 @@ import {
   getPostFilterKeywords,
   searchComments,
   searchPosts,
+  updatePostFilterKeywords,
 } from '@/apis';
 
 import PostCommentPage from './PostCommentPage';
@@ -25,6 +26,7 @@ vi.mock('@/apis', async (importOriginal) => ({
   getCommentChildrenList: vi.fn(),
   getPostFilterKeywords: vi.fn(),
   addPostFilterKeyword: vi.fn(),
+  updatePostFilterKeywords: vi.fn(),
 }));
 
 beforeAll(() => {
@@ -72,6 +74,36 @@ const urlParams = () =>
   new URLSearchParams(screen.getByTestId('location').textContent ?? '');
 
 describe('게시글·댓글 필터 URL와 요청 연결', () => {
+  test('전체 키워드를 수정하고 빈 목록으로 저장할 수 있다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+    vi.mocked(updatePostFilterKeywords)
+      .mockResolvedValueOnce('ㅊㅊ|출첵')
+      .mockResolvedValueOnce('');
+    renderPage(PostManagePage, ['/posts/manage']);
+
+    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
+    expect(await screen.findByText('출첵')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '전체 목록 수정' }));
+    const editor = screen.getByRole('textbox', { name: '전체 키워드' });
+    expect(editor).toHaveValue('출첵');
+    await user.clear(editor);
+    await user.type(editor, 'ㅊㅊ| 출첵|ㅊㅊ');
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    expect(await screen.findByText('ㅊㅊ')).toBeInTheDocument();
+    expect(vi.mocked(updatePostFilterKeywords).mock.calls[0]?.[0]).toBe(
+      'ㅊㅊ| 출첵|ㅊㅊ'
+    );
+
+    await user.click(screen.getByRole('button', { name: '전체 목록 수정' }));
+    await user.clear(screen.getByRole('textbox', { name: '전체 키워드' }));
+    await user.click(screen.getByRole('button', { name: '전체 삭제' }));
+    expect(
+      await screen.findByText('등록된 키워드가 없습니다.')
+    ).toBeInTheDocument();
+    expect(vi.mocked(updatePostFilterKeywords).mock.calls[1]?.[0]).toBe('');
+  });
+
   test('키워드를 추가하면 목록을 갱신하고 게시글 검색은 실행하지 않는다', async () => {
     const user = userEvent.setup();
     vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
@@ -88,7 +120,7 @@ describe('게시글·댓글 필터 URL와 요청 연결', () => {
       '[[ㅊ ㅊ]{Enter}'
     );
 
-    expect(await screen.findByText('출첵|[ㅊ ㅊ]')).toBeInTheDocument();
+    expect(await screen.findByText('[ㅊ ㅊ]')).toBeInTheDocument();
     expect(vi.mocked(addPostFilterKeyword).mock.calls[0]?.[0]).toBe('[ㅊ ㅊ]');
     expect(searchPosts).not.toHaveBeenCalled();
   });
