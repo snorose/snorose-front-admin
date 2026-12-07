@@ -1,6 +1,6 @@
 import type { UIEvent } from 'react';
 
-import { ArrowUpRight, Copy, History, Loader2, WifiOff } from 'lucide-react';
+import { History, Loader2, WifiOff } from 'lucide-react';
 
 import { ModalMemberNickname } from '@/shared/components';
 import { Button, Dialog } from '@/shared/components/ui';
@@ -67,16 +67,6 @@ export default function MemberPointHistoryDialog({
             />
             님의 전체 포인트 증감 내역을 확인할 수 있습니다.
           </Dialog.Description>
-          <div className='text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-xs'>
-            <span className='inline-flex items-center gap-1'>
-              <ArrowUpRight className='size-3.5' aria-hidden='true' />
-              관련 화면을 새 탭으로 열기
-            </span>
-            <span className='inline-flex items-center gap-1'>
-              <Copy className='size-3.5' aria-hidden='true' />
-              ID 복사
-            </span>
-          </div>
         </Dialog.Header>
 
         <div

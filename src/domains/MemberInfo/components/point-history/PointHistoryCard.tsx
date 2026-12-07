@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-import { ArrowUpRight } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 import { CopyableValue } from '@/shared/components';
 import type { MemberPointHistory } from '@/shared/types';
@@ -89,10 +89,12 @@ export default function PointHistoryCard({ history }: PointHistoryCardProps) {
                   <span className='underline underline-offset-4'>
                     {history.sourceId}
                   </span>
-                  <ArrowUpRight
-                    className='size-3.5 shrink-0'
-                    aria-hidden='true'
-                  />
+                  <span className='inline-flex size-5 shrink-0 items-center justify-center'>
+                    <ExternalLink
+                      className='size-3 text-gray-600'
+                      aria-hidden='true'
+                    />
+                  </span>
                 </Link>
               ) : (
                 <CopyableValue
