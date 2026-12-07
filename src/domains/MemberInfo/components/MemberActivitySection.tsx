@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, ChevronRight, ExternalLink } from 'lucide-react';
 
 import { ModalMemberNickname, StatusBadge } from '@/shared/components';
-import { Dialog } from '@/shared/components/ui';
+import { Button, Dialog } from '@/shared/components/ui';
 
 import {
   DETAIL_SHORTCUTS,
@@ -95,17 +95,18 @@ function ActivityShortcut({
 
   if (onClick) {
     return (
-      <button
+      <Button
         type='button'
+        variant='ghost'
         onClick={onClick}
-        className={`${SHORTCUT_CLASS_NAME} text-foreground hover:bg-muted focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none`}
+        className={`${SHORTCUT_CLASS_NAME} text-foreground hover:bg-muted h-auto whitespace-normal`}
       >
         {content}
         <ChevronRight
           className='text-muted-foreground size-4 shrink-0'
           aria-hidden='true'
         />
-      </button>
+      </Button>
     );
   }
 
