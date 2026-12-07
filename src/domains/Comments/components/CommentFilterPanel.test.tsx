@@ -1,3 +1,6 @@
+import type { ReactElement } from 'react';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
@@ -13,11 +16,18 @@ beforeAll(() => {
   HTMLElement.prototype.scrollIntoView = () => undefined;
 });
 
+function renderWithQueries(element: ReactElement) {
+  const queryClient = new QueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>{element}</QueryClientProvider>
+  );
+}
+
 describe('CommentFilterPanel', () => {
   test('게시판·상태를 복수 선택하고 선택 해제 시 조건을 생략한다', async () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
-    render(<CommentFilterPanel onFilterChange={onFilterChange} />);
+    renderWithQueries(<CommentFilterPanel onFilterChange={onFilterChange} />);
     const board = screen.getByRole('button', { name: '게시판' });
     await user.click(board);
     const boardSearch = screen.getByRole('textbox', {
@@ -73,7 +83,7 @@ describe('CommentFilterPanel', () => {
   test('게시판의 마지막 선택을 해제하면 undefined를 전달한다', async () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
-    render(
+    renderWithQueries(
       <CommentFilterPanel
         initialFilters={{ boardIds: [BOARD_OPTIONS[0].value] }}
         onFilterChange={onFilterChange}
@@ -102,7 +112,7 @@ describe('CommentFilterPanel', () => {
         isReported: false,
         isKeywordExist: false,
       };
-      render(
+      renderWithQueries(
         <CommentFilterPanel
           initialFilters={{
             ...initialFilters,
@@ -134,7 +144,7 @@ describe('CommentFilterPanel', () => {
   test('선택한 날짜와 기본 검색 범위를 전달하고 전체 초기화한다', async () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
-    render(
+    renderWithQueries(
       <CommentFilterPanel
         initialFilters={{ startDate: '2026-10-01', endDate: '2026-10-09' }}
         onFilterChange={onFilterChange}
@@ -182,7 +192,7 @@ describe('CommentFilterPanel', () => {
   test('검색 범위 변경에 따라 댓글 검색 placeholder가 바뀐다', async () => {
     const user = userEvent.setup();
 
-    render(<CommentFilterPanel onFilterChange={vi.fn()} />);
+    renderWithQueries(<CommentFilterPanel onFilterChange={vi.fn()} />);
 
     expect(screen.getByPlaceholderText('댓글 검색어')).toBeInTheDocument();
 
@@ -196,7 +206,7 @@ describe('CommentFilterPanel', () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
 
-    render(<CommentFilterPanel onFilterChange={onFilterChange} />);
+    renderWithQueries(<CommentFilterPanel onFilterChange={onFilterChange} />);
 
     await user.click(screen.getByRole('combobox', { name: '정렬' }));
     await user.click(screen.getByRole('option', { name: '신고 수' }));
@@ -216,7 +226,7 @@ describe('CommentFilterPanel', () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();
 
-    render(
+    renderWithQueries(
       <CommentFilterPanel
         initialFilters={{ isKeywordExist: true }}
         onFilterChange={onFilterChange}
@@ -236,7 +246,7 @@ describe('CommentFilterPanel', () => {
   test('정렬 Select를 키보드로 열고 옵션을 선택한 뒤 닫을 수 있다', async () => {
     const user = userEvent.setup();
 
-    render(<CommentFilterPanel onFilterChange={vi.fn()} />);
+    renderWithQueries(<CommentFilterPanel onFilterChange={vi.fn()} />);
 
     const sortSelect = screen.getByRole('combobox', { name: '정렬' });
     await user.click(sortSelect);

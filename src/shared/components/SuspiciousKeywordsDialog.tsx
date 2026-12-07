@@ -29,7 +29,7 @@ const POST_FILTER_KEYWORDS_MUTATION = {
   mutationKey: ['posts', 'save-filter-keywords'],
 } as const;
 
-export default function PostFilterKeywordsDialog() {
+export function SuspiciousKeywordsDialog() {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const isSaving = useIsMutating(POST_FILTER_KEYWORDS_MUTATION) > 0;
@@ -96,8 +96,11 @@ function PostFilterKeywordForm({ isSaving }: { isSaving: boolean }) {
       });
       queryClient.setQueryData(POST_FILTER_KEYWORDS_QUERY_KEY, keywords);
       void queryClient.invalidateQueries({
-        queryKey: ['posts'],
-        predicate: ({ queryKey }) => typeof queryKey[1] === 'number',
+        predicate: ({ queryKey: [resource, page, filters] }) =>
+          (resource === 'posts' || resource === 'comments') &&
+          typeof page === 'number' &&
+          typeof filters === 'object' &&
+          filters !== null,
       });
       setKeyword('');
       setDraft(null);

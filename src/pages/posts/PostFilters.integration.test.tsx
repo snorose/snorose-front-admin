@@ -140,32 +140,52 @@ describe('게시글·댓글 필터 URL와 요청 연결', () => {
     expect(vi.mocked(updatePostFilterKeywords).mock.calls[1]?.[0]).toBe('');
   });
 
-  test('키워드를 추가하면 현재 의심 키워드 조건으로 게시글을 다시 조회한다', async () => {
-    const user = userEvent.setup();
-    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
-    vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|[ㅊ ㅊ]');
-    renderPage(PostManagePage, ['/posts/manage?isKeywordExist=true&page=1']);
-    await waitFor(() => expect(searchPosts).toHaveBeenCalled());
-    vi.mocked(searchPosts).mockClear();
+  test.each([
+    {
+      name: '게시글',
+      Page: PostManagePage,
+      path: '/posts/manage',
+      search: searchPosts,
+    },
+    {
+      name: '댓글',
+      Page: PostCommentPage,
+      path: '/posts/comments',
+      search: searchComments,
+    },
+  ])(
+    '키워드를 추가하면 현재 의심 키워드 조건으로 $name 목록을 다시 조회한다',
+    async ({ Page, path, search }) => {
+      const user = userEvent.setup();
+      vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+      vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|[ㅊ ㅊ]');
+      renderPage(Page, [`${path}?isKeywordExist=true&page=1`]);
+      await waitFor(() => expect(search).toHaveBeenCalled());
+      vi.mocked(search).mockClear();
 
-    expect(getPostFilterKeywords).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
-    expect(await screen.findByText('출첵')).toBeInTheDocument();
-    await user.type(
-      screen.getByRole('textbox', { name: '추가할 키워드' }),
-      '[[ㅊ ㅊ]{Enter}'
-    );
-
-    expect(await screen.findByText('[ㅊ ㅊ]')).toBeInTheDocument();
-    expect(vi.mocked(addPostFilterKeyword).mock.calls[0]?.[0]).toBe('[ㅊ ㅊ]');
-    await waitFor(() => {
-      expect(searchPosts).toHaveBeenCalledExactlyOnceWith(
-        1,
-        expect.objectContaining({ isKeywordExist: true })
+      expect(getPostFilterKeywords).not.toHaveBeenCalled();
+      await user.click(
+        screen.getByRole('button', { name: '등록 키워드 관리' })
       );
-    });
-    expect(urlParams().get('isKeywordExist')).toBe('true');
-  });
+      expect(await screen.findByText('출첵')).toBeInTheDocument();
+      await user.type(
+        screen.getByRole('textbox', { name: '추가할 키워드' }),
+        '[[ㅊ ㅊ]{Enter}'
+      );
+
+      expect(await screen.findByText('[ㅊ ㅊ]')).toBeInTheDocument();
+      expect(vi.mocked(addPostFilterKeyword).mock.calls[0]?.[0]).toBe(
+        '[ㅊ ㅊ]'
+      );
+      await waitFor(() => {
+        expect(search).toHaveBeenCalledExactlyOnceWith(
+          1,
+          expect.objectContaining({ isKeywordExist: true })
+        );
+      });
+      expect(urlParams().get('isKeywordExist')).toBe('true');
+    }
+  );
 
   test.each([
     {
