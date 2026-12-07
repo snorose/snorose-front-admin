@@ -12,6 +12,36 @@ import type {
   AdminPostStatusHistoryListResult,
 } from '@/domains/Posts/types/post';
 
+export const getPostFilterKeywords = async (
+  signal?: AbortSignal
+): Promise<string> => {
+  const response = await axiosInstance.get<BaseResponse<string>>(
+    '/v1/admin/keywords',
+    { signal }
+  );
+  return response.data.result;
+};
+
+export const addPostFilterKeyword = async (
+  keyword: string
+): Promise<string> => {
+  const response = await axiosInstance.post<BaseResponse<string>>(
+    '/v1/admin/keywords',
+    { keyword }
+  );
+  return response.data.result;
+};
+
+export const updatePostFilterKeywords = async (
+  keyword: string
+): Promise<string> => {
+  const response = await axiosInstance.put<BaseResponse<string>>(
+    '/v1/admin/keywords',
+    { keyword }
+  );
+  return response.data.result;
+};
+
 // 게시글 조건 조회 api
 export const searchPosts = async (
   page: number,
