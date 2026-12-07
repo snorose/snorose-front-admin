@@ -35,4 +35,5 @@ export {
 } from './SectionTitleWithCount';
 export { StatusBadge, type StatusBadgeTone } from './StatusBadge';
 export { default as StatusChangeModal } from './StatusChangeModal';
+export { SuspiciousKeywordsDialog } from './SuspiciousKeywordsDialog';
 export { type TableState, TableStateRow } from './TableStateRow';
