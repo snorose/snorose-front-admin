@@ -196,8 +196,10 @@ function PostFilterKeywordForm() {
           </>
         )}
         <p id={`${inputId}-hint`} className='text-muted-foreground text-xs'>
-          여러 키워드는 |로 구분하고, 공백이나 기호가 포함된 키워드는 [ ]로
-          감싸세요.
+          여러 키워드는 |로 구분하고, 공백이나 기호까지 키워드에 포함하려면
+          대괄호로 감싸세요
+          <br />
+          (예: [ㅊ ㅊ], [출첵,]).
         </p>
         {error && (
           <p
