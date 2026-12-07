@@ -7,7 +7,13 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { BOARD_OPTIONS } from '@/shared/utils';
 
-import { getCommentChildrenList, searchComments, searchPosts } from '@/apis';
+import {
+  addPostFilterKeyword,
+  getCommentChildrenList,
+  getPostFilterKeywords,
+  searchComments,
+  searchPosts,
+} from '@/apis';
 
 import PostCommentPage from './PostCommentPage';
 import PostManagePage from './PostManagePage';
@@ -17,6 +23,8 @@ vi.mock('@/apis', async (importOriginal) => ({
   searchPosts: vi.fn(),
   searchComments: vi.fn(),
   getCommentChildrenList: vi.fn(),
+  getPostFilterKeywords: vi.fn(),
+  addPostFilterKeyword: vi.fn(),
 }));
 
 beforeAll(() => {
@@ -64,6 +72,27 @@ const urlParams = () =>
   new URLSearchParams(screen.getByTestId('location').textContent ?? '');
 
 describe('게시글·댓글 필터 URL와 요청 연결', () => {
+  test('키워드를 추가하면 목록을 갱신하고 게시글 검색은 실행하지 않는다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+    vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|[ㅊ ㅊ]');
+    renderPage(PostManagePage, ['/posts/manage']);
+    await waitFor(() => expect(searchPosts).toHaveBeenCalled());
+    vi.mocked(searchPosts).mockClear();
+
+    expect(getPostFilterKeywords).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
+    expect(await screen.findByText('출첵')).toBeInTheDocument();
+    await user.type(
+      screen.getByRole('textbox', { name: '추가할 키워드' }),
+      '[[ㅊ ㅊ]{Enter}'
+    );
+
+    expect(await screen.findByText('출첵|[ㅊ ㅊ]')).toBeInTheDocument();
+    expect(vi.mocked(addPostFilterKeyword).mock.calls[0]?.[0]).toBe('[ㅊ ㅊ]');
+    expect(searchPosts).not.toHaveBeenCalled();
+  });
+
   test.each([
     {
       name: '게시글',
