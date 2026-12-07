@@ -140,11 +140,11 @@ describe('게시글·댓글 필터 URL와 요청 연결', () => {
     expect(vi.mocked(updatePostFilterKeywords).mock.calls[1]?.[0]).toBe('');
   });
 
-  test('키워드를 추가하면 목록을 갱신하고 게시글 검색은 실행하지 않는다', async () => {
+  test('키워드를 추가하면 현재 의심 키워드 조건으로 게시글을 다시 조회한다', async () => {
     const user = userEvent.setup();
     vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
     vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|[ㅊ ㅊ]');
-    renderPage(PostManagePage, ['/posts/manage']);
+    renderPage(PostManagePage, ['/posts/manage?isKeywordExist=true&page=1']);
     await waitFor(() => expect(searchPosts).toHaveBeenCalled());
     vi.mocked(searchPosts).mockClear();
 
@@ -158,7 +158,13 @@ describe('게시글·댓글 필터 URL와 요청 연결', () => {
 
     expect(await screen.findByText('[ㅊ ㅊ]')).toBeInTheDocument();
     expect(vi.mocked(addPostFilterKeyword).mock.calls[0]?.[0]).toBe('[ㅊ ㅊ]');
-    expect(searchPosts).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(searchPosts).toHaveBeenCalledExactlyOnceWith(
+        1,
+        expect.objectContaining({ isKeywordExist: true })
+      );
+    });
+    expect(urlParams().get('isKeywordExist')).toBe('true');
   });
 
   test.each([

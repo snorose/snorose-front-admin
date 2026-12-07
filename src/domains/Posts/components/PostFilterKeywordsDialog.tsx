@@ -95,6 +95,10 @@ function PostFilterKeywordForm({ isSaving }: { isSaving: boolean }) {
         queryKey: POST_FILTER_KEYWORDS_QUERY_KEY,
       });
       queryClient.setQueryData(POST_FILTER_KEYWORDS_QUERY_KEY, keywords);
+      void queryClient.invalidateQueries({
+        queryKey: ['posts'],
+        predicate: ({ queryKey }) => typeof queryKey[1] === 'number',
+      });
       setKeyword('');
       setDraft(null);
       toast.success(
