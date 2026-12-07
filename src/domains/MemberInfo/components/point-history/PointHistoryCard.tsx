@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import { ExternalLink } from 'lucide-react';
 
-import { CopyableValue } from '@/shared/components';
+import {
+  CopyableValue,
+  DescriptionList,
+  type DescriptionListProps,
+} from '@/shared/components';
 import type { MemberPointHistory } from '@/shared/types';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
@@ -26,6 +29,50 @@ export default function PointHistoryCard({ history }: PointHistoryCardProps) {
   const sourceTarget = getPointSourceTarget(history);
   const sourceDetail = history.sourceDetail?.trim();
   const hasSourceDetail = Boolean(sourceDetail && sourceDetail !== '-');
+
+  const pointItems: DescriptionListProps['items'] = [
+    { label: '포인트 유형', value: categoryLabel },
+    {
+      label: '로그 ID',
+      value: <CopyableValue label='로그 ID' value={history.id} />,
+    },
+  ];
+  const sourceItems: DescriptionListProps['items'] = [
+    { label: '출처', value: sourceLabel },
+    {
+      label: sourceTarget.idLabel,
+      value:
+        history.sourceId != null ? (
+          sourceTarget.href ? (
+            <Link
+              to={sourceTarget.href}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='hover:text-muted-foreground focus-visible:ring-ring inline-flex items-center gap-1 rounded-sm focus-visible:ring-2 focus-visible:outline-none'
+              aria-label={`${sourceTarget.idLabel} ${history.sourceId}로 이동 (새 탭)`}
+              title={`${sourceTarget.actionLabel} (새 탭)`}
+            >
+              <span className='underline underline-offset-4'>
+                {history.sourceId}
+              </span>
+              <span className='inline-flex size-5 shrink-0 items-center justify-center'>
+                <ExternalLink
+                  className='size-3 text-gray-600'
+                  aria-hidden='true'
+                />
+              </span>
+            </Link>
+          ) : (
+            <CopyableValue
+              label={sourceTarget.idLabel}
+              value={history.sourceId}
+            />
+          )
+        ) : (
+          <span className='text-muted-foreground'>-</span>
+        ),
+    },
+  ];
 
   return (
     <li className='relative' aria-label={`포인트 로그 ${history.id}`}>
@@ -69,69 +116,17 @@ export default function PointHistoryCard({ history }: PointHistoryCardProps) {
           </time>
         </div>
 
-        <dl className='mt-3 grid grid-cols-2 gap-x-4 gap-y-2'>
-          <Info label='포인트 유형'>{categoryLabel}</Info>
-          <Info label='출처'>{sourceLabel}</Info>
-          <Info label='로그 ID'>
-            <CopyableValue label='로그 ID' value={history.id} />
-          </Info>
-          <Info label={sourceTarget.idLabel}>
-            {history.sourceId != null ? (
-              sourceTarget.href ? (
-                <Link
-                  to={sourceTarget.href}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='hover:text-muted-foreground focus-visible:ring-ring inline-flex items-center gap-1 rounded-sm focus-visible:ring-2 focus-visible:outline-none'
-                  aria-label={`${sourceTarget.idLabel} ${history.sourceId}로 이동 (새 탭)`}
-                  title={`${sourceTarget.actionLabel} (새 탭)`}
-                >
-                  <span className='underline underline-offset-4'>
-                    {history.sourceId}
-                  </span>
-                  <span className='inline-flex size-5 shrink-0 items-center justify-center'>
-                    <ExternalLink
-                      className='size-3 text-gray-600'
-                      aria-hidden='true'
-                    />
-                  </span>
-                </Link>
-              ) : (
-                <CopyableValue
-                  label={sourceTarget.idLabel}
-                  value={history.sourceId}
-                />
-              )
-            ) : (
-              <span className='text-muted-foreground'>-</span>
-            )}
-          </Info>
-
-          {hasSourceDetail ? (
-            <div className='col-span-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2'>
-              <dt className='text-muted-foreground text-xs font-medium'>
-                {detailLabel}
-              </dt>
-              <dd className='text-foreground min-w-0 text-sm wrap-anywhere whitespace-pre-wrap'>
-                {history.sourceDetail}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
+        <div className='mt-3 grid gap-x-4 gap-y-2.5 sm:grid-cols-2 [&_dt]:text-xs'>
+          <DescriptionList className='py-0' items={pointItems} />
+          <DescriptionList className='py-0' items={sourceItems} />
+          {hasSourceDetail && (
+            <DescriptionList
+              className='py-0 sm:col-span-2'
+              items={[{ label: detailLabel, value: sourceDetail }]}
+            />
+          )}
+        </div>
       </article>
     </li>
-  );
-}
-
-function Info({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5'>
-      <dt className='text-muted-foreground shrink-0 text-xs font-medium'>
-        {label}
-      </dt>
-      <dd className='text-foreground min-w-0 text-sm wrap-anywhere'>
-        {children}
-      </dd>
-    </div>
   );
 }
