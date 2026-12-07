@@ -268,7 +268,7 @@ export default function PenaltyHistoryAddDialog({
         confirmVariant='destructive'
         confirmDisabled={isPenaltyBlocked}
         isPending={isSubmitting}
-        footerClassName='mt-3 gap-4'
+        footerClassName='gap-4'
         onClose={closeDialog}
         onConfirm={handleRequestSubmit}
       >

@@ -178,7 +178,7 @@ export default function MemberPointAdjustmentDialog({
         confirmText={previewDifference < 0 ? '차감' : '지급'}
         confirmVariant={previewDifference < 0 ? 'destructive' : 'default'}
         isPending={isSubmitting}
-        footerClassName='mt-3 gap-4'
+        footerClassName='gap-4'
         onClose={() => handleOpenChange(false)}
         onConfirm={handleApply}
       >

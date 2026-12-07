@@ -44,7 +44,10 @@ export function ConfirmModal({
       }}
     >
       <Dialog.Content
-        className={cn('flex max-h-[80dvh] flex-col overflow-hidden', className)}
+        className={cn(
+          'flex max-h-[80dvh] flex-col gap-7 overflow-hidden',
+          className
+        )}
         showCloseButton={!isPending}
       >
         <Dialog.Header className='shrink-0'>
