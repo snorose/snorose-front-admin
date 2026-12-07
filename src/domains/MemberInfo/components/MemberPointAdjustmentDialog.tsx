@@ -1,6 +1,6 @@
 import { type ReactNode, useId, useState } from 'react';
 
-import { CheckCircle, TrendingDown, TrendingUp } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -234,23 +234,15 @@ export default function MemberPointAdjustmentDialog({
                 isAutoFilled ? 'bg-muted cursor-not-allowed' : undefined
               }
             />
-            {hasPointPreview ? (
-              <div
-                className={`mt-3 flex items-center gap-1 text-lg font-semibold ${
-                  isPreviewReward ? 'text-green-600' : 'text-red-600'
-                }`}
-              >
-                {isPreviewReward ? (
-                  <TrendingUp className='h-5 w-5' />
-                ) : (
-                  <TrendingDown className='h-5 w-5' />
-                )}
-                <span>
-                  {Math.abs(previewDifference).toLocaleString()}P{' '}
-                  {isPreviewReward ? '지급' : '차감'}
-                </span>
-              </div>
-            ) : null}
+            <p
+              className={`min-h-5 text-sm font-medium ${
+                isPreviewReward ? 'text-green-600' : 'text-red-600'
+              }`}
+            >
+              {hasPointPreview
+                ? `${Math.abs(previewDifference).toLocaleString()}P ${isPreviewReward ? '지급' : '차감'}`
+                : null}
+            </p>
           </Field>
 
           <Field label='메모' htmlFor={`${inputId}-memo`} required>
