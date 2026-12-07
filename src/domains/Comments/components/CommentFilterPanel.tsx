@@ -8,6 +8,7 @@ import {
   SearchableSelect,
   SectionTitle,
   StatusBadge,
+  SuspiciousKeywordsDialog,
 } from '@/shared/components';
 import {
   Button,
@@ -270,7 +271,10 @@ export const CommentFilterPanel = ({
               />
             </div>
             <div className='flex min-w-0 flex-col gap-1'>
-              <Label htmlFor={`${inputId}-isKeywordExist`}>의심 키워드</Label>
+              <div className='flex flex-wrap items-center justify-between gap-x-2'>
+                <Label htmlFor={`${inputId}-isKeywordExist`}>의심 키워드</Label>
+                <SuspiciousKeywordsDialog />
+              </div>
               <Select
                 value={
                   filters.isKeywordExist === undefined

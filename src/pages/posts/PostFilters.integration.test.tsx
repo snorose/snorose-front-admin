@@ -74,6 +74,31 @@ const urlParams = () =>
   new URLSearchParams(screen.getByTestId('location').textContent ?? '');
 
 describe('게시글·댓글 필터 URL와 요청 연결', () => {
+  test('키워드를 추가하면 현재 대댓글 페이지를 다시 조회한다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+    vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|ㅊㅊ');
+    renderPage(PostCommentPage, ['/posts/comments?parentId=17&page=2']);
+
+    await waitFor(() =>
+      expect(getCommentChildrenList).toHaveBeenCalledWith(17, 1)
+    );
+    vi.mocked(getCommentChildrenList).mockClear();
+    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
+    expect(await screen.findByText('출첵')).toBeInTheDocument();
+    await user.type(
+      screen.getByRole('textbox', { name: '추가할 키워드' }),
+      'ㅊㅊ{Enter}'
+    );
+
+    await waitFor(() =>
+      expect(getCommentChildrenList).toHaveBeenCalledExactlyOnceWith(17, 1)
+    );
+    expect(urlParams().get('parentId')).toBe('17');
+    expect(urlParams().get('page')).toBe('2');
+    expect(searchComments).not.toHaveBeenCalled();
+  });
+
   test('키워드 저장 중에는 모달을 닫거나 다시 저장할 수 없다', async () => {
     const user = userEvent.setup();
     let completeSave!: (keywords: string) => void;
@@ -140,26 +165,68 @@ describe('게시글·댓글 필터 URL와 요청 연결', () => {
     expect(vi.mocked(updatePostFilterKeywords).mock.calls[1]?.[0]).toBe('');
   });
 
-  test('키워드를 추가하면 목록을 갱신하고 게시글 검색은 실행하지 않는다', async () => {
-    const user = userEvent.setup();
-    vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
-    vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|[ㅊ ㅊ]');
-    renderPage(PostManagePage, ['/posts/manage']);
-    await waitFor(() => expect(searchPosts).toHaveBeenCalled());
-    vi.mocked(searchPosts).mockClear();
+  test.each([
+    {
+      name: '게시글',
+      Page: PostManagePage,
+      path: '/posts/manage',
+      search: searchPosts,
+    },
+    {
+      name: '댓글',
+      Page: PostCommentPage,
+      path: '/posts/comments',
+      search: searchComments,
+    },
+  ])(
+    '키워드를 추가하면 현재 페이지와 검색 조건으로 $name 목록을 다시 조회한다',
+    async ({ Page, path, search }) => {
+      const user = userEvent.setup();
+      vi.mocked(getPostFilterKeywords).mockResolvedValue('출첵');
+      vi.mocked(addPostFilterKeyword).mockResolvedValue('출첵|[ㅊ ㅊ]');
+      const currentPage = 2;
+      const appliedFilters = { isKeywordExist: true, keywordAuthor: 'admin' };
+      const initialParams = new URLSearchParams({
+        isKeywordExist: String(appliedFilters.isKeywordExist),
+        keywordAuthor: appliedFilters.keywordAuthor,
+        page: String(currentPage),
+      });
+      renderPage(Page, [`${path}?${initialParams}`]);
+      await waitFor(() =>
+        expect(search).toHaveBeenCalledExactlyOnceWith(
+          currentPage,
+          expect.objectContaining(appliedFilters)
+        )
+      );
+      vi.mocked(search).mockClear();
 
-    expect(getPostFilterKeywords).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: '등록 키워드 관리' }));
-    expect(await screen.findByText('출첵')).toBeInTheDocument();
-    await user.type(
-      screen.getByRole('textbox', { name: '추가할 키워드' }),
-      '[[ㅊ ㅊ]{Enter}'
-    );
+      expect(getPostFilterKeywords).not.toHaveBeenCalled();
+      await user.click(
+        screen.getByRole('button', { name: '등록 키워드 관리' })
+      );
+      expect(await screen.findByText('출첵')).toBeInTheDocument();
+      await user.type(
+        screen.getByRole('textbox', { name: '추가할 키워드' }),
+        '[[ㅊ ㅊ]{Enter}'
+      );
 
-    expect(await screen.findByText('[ㅊ ㅊ]')).toBeInTheDocument();
-    expect(vi.mocked(addPostFilterKeyword).mock.calls[0]?.[0]).toBe('[ㅊ ㅊ]');
-    expect(searchPosts).not.toHaveBeenCalled();
-  });
+      expect(await screen.findByText('[ㅊ ㅊ]')).toBeInTheDocument();
+      expect(vi.mocked(addPostFilterKeyword).mock.calls[0]?.[0]).toBe(
+        '[ㅊ ㅊ]'
+      );
+      await waitFor(() => {
+        expect(search).toHaveBeenCalledExactlyOnceWith(
+          currentPage,
+          expect.objectContaining(appliedFilters)
+        );
+      });
+      expect(urlParams().get('isKeywordExist')).toBe('true');
+      expect(urlParams().get('keywordAuthor')).toBe(
+        appliedFilters.keywordAuthor
+      );
+      expect(urlParams().get('page')).toBe(String(currentPage));
+    }
+  );
 
   test.each([
     {

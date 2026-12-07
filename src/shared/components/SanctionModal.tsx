@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
-import { ModalMemberNickname } from '@/shared/components';
 import { Button, Dialog } from '@/shared/components/ui';
 import type { MemberInfo } from '@/shared/types';
 
 import { PenaltyHistoryAddDialog } from '@/domains/MemberInfo/components';
 import type { AddPenaltyMode } from '@/domains/MemberInfo/utils';
+
+import ModalMemberNickname from './ModalMemberNickname';
 
 interface SanctionModalProps {
   isOpen: boolean;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 
-import { CopyableValue, PaginationBar } from '@/shared/components';
+import { CopyableValue, PaginationBar, ResultCount } from '@/shared/components';
 import { Button, Table } from '@/shared/components/ui';
 
 import { formatDateTimeWithSeconds as formatDateTime } from '@/domains/MemberInfo/utils';
@@ -35,9 +35,10 @@ export default function DownloadedExamReviewTab({
   return (
     <div className='min-w-0'>
       {data && (
-        <p className='text-muted-foreground mb-1 text-right text-xs'>
-          전체 {data.totalCount.toLocaleString()}건 · 최근 다운로드순
-        </p>
+        <div className='mb-1 flex flex-wrap items-baseline justify-end gap-2'>
+          <ResultCount totalCount={data.totalCount} status='ready' />
+          <span className='text-muted-foreground text-xs'>최근 다운로드순</span>
+        </div>
       )}
       <div className='overflow-hidden rounded-lg border border-gray-200'>
         <Table className='w-full bg-white'>

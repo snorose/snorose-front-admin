@@ -7,6 +7,7 @@ import {
   FilterMultiSelect,
   SectionTitle,
   StatusBadge,
+  SuspiciousKeywordsDialog,
 } from '@/shared/components';
 import {
   Button,
@@ -19,7 +20,6 @@ import {
 import { BOARD_OPTIONS, STATUS_OPTIONS } from '@/shared/utils';
 
 import type { PostSearchParams } from '../types';
-import PostFilterKeywordsDialog from './PostFilterKeywordsDialog';
 
 interface PostFilterPanelProps {
   onFilterChange: (filters: PostSearchParams) => void;
@@ -253,7 +253,7 @@ export const PostFilterPanel = ({
             <div className='flex min-w-0 flex-col gap-1'>
               <div className='flex flex-wrap items-center justify-between gap-x-2'>
                 <Label htmlFor={`${inputId}-isKeywordExist`}>의심 키워드</Label>
-                <PostFilterKeywordsDialog />
+                <SuspiciousKeywordsDialog />
               </div>
               <Select
                 value={
