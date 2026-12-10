@@ -2,9 +2,24 @@ import { expect, test, vi } from 'vitest';
 
 import { axiosInstance } from '@/shared/axios/instance';
 
-import { getAdminInquiriesAPI } from './inquiries';
+import { getAdminInquiriesAPI, updateAdminInquiryStatusAPI } from './inquiries';
 
-vi.mock('@/shared/axios/instance', () => ({ axiosInstance: { get: vi.fn() } }));
+vi.mock('@/shared/axios/instance', () => ({
+  axiosInstance: { get: vi.fn(), patch: vi.fn() },
+}));
+
+test('보류로 변경할 때 상태 API에 HOLD를 전달한다', async () => {
+  vi.mocked(axiosInstance.patch).mockResolvedValue({
+    data: { result: { inquiryId: 1 } },
+  });
+  expect(await updateAdminInquiryStatusAPI(1, { status: 'HOLD' })).toEqual({
+    inquiryId: 1,
+  });
+  expect(axiosInstance.patch).toHaveBeenCalledExactlyOnceWith(
+    '/v1/admin/inquiries/1/status',
+    { status: 'HOLD' }
+  );
+});
 
 test('문의·신고 검색 조건과 취소 signal을 전달하고 응답의 그룹·담당자 정보를 보존한다', async () => {
   const row = {
