@@ -69,7 +69,7 @@ describe('MemberPenaltySummaryCard', () => {
   });
 
   test('이력의 개월 수로 종료일과 남은 기간을 만들어 표시하지 않는다', () => {
-    renderCard([DEMOTION_HISTORY]);
+    renderCard([DEMOTION_HISTORY], { ...MEMBER, blacklistStartDate: null });
 
     expect(screen.queryByText('강등 종료일')).not.toBeInTheDocument();
     expect(screen.queryByText('남은 기간')).not.toBeInTheDocument();
@@ -102,5 +102,80 @@ describe('MemberPenaltySummaryCard', () => {
     expect(screen.getByText('2026-10-18 00:00')).toBeInTheDocument();
     expect(screen.getByText('강등 종료일')).toBeInTheDocument();
     expect(screen.getByText('2027-10-18 00:00')).toBeInTheDocument();
+  });
+
+  test('실제 API처럼 날짜만 받은 강등 시작일과 종료일을 표시한다', () => {
+    renderCard([], {
+      ...MEMBER,
+      blacklistType: 'RELEGATION',
+      blacklistStartDate: '2026-07-06',
+      blacklistEndDate: '2027-07-06',
+    });
+
+    expect(
+      screen.getByText('강등 시작일').nextElementSibling
+    ).toHaveTextContent('2026-07-06');
+    expect(
+      screen.getByText('강등 종료일').nextElementSibling
+    ).toHaveTextContent('2027-07-06');
+  });
+
+  test('날짜만 받은 종료일 당일에는 시각을 추정하지 않고 오늘 종료로 표시한다', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2027-07-06T00:30:00'));
+    renderCard([], {
+      ...MEMBER,
+      blacklistType: 'RELEGATION',
+      blacklistStartDate: '2026-07-06',
+      blacklistEndDate: '2027-07-06',
+    });
+
+    expect(screen.getByText('남은 기간').nextElementSibling).toHaveTextContent(
+      '오늘 종료'
+    );
+    expect(
+      screen.getByText('강등 종료일').nextElementSibling
+    ).toHaveTextContent('2027-07-06');
+  });
+
+  test('강등 중 경고가 추가되어도 서버가 제공한 강등 일자를 숨기지 않는다', () => {
+    renderCard([], {
+      ...MEMBER,
+      blacklistStartDate: '2026-07-06T12:34:00',
+      blacklistEndDate: '2027-07-06T12:34:00',
+    });
+
+    expect(screen.getByText('강등 시작일')).toBeInTheDocument();
+    expect(screen.getByText('2026-07-06 12:34')).toBeInTheDocument();
+    expect(screen.getByText('2027-07-06 12:34')).toBeInTheDocument();
+  });
+
+  test('영구강등은 서버 시작일을 표시하고 없는 종료일은 만들지 않는다', () => {
+    renderCard([], {
+      ...MEMBER,
+      blacklistType: 'BLACKLIST',
+      blacklistStartDate: '2026-01-27',
+      blacklistEndDate: null,
+    });
+
+    expect(
+      screen.getByText('강등 시작일').nextElementSibling
+    ).toHaveTextContent('2026-01-27');
+    expect(screen.queryByText('강등 종료일')).not.toBeInTheDocument();
+    expect(screen.queryByText('남은 기간')).not.toBeInTheDocument();
+  });
+
+  test('경고만 받은 회원은 날짜만 받은 경고일을 표시하고 강등 일자는 표시하지 않는다', () => {
+    renderCard([], {
+      ...MEMBER,
+      userRoleId: 2,
+      blacklistStartDate: '2026-08-20',
+    });
+
+    expect(
+      screen.getByText('마지막 경고일').nextElementSibling
+    ).toHaveTextContent('2026-08-20');
+    expect(screen.queryByText('강등 시작일')).not.toBeInTheDocument();
+    expect(screen.queryByText('강등 종료일')).not.toBeInTheDocument();
   });
 });

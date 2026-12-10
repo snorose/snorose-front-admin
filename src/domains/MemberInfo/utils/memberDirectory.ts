@@ -1,3 +1,5 @@
+import { differenceInCalendarDays } from 'date-fns';
+
 import type { StatusBadgeTone } from '@/shared/components';
 import type {
   AdminUserListItem,
@@ -9,6 +11,7 @@ import type {
   SortDirection,
   UserBlacklistHistory,
 } from '@/shared/types';
+import { parseDateValue } from '@/shared/utils';
 
 import { USER_ROLES } from '@/domains/MemberInfo/constants';
 
@@ -213,6 +216,16 @@ export function getRemainingPenaltyLabel(
 ) {
   if (!endDate) return EMPTY_TEXT;
 
+  if (/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+    const targetDay = parseDateValue(endDate);
+    if (!targetDay) return EMPTY_TEXT;
+
+    // 날짜만 받은 경우 종료 시각을 추정하지 않고 달력 날짜로 비교한다.
+    const days = differenceInCalendarDays(targetDay, now);
+    if (days < 0) return '종료됨';
+    return days === 0 ? '오늘 종료' : `${days}일`;
+  }
+
   const targetDate = new Date(endDate);
   if (Number.isNaN(targetDate.getTime())) {
     return EMPTY_TEXT;
@@ -266,8 +279,6 @@ export function createMemberDiffPayload(
   const diff: Partial<EditMemberInfo> = {};
 
   EDIT_KEYS.forEach((key) => {
-    if (key === 'studentNumber' && original.userRoleId === 6) return;
-
     const oldValue = original[key];
     const newValue = updated[key];
 

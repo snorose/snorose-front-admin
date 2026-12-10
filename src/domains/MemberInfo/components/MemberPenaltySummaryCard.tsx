@@ -5,7 +5,7 @@ import { History, ShieldAlert } from 'lucide-react';
 import { StatusBadge } from '@/shared/components';
 import { Button, Separator } from '@/shared/components/ui';
 import type { BlacklistHistoryItem, MemberInfo } from '@/shared/types';
-import { formatDateTimeToMinutes } from '@/shared/utils';
+import { formatDateOnly, formatDateTimeToMinutes } from '@/shared/utils';
 
 import {
   getPenaltyStatus,
@@ -48,11 +48,8 @@ export default function MemberPenaltySummaryCard({
   const isDemotion = hasActivePenalty && !isWarning;
   const latestPayloadIsWarning = isWarningType(member.blacklistType ?? '');
   const blacklistReasons = member.blacklistReasons?.join('\n');
-  // 최신 경고의 시작일을 강등 시작일로 표시하지 않는다.
-  // 종료일은 서버가 제공하는 값만 사용하고 이력의 개월 수로 추정하지 않는다.
-  const demotionStartDate = latestPayloadIsWarning
-    ? null
-    : member.blacklistStartDate;
+  // 강등 중 경고가 추가되어도 서버가 제공한 강등 일자를 그대로 표시한다.
+  const demotionStartDate = member.blacklistStartDate;
   const demotionEndDate = member.blacklistEndDate;
   const remainingPenaltyLabel = getRemainingPenaltyLabel(demotionEndDate);
   const details = [
@@ -61,21 +58,21 @@ export default function MemberPenaltySummaryCard({
       label: '마지막 경고일',
       value:
         isWarning && member.blacklistStartDate
-          ? formatDateTimeToMinutes(member.blacklistStartDate)
+          ? formatPenaltyDate(member.blacklistStartDate)
           : null,
     },
     {
       label: '강등 시작일',
       value:
         isDemotion && demotionStartDate
-          ? formatDateTimeToMinutes(demotionStartDate)
+          ? formatPenaltyDate(demotionStartDate)
           : null,
     },
     {
       label: '강등 종료일',
       value:
         isDemotion && demotionEndDate
-          ? formatDateTimeToMinutes(demotionEndDate)
+          ? formatPenaltyDate(demotionEndDate)
           : null,
     },
     {
@@ -177,4 +174,10 @@ export default function MemberPenaltySummaryCard({
       />
     </>
   );
+}
+
+function formatPenaltyDate(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? formatDateOnly(value)
+    : formatDateTimeToMinutes(value);
 }
