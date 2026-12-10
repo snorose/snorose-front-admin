@@ -7,8 +7,7 @@ import { Button, DropdownMenu, Textarea } from '@/shared/components/ui';
 import type { InquiryComment } from '@/shared/types';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
-import { INQUIRY_COMMENT_MAX_LENGTH } from '@/domains/InquiryReport/constants/inquiryCommentValidation';
-import { INQUIRY_AUXILIARY_BADGE_META } from '@/domains/InquiryReport/constants/inquiryReportLabels';
+import { INQUIRY_AUXILIARY_BADGE_META } from '@/domains/InquiryReport/constants';
 import {
   canManageComment,
   getCommentDisplayContent,
@@ -52,9 +51,7 @@ export default function InquiryCommentItem({
   const canReply = depth === 0 && comment.isVisible && !comment.isDeleted;
   const isReplying = replyParentId === comment.id;
   const isAdminComment = isCommentWrittenByAdmin(comment);
-  const isEditingCommentValid =
-    editingCommentValue.trim().length > 0 &&
-    editingCommentValue.trim().length <= INQUIRY_COMMENT_MAX_LENGTH;
+  const isEditingCommentValid = editingCommentValue.trim().length > 0;
 
   return (
     <li className={depth > 0 ? 'ml-4 border-l-2 border-gray-100 pl-3' : ''}>
@@ -156,7 +153,6 @@ export default function InquiryCommentItem({
               aria-describedby={editingDescriptionId}
               value={editingCommentValue}
               onChange={(event) => onEditingValueChange(event.target.value)}
-              maxLength={INQUIRY_COMMENT_MAX_LENGTH}
               className='min-h-20 resize-none'
             />
             <div className='flex items-center justify-between gap-2'>
@@ -164,7 +160,7 @@ export default function InquiryCommentItem({
                 id={editingDescriptionId}
                 className='text-[11px] text-gray-400'
               >
-                {editingCommentValue.length}/{INQUIRY_COMMENT_MAX_LENGTH}
+                {editingCommentValue.trim().length}자
               </span>
               <div className='flex justify-end gap-2'>
                 <Button

@@ -3,7 +3,7 @@ import type { PropsWithChildren } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { toast } from 'sonner';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type {
   InquiryComment,
@@ -17,10 +17,12 @@ import {
   getAdminInquiryCommentsAPI,
   getAdminInquiryDetailAPI,
   updateAdminInquiryStatusAPI,
+  updateInquiryCommentAPI,
 } from '@/apis/inquiries';
 
 import { useCreateInquiryComment } from './useCreateInquiryComment';
 import { useDeleteInquiryComment } from './useDeleteInquiryComment';
+import { useUpdateInquiryComment } from './useUpdateInquiryComment';
 
 vi.mock('@/apis/inquiries', () => ({
   createInquiryCommentAPI: vi.fn(),
@@ -28,6 +30,7 @@ vi.mock('@/apis/inquiries', () => ({
   getAdminInquiryCommentsAPI: vi.fn(),
   getAdminInquiryDetailAPI: vi.fn(),
   updateAdminInquiryStatusAPI: vi.fn(),
+  updateInquiryCommentAPI: vi.fn(),
 }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 
@@ -38,7 +41,7 @@ const reply: InquiryComment = {
   userDisplay: '관리자',
   isWriter: true,
   isWriterWithdrawn: false,
-  content: '답변',
+  content: '안내 답변',
   createdAt: '2026-11-30T12:00:00',
   updatedAt: null,
   isVisible: true,
@@ -62,6 +65,7 @@ function renderMutations() {
       () => ({
         create: useCreateInquiryComment(10),
         delete: useDeleteInquiryComment(10),
+        update: useUpdateInquiryComment(10),
       }),
       { wrapper: Wrapper }
     ),
@@ -88,6 +92,60 @@ beforeEach(() => {
     status: 'PENDING',
   } as InquiryDetail);
   vi.mocked(updateAdminInquiryStatusAPI).mockResolvedValue({ inquiryId: 10 });
+  vi.mocked(updateInquiryCommentAPI).mockResolvedValue({
+    ...reply,
+    parentId: null,
+  });
+});
+
+describe.each(['등록', '수정'] as const)('댓글 %s 길이 검증', (action) => {
+  test.each(['', '   ', '\n\t'])(
+    '빈 값이나 공백만 있으면 요청하지 않는다 (%j)',
+    async (content) => {
+      const { result } = renderMutations();
+      await act(async () => {
+        const mutation =
+          action === '등록'
+            ? result.current.create.mutateAsync({ parentId: null, content })
+            : result.current.update.mutateAsync({ commentId: 1, content });
+        await expect(mutation).rejects.toThrow('내용을 입력하세요.');
+      });
+      expect(createInquiryCommentAPI).not.toHaveBeenCalled();
+      expect(updateInquiryCommentAPI).not.toHaveBeenCalled();
+      expect(updateAdminInquiryStatusAPI).not.toHaveBeenCalled();
+    }
+  );
+
+  test.each([1, 4, 256, 1000])(
+    '%i자는 글자 수 제한 없이 앞뒤 공백만 정리해 요청한다',
+    async (length) => {
+      const { result } = renderMutations();
+      const content = '가'.repeat(length);
+      await act(async () => {
+        if (action === '등록') {
+          await result.current.create.mutateAsync({
+            parentId: null,
+            content: ` ${content} `,
+          });
+        } else {
+          await result.current.update.mutateAsync({
+            commentId: 1,
+            content: ` ${content} `,
+          });
+        }
+      });
+      if (action === '등록') {
+        expect(createInquiryCommentAPI).toHaveBeenCalledExactlyOnceWith(10, {
+          parentId: null,
+          content,
+        });
+      } else {
+        expect(updateInquiryCommentAPI).toHaveBeenCalledExactlyOnceWith(10, 1, {
+          content,
+        });
+      }
+    }
+  );
 });
 
 test.each([null, 2])(
@@ -95,11 +153,14 @@ test.each([null, 2])(
   async (parentId) => {
     const { result, client } = renderMutations();
     await act(async () => {
-      await result.current.create.mutateAsync({ parentId, content: ' 답변 ' });
+      await result.current.create.mutateAsync({
+        parentId,
+        content: ' 네 ',
+      });
     });
     expect(createInquiryCommentAPI).toHaveBeenCalledExactlyOnceWith(10, {
       parentId,
-      content: '답변',
+      content: '네',
     });
     expect(updateAdminInquiryStatusAPI).toHaveBeenCalledExactlyOnceWith(10, {
       status: 'COMPLETED',
@@ -118,7 +179,7 @@ test('이미 답변 완료이면 상태 변경 요청을 생략한다', async ()
   await act(async () => {
     await result.current.create.mutateAsync({
       parentId: null,
-      content: '답변',
+      content: '안내 답변',
     });
   });
   expect(updateAdminInquiryStatusAPI).not.toHaveBeenCalled();
@@ -132,7 +193,7 @@ test('등록 성공 후 상태 변경에 실패하면 중복 등록 없이 부�
   await act(async () => {
     await result.current.create.mutateAsync({
       parentId: null,
-      content: '답변',
+      content: '안내 답변',
     });
   });
   expect(createInquiryCommentAPI).toHaveBeenCalledTimes(1);
@@ -147,7 +208,10 @@ test('등록이 실패하면 답변 상태를 변경하지 않는다', async () 
   const { result } = renderMutations();
   await act(async () => {
     await expect(
-      result.current.create.mutateAsync({ parentId: null, content: '답변' })
+      result.current.create.mutateAsync({
+        parentId: null,
+        content: '안내 답변',
+      })
     ).rejects.toThrow('등록 실패');
   });
   expect(getAdminInquiryDetailAPI).not.toHaveBeenCalled();
@@ -193,7 +257,7 @@ test('마지막 답변 삭제 중 새 답변을 등록해도 상태 갱신을 �
   act(() => {
     creation = result.current.create.mutateAsync({
       parentId: null,
-      content: '새 답변',
+      content: '새로운 답변',
     });
   });
   await waitFor(() => expect(result.current.create.isPaused).toBe(true));

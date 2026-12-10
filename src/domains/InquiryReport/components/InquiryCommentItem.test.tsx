@@ -29,8 +29,13 @@ const comment: InquiryComment = {
   children: [],
 };
 
-function renderComment(value = comment, disabled = false) {
+function renderComment(
+  value = comment,
+  disabled = false,
+  editingValue?: string
+) {
   const onReplyStart = vi.fn();
+  const onEditSubmit = vi.fn();
   render(
     <MemoryRouter>
       <ul>
@@ -38,12 +43,12 @@ function renderComment(value = comment, disabled = false) {
           disabled={disabled}
           comment={value}
           depth={0}
-          editingCommentId={null}
-          editingCommentValue=''
+          editingCommentId={editingValue === undefined ? null : value.id}
+          editingCommentValue={editingValue ?? ''}
           replyParentId={null}
           onEditStart={vi.fn()}
           onEditCancel={vi.fn()}
-          onEditSubmit={vi.fn()}
+          onEditSubmit={onEditSubmit}
           onDelete={vi.fn()}
           onReplyStart={onReplyStart}
           onEditingValueChange={vi.fn()}
@@ -51,7 +56,7 @@ function renderComment(value = comment, disabled = false) {
       </ul>
     </MemoryRouter>
   );
-  return { onReplyStart };
+  return { onReplyStart, onEditSubmit };
 }
 
 beforeEach(() => {
@@ -133,6 +138,34 @@ test('댓글 작성자 본인 여부만으로 일반 회원을 관리자로 표�
   renderComment({ ...comment, userRoleId: 2, isWriter: true });
   expect(screen.queryByText('관리자', { exact: true })).not.toBeInTheDocument();
 });
+
+test.each([
+  ['빈 값', '', false],
+  ['공백', ' \n\t ', false],
+  ['1자', '가', true],
+  ['4자에 앞뒤 공백 추가', '  가나다라  ', true],
+  ['1000자', '가'.repeat(1000), true],
+] as const)(
+  '%s 댓글 수정은 공백이 아닌 내용이 있으면 저장한다',
+  async (_, content, enabled) => {
+    const { onEditSubmit } = renderComment(
+      { ...comment, isWriter: true },
+      false,
+      content
+    );
+    const input = screen.getByRole('textbox', { name: '댓글 수정' });
+    const save = screen.getByRole('button', { name: '저장' });
+    expect(input).not.toHaveAttribute('minlength');
+    expect(input).not.toHaveAttribute('maxlength');
+    expect(input).toHaveValue(content);
+    if (enabled) expect(save).toBeEnabled();
+    else expect(save).toBeDisabled();
+    await userEvent.setup().click(save);
+    if (enabled)
+      expect(onEditSubmit).toHaveBeenCalledExactlyOnceWith(comment.id);
+    else expect(onEditSubmit).not.toHaveBeenCalled();
+  }
+);
 
 test('댓글 처리 중에는 본문과 대댓글의 관리 메뉴 및 답글 버튼을 잠근다', async () => {
   const { onReplyStart } = renderComment(

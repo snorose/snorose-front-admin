@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { InquiryDetail, InquiryListItem } from '@/shared/types';
 
 import {
+  useCreateInquiryComment,
   useDeleteInquiryComment,
   useInquiryComments,
   useInquiryDetail,
@@ -30,7 +31,7 @@ vi.mock('@/domains/InquiryReport/hooks', () => ({
   useInquiryList: vi.fn(),
   useInquiryDetail: vi.fn(),
   useInquiryComments: vi.fn(),
-  useCreateInquiryComment: () => ({ isPending: false }),
+  useCreateInquiryComment: vi.fn(),
   useUpdateInquiryComment: () => ({}),
   useDeleteInquiryComment: vi.fn(),
 }));
@@ -75,6 +76,10 @@ function listPage(data: InquiryListItem[]) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(useCreateInquiryComment).mockReturnValue({
+    isPending: false,
+    mutate: vi.fn(),
+  } as unknown as ReturnType<typeof useCreateInquiryComment>);
   vi.mocked(useDeleteInquiryComment).mockReturnValue({
     isPending: false,
   } as ReturnType<typeof useDeleteInquiryComment>);
@@ -100,6 +105,46 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('문의·신고 공통 복사 UI', () => {
+  test('댓글은 빈 값·공백만 차단하고 1자와 255자를 넘는 내용도 입력·전송한다', async () => {
+    const mutate = vi.fn();
+    vi.mocked(useCreateInquiryComment).mockReturnValue({
+      isPending: false,
+      mutate,
+    } as unknown as ReturnType<typeof useCreateInquiryComment>);
+    render(
+      <MemoryRouter>
+        <InquiryReportDetailPanel
+          postId={123}
+          onClose={vi.fn()}
+          onStatusChange={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+    const input = screen.getByRole('textbox', { name: '댓글 작성' });
+    const submit = screen.getByRole('button', { name: '댓글 등록' });
+    expect(submit).toBeDisabled();
+    fireEvent.change(input, { target: { value: ' \n\t ' } });
+    expect(submit).toBeDisabled();
+    fireEvent.change(input, { target: { value: ' 가 ' } });
+    expect(submit).toBeEnabled();
+    await userEvent.setup().click(submit);
+    expect(mutate).toHaveBeenCalledWith(
+      { parentId: null, content: '가' },
+      expect.anything()
+    );
+    const content = '가'.repeat(1000);
+    fireEvent.change(input, { target: { value: content } });
+    expect(input).not.toHaveAttribute('minlength');
+    expect(input).not.toHaveAttribute('maxlength');
+    expect(input).toHaveValue(content);
+    expect(screen.getByText('1000자')).toBeInTheDocument();
+    await userEvent.setup().click(submit);
+    expect(mutate).toHaveBeenLastCalledWith(
+      { parentId: null, content },
+      expect.objectContaining({ onSuccess: expect.any(Function) })
+    );
+  });
+
   test('댓글 삭제와 상태 갱신 중에는 신규 댓글 등록과 상태 변경을 잠근다', () => {
     vi.mocked(useDeleteInquiryComment).mockReturnValue({
       isPending: true,
