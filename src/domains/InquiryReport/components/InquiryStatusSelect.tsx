@@ -25,8 +25,7 @@ type InquiryStatusSelectProps = {
 const STATUS_OPTIONS = [
   'PENDING',
   'COMPLETED',
-  // TODO: 백엔드 HOLD 상태 지원 후 주석 해제
-  // 'HOLD',
+  'HOLD',
 ] as const satisfies ReadonlyArray<InquiryStatus>;
 
 export default function InquiryStatusSelect({
