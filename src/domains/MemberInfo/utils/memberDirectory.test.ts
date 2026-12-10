@@ -6,6 +6,7 @@ import {
   createMemberDiffPayload,
   getActivePenaltyLabel,
   getPenaltyStatus,
+  getRemainingPenaltyLabel,
   getRoleBadgeMeta,
   isPermanentDemotionPenalty,
   isWarningPenalty,
@@ -102,6 +103,47 @@ describe('블랙리스트 이력 응답 변환', () => {
       warningCount: 2,
     });
   });
+});
+
+describe('남은 제재 기간 표시', () => {
+  test.each(['2027-07-05T00:30:00', '2027-07-05T23:30:00'])(
+    '날짜만 받은 종료일은 현재 시각 %s과 관계없이 달력 일수로 표시한다',
+    (now) => {
+      expect(getRemainingPenaltyLabel('2027-07-06', new Date(now))).toBe('1일');
+    }
+  );
+
+  test.each(['2027-07-06T00:30:00', '2027-07-06T23:30:00'])(
+    '종료 시각을 알 수 없는 당일 %s에는 오늘 종료로 표시한다',
+    (now) => {
+      expect(getRemainingPenaltyLabel('2027-07-06', new Date(now))).toBe(
+        '오늘 종료'
+      );
+    }
+  );
+
+  test('날짜만 받은 종료일이 지났으면 종료됨으로 표시한다', () => {
+    expect(
+      getRemainingPenaltyLabel('2027-07-06', new Date('2027-07-07T00:01:00'))
+    ).toBe('종료됨');
+  });
+
+  test('시간까지 받은 종료일은 실제 시각 기준으로 표시한다', () => {
+    const now = new Date('2027-07-06T00:30:00+09:00');
+    expect(getRemainingPenaltyLabel('2027-07-06T00:00:00+09:00', now)).toBe(
+      '종료됨'
+    );
+    expect(getRemainingPenaltyLabel('2027-07-06T02:30:00+09:00', now)).toBe(
+      '2시간'
+    );
+  });
+
+  test.each([null, undefined, '', 'invalid-date', '2027-02-30'])(
+    '없거나 잘못된 종료일 %s은 남은 기간을 계산하지 않는다',
+    (endDate) => {
+      expect(getRemainingPenaltyLabel(endDate)).toBe('-');
+    }
+  );
 });
 
 describe('회원 제재 상태 판정', () => {
