@@ -266,8 +266,6 @@ export function createMemberDiffPayload(
   const diff: Partial<EditMemberInfo> = {};
 
   EDIT_KEYS.forEach((key) => {
-    if (key === 'studentNumber' && original.userRoleId === 6) return;
-
     const oldValue = original[key];
     const newValue = updated[key];
 

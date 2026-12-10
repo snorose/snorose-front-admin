@@ -69,7 +69,7 @@ describe('createMemberDiffPayload', () => {
     ).toEqual({ studentNumber: '7654321' });
   });
 
-  test('강등자는 등급을 함께 바꿔도 학번 변경을 요청에 포함하지 않는다', () => {
+  test('강등자의 학번 변경을 다른 변경 사항과 함께 요청에 포함한다', () => {
     const original = { ...MEMBER, userRoleId: 6 };
     expect(
       createMemberDiffPayload(original, {
@@ -78,7 +78,11 @@ describe('createMemberDiffPayload', () => {
         userRoleId: 2,
         nickname: '새닉네임',
       })
-    ).toEqual({ userRoleId: 2, nickname: '새닉네임' });
+    ).toEqual({
+      studentNumber: '7654321',
+      userRoleId: 2,
+      nickname: '새닉네임',
+    });
   });
 });
 
