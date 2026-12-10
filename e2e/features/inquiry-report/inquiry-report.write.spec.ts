@@ -56,7 +56,7 @@ test.describe('문의 및 신고 실제 API write QA', () => {
     const detail = await realInquiry.getDetail(located.item.postId);
     const originalStatus = detail.status;
     const nextStatus: InquiryStatus =
-      originalStatus === 'PENDING' ? 'COMPLETED' : 'PENDING';
+      originalStatus === 'HOLD' ? 'PENDING' : 'HOLD';
     realInquiry.trackStatus(located.item.postId, originalStatus);
     const status = await statusSelect(inquiryReport, located);
 
@@ -106,11 +106,16 @@ test.describe('문의 및 신고 실제 API write QA', () => {
     await expect(submit).toBeDisabled();
     await input.fill('   ');
     await expect(submit).toBeDisabled();
-    await input.fill('가'.repeat(255));
-    await expect(panel.getByText('255/255')).toBeVisible();
+    await input.fill(' \n\t ');
+    await expect(submit).toBeDisabled();
+    await input.fill('가');
+    await expect(submit).toBeEnabled();
+    await input.fill('가'.repeat(300));
+    await expect(input).toHaveValue('가'.repeat(300));
+    await expect(panel.getByText('300자', { exact: true })).toBeVisible();
     await expect(submit).toBeEnabled();
 
-    const content = marker('댓글');
+    const content = `${marker('댓글')} ${'가'.repeat(300)}`;
     await input.fill(content);
     const responsePromise = mutationResponse(
       page,
@@ -195,7 +200,7 @@ test.describe('문의 및 신고 실제 API write QA', () => {
     await expect(article).toContainText(originalContent);
 
     await inquiryReport.openCommentMenu(article, '수정');
-    const editedContent = marker('수정 완료');
+    const editedContent = `${marker('수정 완료')} ${'가'.repeat(300)}`;
     await article.getByRole('textbox').fill(editedContent);
     const responsePromise = mutationResponse(
       page,
