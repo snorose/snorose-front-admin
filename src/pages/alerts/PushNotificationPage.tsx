@@ -13,7 +13,10 @@ import {
 import type { PushNotification } from '@/shared/types';
 import { formatDateValue, getErrorMessage } from '@/shared/utils';
 
-import { PushNotificationConfirmModal } from '@/domains/Alerts/components';
+import {
+  PushNotificationConfirmModal,
+  PushNotificationRecipientCountDialog,
+} from '@/domains/Alerts/components';
 
 import { postPushNotificationAPI } from '@/apis';
 
@@ -485,10 +488,15 @@ export default function PushNotificationPage() {
               </div>
             </div>
             <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
-              <div className='flex flex-col gap-2'>
-                <Label id={`${inputId}-isTest-label`} required>
-                  발송 대상
-                </Label>
+              <div className='flex w-full flex-col gap-2'>
+                <div className='flex flex-wrap items-center justify-between gap-2'>
+                  <Label id={`${inputId}-isTest-label`} required>
+                    발송 대상
+                  </Label>
+                  <PushNotificationRecipientCountDialog
+                    isMarketing={formData.isMarketing}
+                  />
+                </div>
                 <RadioGroup
                   aria-labelledby={`${inputId}-isTest-label`}
                   value={formData.isTest ? 'true' : 'false'}
