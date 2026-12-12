@@ -83,27 +83,35 @@ describe('MemberInfoEditForm', () => {
     expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ nickname: '새닉네임' });
   });
 
-  test('강등자의 학번은 읽기 전용이며 다른 정보는 수정할 수 있다', async () => {
+  test('강등자의 학번과 다른 정보를 함께 수정할 수 있다', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     render(
       <MemberInfoEditForm
-        member={{ ...MEMBER, userRoleId: 6 }}
+        member={{
+          ...MEMBER,
+          userRoleId: 6,
+          isBlacklist: true,
+          blacklistType: 'RELEGATION',
+        }}
         onSubmit={onSubmit}
       />
     );
 
-    const studentNumber = screen.getByRole('textbox', { name: '학번' });
-    expect(studentNumber).toHaveAttribute('readonly');
-    await user.type(studentNumber, '8');
-    expect(studentNumber).toHaveValue(MEMBER.studentNumber);
+    const studentNumber = screen.getByRole('textbox', { name: /^학번/ });
+    expect(studentNumber).not.toHaveAttribute('readonly');
+    await user.clear(studentNumber);
+    await user.type(studentNumber, '7654321');
 
     const nickname = screen.getByLabelText(/^닉네임/);
     await user.clear(nickname);
     await user.type(nickname, '새닉네임');
     fireEvent.submit(nickname.closest('form') as HTMLFormElement);
 
-    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ nickname: '새닉네임' });
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
+      studentNumber: '7654321',
+      nickname: '새닉네임',
+    });
   });
 
   test('유효하지 않은 첫 번째 변경 필드로 이동하고 포커스한다', async () => {

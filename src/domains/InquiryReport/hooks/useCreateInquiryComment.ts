@@ -3,8 +3,6 @@ import { toast } from 'sonner';
 
 import type { AdminInquiryCommentCreateRequest } from '@/shared/types';
 
-import { INQUIRY_COMMENT_MAX_LENGTH } from '@/domains/InquiryReport/constants/inquiryCommentValidation';
-
 import {
   createInquiryCommentAPI,
   getAdminInquiryDetailAPI,
@@ -21,11 +19,6 @@ export const useCreateInquiryComment = (postId: number) => {
     mutationFn: async (data: AdminInquiryCommentCreateRequest) => {
       const content = data.content.trim();
       if (!content) throw new Error('내용을 입력하세요.');
-      if (content.length > INQUIRY_COMMENT_MAX_LENGTH) {
-        throw new Error(
-          `댓글은 ${INQUIRY_COMMENT_MAX_LENGTH}자까지 입력할 수 있습니다.`
-        );
-      }
 
       return await createInquiryCommentAPI(postId, {
         ...data,

@@ -10,6 +10,20 @@ describe('getBoardKey', () => {
   test.each([
     [41, 'residence'],
     [43, 'sookplace'],
+    [25, 'promotion'],
+    [54, 'certification'],
+    [55, 'contest-study'],
+    [56, 'part-time-job'],
+    [57, 'graduate-school'],
+    [70, 'club'],
+    [71, 'study-abroad'],
+    [1012, 'finance'],
+    [1013, 'beauty'],
+    [1014, 'game'],
+    [1015, 'living'],
+    [1016, 'women-studies'],
+    [1017, 'meme-archive'],
+    [1018, 'queer-community'],
   ])('게시판 ID %i에 대응하는 URL key를 반환한다', (boardId, expected) => {
     expect(getBoardKey(boardId)).toBe(expected);
   });

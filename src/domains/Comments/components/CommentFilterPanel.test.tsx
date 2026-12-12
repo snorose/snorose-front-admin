@@ -24,6 +24,33 @@ function renderWithQueries(element: ReactElement) {
 }
 
 describe('CommentFilterPanel', () => {
+  test.each([
+    [1017, '짤모음.zip'],
+    [1018, '레숙비언'],
+    [55, '공모전·스터디'],
+    [56, '아르바이트'],
+    [57, '대학원'],
+  ] as const)(
+    '신규 게시판 %s를 선택해 해당 ID로 댓글을 검색한다',
+    async (id, name) => {
+      const user = userEvent.setup();
+      const onFilterChange = vi.fn();
+      renderWithQueries(<CommentFilterPanel onFilterChange={onFilterChange} />);
+      await user.click(screen.getByRole('button', { name: '게시판' }));
+      await user.type(
+        screen.getByRole('textbox', { name: '게시판 목록 검색' }),
+        name
+      );
+      await user.click(screen.getByRole('checkbox', { name }));
+      await user.keyboard('{Escape}');
+      await user.click(screen.getByRole('button', { name: '검색' }));
+      expect(onFilterChange).toHaveBeenLastCalledWith({
+        searchScope: 'CONTENT',
+        boardIds: [id],
+      });
+    }
+  );
+
   test('게시판·상태를 복수 선택하고 선택 해제 시 조건을 생략한다', async () => {
     const user = userEvent.setup();
     const onFilterChange = vi.fn();

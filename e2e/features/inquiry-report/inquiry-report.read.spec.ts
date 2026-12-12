@@ -270,12 +270,17 @@ test.describe('문의 및 신고 실제 API read QA', () => {
     await expect(inquiryReport.filterTriggers.nth(1)).toBeDisabled();
   });
 
-  test('[TC-ADM-IR-007] 답변 전·답변 완료·이용자 철회 필터를 즉시 적용한다', async ({
+  test('[TC-ADM-IR-007] 답변 전·답변 완료·보류·이용자 철회 필터를 즉시 적용한다', async ({
     inquiryReport,
     realInquiry,
   }) => {
     const inquiries = await realInquiry.getAllInquiries();
-    for (const status of ['PENDING', 'COMPLETED', 'WITHDRAWN'] as const) {
+    for (const status of [
+      'PENDING',
+      'COMPLETED',
+      'HOLD',
+      'WITHDRAWN',
+    ] as const) {
       await inquiryReport.selectFilter(2, STATUS_LABEL[status]);
       await expect(inquiryReport.dataRows).toHaveCount(
         Math.min(10, inquiries.filter((item) => item.status === status).length)
@@ -283,6 +288,7 @@ test.describe('문의 및 신고 실제 API read QA', () => {
       for (const otherStatus of [
         'PENDING',
         'COMPLETED',
+        'HOLD',
         'WITHDRAWN',
       ] as const) {
         if (otherStatus === status) continue;
@@ -302,9 +308,7 @@ test.describe('문의 및 신고 실제 API read QA', () => {
   }) => {
     const inquiries = await realInquiry.getAllInquiries();
     const report = requireValue(
-      inquiries.find(
-        (item) => item.group === 'REPORT' && item.status !== 'HOLD'
-      ),
+      inquiries.find((item) => item.group === 'REPORT'),
       '복합 필터를 확인할 신고 데이터가 필요합니다.'
     );
 

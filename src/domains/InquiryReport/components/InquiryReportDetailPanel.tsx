@@ -11,11 +11,10 @@ import { Button, Textarea } from '@/shared/components/ui';
 import type { InquiryComment, InquiryStatus } from '@/shared/types';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
-import { INQUIRY_COMMENT_MAX_LENGTH } from '@/domains/InquiryReport/constants/inquiryCommentValidation';
 import {
   INQUIRY_AUXILIARY_BADGE_META,
   INQUIRY_REPORT_CAUSE_LABELS,
-} from '@/domains/InquiryReport/constants/inquiryReportLabels';
+} from '@/domains/InquiryReport/constants';
 import {
   useCreateInquiryComment,
   useDeleteInquiryComment,
@@ -118,9 +117,7 @@ export default function InquiryReportDetailPanel({
   const reportTargetUrl = buildReportTargetUrl(detail);
   const originalPostUrl = buildOriginalInquiryPostUrl(detail);
   const isWriterWithdrawn = isWithdrawnInquiryAuthor(detail);
-  const isCommentInputValid =
-    commentInput.trim().length > 0 &&
-    commentInput.trim().length <= INQUIRY_COMMENT_MAX_LENGTH;
+  const isCommentInputValid = commentInput.trim().length > 0;
 
   const handleCommentSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -128,7 +125,6 @@ export default function InquiryReportDetailPanel({
 
     const trimmedComment = commentInput.trim();
     if (!trimmedComment) return;
-    if (trimmedComment.length > INQUIRY_COMMENT_MAX_LENGTH) return;
 
     createComment.mutate(
       {
@@ -172,7 +168,6 @@ export default function InquiryReportDetailPanel({
 
     const trimmedComment = editingCommentValue.trim();
     if (!trimmedComment) return;
-    if (trimmedComment.length > INQUIRY_COMMENT_MAX_LENGTH) return;
 
     updateComment.mutate(
       {
@@ -428,7 +423,6 @@ export default function InquiryReportDetailPanel({
             aria-describedby={commentDescriptionId}
             value={commentInput}
             onChange={(event) => setCommentInput(event.target.value)}
-            maxLength={INQUIRY_COMMENT_MAX_LENGTH}
             placeholder={
               replyParentComment ? '대댓글을 입력하세요.' : '댓글을 입력하세요.'
             }
@@ -439,7 +433,7 @@ export default function InquiryReportDetailPanel({
               id={commentDescriptionId}
               className='text-[11px] text-gray-400'
             >
-              {commentInput.length}/{INQUIRY_COMMENT_MAX_LENGTH}
+              {commentInput.trim().length}자
             </span>
             <Button
               type='submit'

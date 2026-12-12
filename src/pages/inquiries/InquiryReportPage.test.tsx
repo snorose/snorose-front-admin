@@ -108,12 +108,41 @@ function listPage(
 }
 
 beforeEach(() => {
+  vi.clearAllMocks();
   vi.mocked(getAdminInquiriesAPI).mockImplementation(async (params) =>
     listPage(makeInquiries(), params)
   );
 });
 
 describe('문의·신고 어드민 바로가기', () => {
+  test('보류 필터 선택 시 첫 페이지로 이동하고 HOLD 조건을 즉시 요청한다', async () => {
+    const user = userEvent.setup();
+    const rows = makeInquiries().map(
+      (row): InquiryListItem => ({
+        ...row,
+        status: row.postId === 12 ? 'HOLD' : 'PENDING',
+      })
+    );
+    vi.mocked(getAdminInquiriesAPI).mockImplementation(async (params) =>
+      listPage(rows, params)
+    );
+    renderPage('/report/inquiry?page=2');
+    await screen.findByText('user-12');
+    const form = screen.getByRole('form', { name: '문의 및 신고 검색' });
+    await user.click(within(form).getByRole('combobox', { name: '답변여부' }));
+    await user.click(screen.getByRole('option', { name: '보류' }));
+    await waitFor(() =>
+      expect(getAdminInquiriesAPI).toHaveBeenLastCalledWith(
+        { page: 0, status: 'HOLD' },
+        expect.anything()
+      )
+    );
+    expect(screen.getByLabelText('현재 URL')).toHaveTextContent('page=1');
+    const author = await screen.findByText('user-12');
+    expect(author.closest('tr')).toHaveTextContent('보류');
+    expect(screen.queryByText('user-1')).not.toBeInTheDocument();
+  });
+
   test('현재 페이지의 항목 수 대신 서버 전체 페이지 수로 페이지네이션을 유지한다', async () => {
     vi.mocked(getAdminInquiriesAPI).mockResolvedValue({
       hasNext: true,
