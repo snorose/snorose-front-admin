@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { DescriptionListModal } from '@/shared/components';
+import { Badge } from '@/shared/components/ui';
 import type { PushNotification } from '@/shared/types';
 
 interface PushNotificationConfirmModalProps {
@@ -39,11 +40,22 @@ export function PushNotificationConfirmModal({
       },
       {
         label: '발송 대상',
-        value: targetDescription
-          ? `일부 회원 (${targetDescription})`
-          : data.targetType === 'TEST'
-            ? '관리자에게만 테스트 발송'
-            : '푸시 알림 허용 회원 전체에게 발송',
+        value:
+          data.targetType === 'ALL' ? (
+            <div className='border-primary/20 bg-primary/5 flex flex-col items-start gap-2 rounded-md border p-3'>
+              <Badge>전체 발송</Badge>
+              <strong className='text-primary'>
+                푸시 알림 허용 회원 전체에게 발송
+              </strong>
+              <p className='text-muted-foreground text-xs'>
+                관리자 테스트 발송이 아닌 전체 회원 대상 발송이에요.
+              </p>
+            </div>
+          ) : targetDescription ? (
+            `일부 회원 (${targetDescription})`
+          ) : (
+            '관리자에게만 테스트 발송'
+          ),
       },
       {
         label: '발송 시점',
