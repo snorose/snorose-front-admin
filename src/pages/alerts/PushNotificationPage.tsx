@@ -14,10 +14,7 @@ import {
 import type { PushNotification } from '@/shared/types';
 import { formatDateValue, getErrorMessage } from '@/shared/utils';
 
-import {
-  PushNotificationConfirmModal,
-  PushNotificationRecipientCountDialog,
-} from '@/domains/Alerts/components';
+import { PushNotificationConfirmModal } from '@/domains/Alerts/components';
 import { toPushApiData, toPushApiUrl } from '@/domains/Alerts/utils';
 
 import { postPushNotificationAPI } from '@/apis';
@@ -530,16 +527,9 @@ export default function PushNotificationPage() {
             </div>
             <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
               <div className='flex w-full flex-col gap-2'>
-                <div className='flex flex-wrap items-center justify-between gap-2'>
-                  <Label id={`${inputId}-targetType-label`} required>
-                    발송 대상
-                  </Label>
-                  {targetType !== 'FILTERED' && (
-                    <PushNotificationRecipientCountDialog
-                      isMarketing={formData.isMarketing}
-                    />
-                  )}
-                </div>
+                <Label id={`${inputId}-targetType-label`} required>
+                  발송 대상
+                </Label>
                 <RadioGroup
                   aria-labelledby={`${inputId}-targetType-label`}
                   value={targetType}

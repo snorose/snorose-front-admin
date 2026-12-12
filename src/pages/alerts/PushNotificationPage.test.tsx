@@ -1,4 +1,3 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
@@ -6,10 +5,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { PushNotification } from '@/shared/types';
 
-import {
-  getPushNotificationRecipientCountAPI,
-  postPushNotificationAPI,
-} from '@/apis';
+import { postPushNotificationAPI } from '@/apis';
 
 import PushNotificationPage from './PushNotificationPage';
 
@@ -65,35 +61,6 @@ vi.mock('@/domains/Alerts/components', async (importOriginal) => ({
 describe('PushNotificationPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  test('테스트 발송을 선택한 상태에서도 현재 메시지 유형으로 전체 발송 인원을 조회한다', async () => {
-    const user = userEvent.setup();
-    vi.mocked(getPushNotificationRecipientCountAPI).mockResolvedValue(2007);
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <PushNotificationPage />
-      </QueryClientProvider>
-    );
-
-    await user.click(screen.getByRole('radio', { name: /정보성/ }));
-    expect(getPushNotificationRecipientCountAPI).not.toHaveBeenCalled();
-    await user.click(
-      screen.getByRole('button', { name: '전체 발송 인원 조회' })
-    );
-
-    expect(
-      await screen.findByText('예상 발송 인원 2,007명')
-    ).toBeInTheDocument();
-    expect(screen.getByText('정보성 알림 기준')).toBeInTheDocument();
-    expect(getPushNotificationRecipientCountAPI).toHaveBeenCalledWith(
-      false,
-      expect.any(AbortSignal)
-    );
-    await user.click(screen.getByRole('button', { name: '닫기' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /관리자에게만/ })).toBeChecked();
-    expect(postPushNotificationAPI).not.toHaveBeenCalled();
   });
 
   test('일부 회원 발송은 조건을 확인하고 API에 전송한다', async () => {
