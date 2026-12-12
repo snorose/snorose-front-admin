@@ -99,6 +99,34 @@ describe('PushNotificationPage', () => {
     expect(postPushNotificationAPI).not.toHaveBeenCalled();
   });
 
+  test('일부 회원 발송은 조건을 확인하되 API 연동 전에는 전송하지 않는다', async () => {
+    const user = userEvent.setup();
+    render(<PushNotificationPage />);
+
+    await user.click(screen.getByRole('radio', { name: '일부 회원에게 발송' }));
+    expect(
+      screen.queryByRole('button', { name: '전체 발송 인원 조회' })
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '알림 전송' }));
+    expect(toast.info).toHaveBeenCalledWith(
+      '발송 대상 조건을 하나 이상 입력해 주세요.'
+    );
+
+    await user.type(screen.getByLabelText(/알림명/), '대상 확인');
+    await user.type(screen.getByLabelText(/알림 제목/), '안내');
+    await user.type(screen.getByLabelText(/알림 내용/), '공지 내용');
+    await user.type(screen.getByLabelText('전공'), '수학');
+    await user.click(screen.getByRole('button', { name: '알림 전송' }));
+    expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '즉시 발송' }));
+    expect(postPushNotificationAPI).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: '취소' }));
+    await user.click(screen.getByRole('button', { name: '입력 초기화' }));
+    expect(screen.getByRole('radio', { name: /관리자에게만/ })).toBeChecked();
+    expect(screen.queryByLabelText('전공')).not.toBeInTheDocument();
+  });
+
   test('페이지가 정상적으로 렌더링된다', () => {
     render(<PushNotificationPage />);
 

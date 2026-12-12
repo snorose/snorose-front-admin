@@ -9,6 +9,10 @@ interface PushNotificationConfirmModalProps {
   onClose: () => void;
   onConfirm: () => void;
   data: PushNotification;
+  targetDescription?: string;
+  scheduledAt?: string;
+  adId?: string;
+  previewOnly?: boolean;
 }
 
 export function PushNotificationConfirmModal({
@@ -17,6 +21,10 @@ export function PushNotificationConfirmModal({
   onClose,
   onConfirm,
   data,
+  targetDescription,
+  scheduledAt,
+  adId,
+  previewOnly = false,
 }: PushNotificationConfirmModalProps) {
   const CONFIRMATION_DATA = useMemo(
     () => [
@@ -33,12 +41,21 @@ export function PushNotificationConfirmModal({
       },
       {
         label: '발송 대상',
-        value: data.isTest
-          ? '관리자에게만 테스트 발송'
-          : '푸시 알림 허용 회원 전체에게 발송',
+        value: targetDescription
+          ? `일부 회원 (${targetDescription})`
+          : data.isTest
+            ? '관리자에게만 테스트 발송'
+            : '푸시 알림 허용 회원 전체에게 발송',
       },
+      {
+        label: '발송 시점',
+        value: scheduledAt
+          ? `${scheduledAt.replace('T', ' ')} (서울 시간)`
+          : '즉시 발송',
+      },
+      ...(adId ? [{ label: '광고 식별자', value: adId }] : []),
     ],
-    [data]
+    [data, targetDescription, scheduledAt, adId]
   );
 
   return (
@@ -46,11 +63,16 @@ export function PushNotificationConfirmModal({
       open={isOpen}
       onClose={onClose}
       title='푸시 알림 전송 확인'
-      description='아래 내용으로 푸시 알림을 전송하시겠습니까?'
+      description={
+        previewOnly
+          ? '입력 내용 미리보기예요. 이 옵션은 API 연동 후 발송할 수 있어요.'
+          : '아래 내용으로 푸시 알림을 전송하시겠습니까?'
+      }
       items={CONFIRMATION_DATA}
       isPending={isLoading}
       action={{
-        label: '즉시 발송',
+        label: scheduledAt ? '예약 발송' : '즉시 발송',
+        disabled: previewOnly,
         onClick: onConfirm,
         pendingLabel: '발송 중...',
       }}
