@@ -74,6 +74,15 @@ export default function PushNotificationPage() {
     { value: '5', label: '공식계정' },
     { value: '6', label: '강등' },
   ];
+  const targetSummary = [
+    userRoleId !== 'all'
+      ? roleOptions.find((role) => role.value === userRoleId)?.label
+      : '',
+    major.trim(),
+    studentNumberPrefix.length === 2 ? `${studentNumberPrefix}학번` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const targetDescription =
     targetType === 'FILTERED'
       ? [
@@ -481,8 +490,7 @@ export default function PushNotificationPage() {
                 {targetType === 'FILTERED' && (
                   <div className='flex flex-col gap-3 border-t pt-3'>
                     <p className='text-muted-foreground text-xs'>
-                      조건을 하나 이상 입력해 주세요. 여러 조건을 입력하면 모두
-                      충족하는 회원에게 발송해요.
+                      조건을 하나 이상 입력해 주세요.
                     </p>
                     <div className='flex flex-col gap-1'>
                       <Label htmlFor={`${inputId}-role`}>회원 등급</Label>
@@ -535,6 +543,22 @@ export default function PushNotificationPage() {
                         maxLength={2}
                         placeholder='예: 26'
                       />
+                    </div>
+                    <div
+                      className='bg-muted/50 flex flex-col gap-1 rounded-md p-3'
+                      role='status'
+                    >
+                      <p className='text-muted-foreground text-xs'>
+                        선택한 조건
+                      </p>
+                      <p className='text-sm font-medium'>
+                        {targetSummary || '조건을 선택하거나 입력해 주세요.'}
+                      </p>
+                      {targetSummary && (
+                        <p className='text-muted-foreground text-xs'>
+                          위 조건을 모두 충족하는 회원에게 발송해요.
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
