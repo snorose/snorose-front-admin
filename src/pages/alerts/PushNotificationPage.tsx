@@ -2,7 +2,12 @@ import { useId, useRef, useState } from 'react';
 
 import { toast } from 'sonner';
 
-import { DateTimePicker, PageHeader, SectionTitle } from '@/shared/components';
+import {
+  DateTimePicker,
+  PageHeader,
+  SearchableSelect,
+  SectionTitle,
+} from '@/shared/components';
 import {
   Button,
   Input,
@@ -15,6 +20,10 @@ import type { PushNotification } from '@/shared/types';
 import { formatDateValue, getErrorMessage } from '@/shared/utils';
 
 import { PushNotificationConfirmModal } from '@/domains/Alerts/components';
+import {
+  ALERT_MAJOR_OPTIONS,
+  ALERT_STUDENT_NUMBER_OPTIONS,
+} from '@/domains/Alerts/constants';
 import { toPushApiData, toPushApiUrl } from '@/domains/Alerts/utils';
 
 import { postPushNotificationAPI } from '@/apis';
@@ -511,39 +520,26 @@ export default function PushNotificationPage() {
                         </Select.Content>
                       </Select>
                     </div>
-                    <div className='flex flex-col gap-1'>
-                      <Label htmlFor={`${inputId}-major`}>전공</Label>
-                      <Input
-                        id={`${inputId}-major`}
-                        value={major}
-                        onChange={(e) => setMajor(e.target.value)}
-                        placeholder='예: 수학'
-                        aria-describedby={`${inputId}-major-help`}
-                      />
-                      <p
-                        id={`${inputId}-major-help`}
-                        className='text-muted-foreground text-xs'
-                      >
-                        학부·학과·전공 접미사를 제외하고 입력해 주세요.
-                      </p>
-                    </div>
-                    <div className='flex flex-col gap-1'>
-                      <Label htmlFor={`${inputId}-student-number`}>
-                        학번 앞 2자리
-                      </Label>
-                      <Input
-                        id={`${inputId}-student-number`}
-                        value={studentNumberPrefix}
-                        onChange={(e) =>
-                          setStudentNumberPrefix(
-                            e.target.value.replace(/\D/g, '').slice(0, 2)
-                          )
-                        }
-                        inputMode='numeric'
-                        maxLength={2}
-                        placeholder='예: 26'
-                      />
-                    </div>
+                    <SearchableSelect
+                      label='전공'
+                      value={major || 'ALL'}
+                      onValueChange={(value) =>
+                        setMajor(value === 'ALL' ? '' : value)
+                      }
+                      options={ALERT_MAJOR_OPTIONS}
+                      placeholder='전체 전공'
+                      includeAllOption={false}
+                    />
+                    <SearchableSelect
+                      label='학번'
+                      value={studentNumberPrefix || 'ALL'}
+                      onValueChange={(value) =>
+                        setStudentNumberPrefix(value === 'ALL' ? '' : value)
+                      }
+                      options={ALERT_STUDENT_NUMBER_OPTIONS}
+                      placeholder='전체 학번'
+                      includeAllOption={false}
+                    />
                     <div
                       className='bg-muted/50 flex flex-col gap-1 rounded-md p-3'
                       role='status'

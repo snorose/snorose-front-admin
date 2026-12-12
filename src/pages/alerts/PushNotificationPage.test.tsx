@@ -79,7 +79,9 @@ describe('PushNotificationPage', () => {
     await user.type(screen.getByLabelText(/알림명/), '대상 확인');
     await user.type(screen.getByLabelText(/알림 제목/), '안내');
     await user.type(screen.getByLabelText(/알림 내용/), '공지 내용');
-    await user.type(screen.getByLabelText('전공'), '수학');
+    await user.click(screen.getByRole('button', { name: '전공' }));
+    await user.type(screen.getByLabelText('전공 목록 검색'), '수학');
+    await user.click(screen.getByRole('button', { name: '수학' }));
     await user.click(screen.getByRole('button', { name: '발송 내용 확인' }));
     expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '즉시 발송' }));

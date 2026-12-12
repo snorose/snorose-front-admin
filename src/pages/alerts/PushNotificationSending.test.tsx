@@ -61,9 +61,9 @@ async function prepareScheduledNotification() {
   fireEvent.change(screen.getByLabelText(/알림 내용/), {
     target: { value: '안내 내용' },
   });
-  fireEvent.change(screen.getByLabelText('전공'), {
-    target: { value: ' 수학 ' },
-  });
+  await user.click(screen.getByRole('button', { name: '전공' }));
+  await user.type(screen.getByLabelText('전공 목록 검색'), '수학');
+  await user.click(screen.getByRole('button', { name: '수학' }));
   fireEvent.change(screen.getByLabelText('광고 식별자 (선택)'), {
     target: { value: ' ad_202606_wellage ' },
   });
@@ -143,5 +143,44 @@ test('확인 모달을 연 뒤 예약 시간이 지나면 요청하지 않는다
   expect(postPushNotificationAPI).not.toHaveBeenCalled();
   expect(toast.info).toHaveBeenCalledWith(
     '예약 일시는 서울 시간 기준 현재 일시 이후로 선택해 주세요.'
+  );
+});
+
+test('선택한 전공·학번을 요약과 확인 모달에 표시하고 같은 값으로 전송한다', async () => {
+  const user = await prepareScheduledNotification();
+  await user.click(screen.getByRole('button', { name: '취소' }));
+  await user.click(screen.getByRole('button', { name: '학번' }));
+  await user.type(screen.getByLabelText('학번 목록 검색'), '06');
+  await user.click(screen.getByRole('button', { name: '06학번' }));
+  expect(screen.getByText('수학 · 06학번')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
+  expect(
+    screen.getByText('일부 회원 (전공: 수학 / 학번: 06)')
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '예약 발송' }));
+  await waitFor(() =>
+    expect(postPushNotificationAPI).toHaveBeenCalledWith(
+      expect.objectContaining({ major: '수학', studentNumberPrefix: '06' })
+    )
+  );
+});
+
+test('전체 전공·전체 학번으로 되돌리면 조건이 해제되어 대상 없는 발송을 막는다', async () => {
+  const user = await prepareScheduledNotification();
+  await user.click(screen.getByRole('button', { name: '취소' }));
+  await user.click(screen.getByRole('button', { name: '학번' }));
+  await user.click(screen.getByRole('button', { name: '26학번' }));
+  await user.click(screen.getByRole('button', { name: '전공' }));
+  await user.click(screen.getByRole('button', { name: '전체 전공' }));
+  await user.click(screen.getByRole('button', { name: '학번' }));
+  await user.click(screen.getByRole('button', { name: '전체 학번' }));
+  expect(
+    screen.getByText('조건을 선택하거나 입력해 주세요.')
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(postPushNotificationAPI).not.toHaveBeenCalled();
+  expect(toast.info).toHaveBeenCalledWith(
+    '발송 대상 조건을 하나 이상 입력해 주세요.'
   );
 });
