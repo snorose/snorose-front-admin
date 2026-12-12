@@ -96,6 +96,27 @@ test('예약 조건을 확인 모달에 표시하고 확인 후 API로 전송한
   expect(screen.getByLabelText(/알림명/)).toHaveValue('');
 });
 
+test('관리자 테스트 예약 성공 후에도 내용과 예약 일시를 유지한다', async () => {
+  const user = await prepareScheduledNotification();
+  await user.click(screen.getByRole('button', { name: '취소' }));
+  await user.click(screen.getByRole('radio', { name: /관리자에게만/ }));
+  await user.click(screen.getByRole('button', { name: '알림 전송' }));
+  await user.click(screen.getByRole('button', { name: '예약 발송' }));
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  );
+  expect(postPushNotificationAPI).toHaveBeenCalledWith(
+    expect.objectContaining({
+      targetType: 'TEST',
+      scheduledAt: '2099-01-01T09:30',
+    })
+  );
+  expect(screen.getByLabelText(/알림명/)).toHaveValue('예약 안내');
+  expect(screen.getByRole('radio', { name: '예약 발송' })).toBeChecked();
+  await user.click(screen.getByRole('button', { name: '알림 전송' }));
+  expect(screen.getByText('2099-01-01 09:30 (서울 시간)')).toBeInTheDocument();
+});
+
 test('서버가 발송 대상 없음 오류를 반환하면 메시지를 표시하고 입력을 보존한다', async () => {
   vi.mocked(postPushNotificationAPI).mockRejectedValue({
     isAxiosError: true,

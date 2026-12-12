@@ -262,7 +262,9 @@ export default function PushNotificationPage() {
           ? '푸시 알림 예약이 완료되었어요.'
           : '푸시 알림 전송이 완료되었어요.'
       );
-      handleResetButtonClick();
+      if (requestData.targetType !== 'TEST') {
+        handleResetButtonClick();
+      }
     } catch (error: unknown) {
       toast.error(
         getErrorMessage(

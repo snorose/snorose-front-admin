@@ -402,31 +402,71 @@ describe('PushNotificationPage', () => {
     expect(screen.queryByTestId('confirm-modal')).not.toBeInTheDocument();
   });
 
-  test('API 호출 성공 시 폼이 초기화된다', async () => {
-    vi.mocked(postPushNotificationAPI).mockResolvedValue(undefined);
-    const user = userEvent.setup();
-    render(<PushNotificationPage />);
+  test.each(['TEST', 'ALL'] as const)(
+    '%s 발송 성공 후 테스트 입력은 유지하고 전체 발송 입력은 초기화한다',
+    async (targetType) => {
+      vi.mocked(postPushNotificationAPI).mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      render(<PushNotificationPage />);
 
-    const nameInput = screen.getByLabelText(/알림명/);
-    const titleInput = screen.getByLabelText(/알림 제목/);
-    const bodyInput = screen.getByLabelText(/알림 내용/);
+      await user.type(screen.getByLabelText(/알림명/), '테스트 알림');
+      await user.type(screen.getByLabelText(/알림 제목/), '테스트 제목');
+      await user.type(screen.getByLabelText(/알림 내용/), '테스트 내용');
+      await user.type(
+        screen.getByLabelText(/알림 클릭 시 연결되는 주소/),
+        '/board/notice/1'
+      );
+      await user.type(screen.getByLabelText('광고 식별자 (선택)'), 'ad_test');
+      await user.click(screen.getByRole('radio', { name: /정보성/ }));
+      if (targetType === 'ALL') {
+        await user.click(screen.getByRole('radio', { name: /회원 전체에게/ }));
+      }
+      await user.click(screen.getByRole('button', { name: '알림 전송' }));
+      await user.click(screen.getByRole('button', { name: '즉시 발송' }));
+      await waitFor(() =>
+        expect(screen.queryByTestId('confirm-modal')).not.toBeInTheDocument()
+      );
 
-    await user.type(nameInput, '테스트 알림');
-    await user.type(titleInput, '테스트 제목');
-    await user.type(bodyInput, '테스트 내용');
+      const preserved = targetType === 'TEST';
+      expect(screen.getByLabelText(/알림명/)).toHaveValue(
+        preserved ? '테스트 알림' : ''
+      );
+      expect(screen.getByLabelText(/알림 제목/)).toHaveValue(
+        preserved ? '테스트 제목' : ''
+      );
+      expect(screen.getByLabelText(/알림 내용/)).toHaveValue(
+        preserved ? '테스트 내용' : ''
+      );
+      expect(screen.getByLabelText(/알림 클릭 시 연결되는 주소/)).toHaveValue(
+        preserved ? '/board/notice/1' : ''
+      );
+      expect(screen.getByLabelText('광고 식별자 (선택)')).toHaveValue(
+        preserved ? 'ad_test' : ''
+      );
+      expect(screen.getByRole('radio', { name: /관리자에게만/ })).toBeChecked();
+      expect(
+        screen.getByRole('radio', { name: preserved ? /정보성/ : /광고성/ })
+      ).toBeChecked();
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
-    await user.click(applyButton);
-
-    const confirmButton = screen.getByRole('button', { name: '즉시 발송' });
-    await user.click(confirmButton);
-
-    await waitFor(() => {
-      expect(nameInput).toHaveValue('');
-      expect(titleInput).toHaveValue('');
-      expect(bodyInput).toHaveValue('');
-    });
-  });
+      if (preserved) {
+        await user.click(screen.getByRole('radio', { name: /회원 전체에게/ }));
+        await user.click(screen.getByRole('button', { name: '알림 전송' }));
+        await user.click(screen.getByRole('button', { name: '즉시 발송' }));
+        await waitFor(() =>
+          expect(postPushNotificationAPI).toHaveBeenLastCalledWith({
+            name: '테스트 알림',
+            title: '테스트 제목',
+            body: '테스트 내용',
+            url: '/board/notice/1',
+            isExternal: false,
+            isMarketing: false,
+            targetType: 'ALL',
+            adId: 'ad_test',
+          })
+        );
+      }
+    }
+  );
 
   test('API 호출 실패 시 에러 토스트가 표시되고 모달이 닫힌다', async () => {
     const error = new Error('API Error');
