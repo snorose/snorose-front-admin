@@ -679,7 +679,7 @@ export default function PushNotificationPage() {
           disabled={isLoading}
           onClick={handleApplyButtonClick}
         >
-          알림 전송
+          {sendTiming === 'scheduled' ? '예약 내용 확인' : '발송 내용 확인'}
         </Button>
       </div>
     </div>

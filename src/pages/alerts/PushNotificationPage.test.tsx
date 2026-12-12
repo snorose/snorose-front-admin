@@ -71,7 +71,7 @@ describe('PushNotificationPage', () => {
     expect(
       screen.queryByRole('button', { name: '전체 발송 인원 조회' })
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '알림 전송' }));
+    await user.click(screen.getByRole('button', { name: '발송 내용 확인' }));
     expect(toast.info).toHaveBeenCalledWith(
       '발송 대상 조건을 하나 이상 입력해 주세요.'
     );
@@ -80,7 +80,7 @@ describe('PushNotificationPage', () => {
     await user.type(screen.getByLabelText(/알림 제목/), '안내');
     await user.type(screen.getByLabelText(/알림 내용/), '공지 내용');
     await user.type(screen.getByLabelText('전공'), '수학');
-    await user.click(screen.getByRole('button', { name: '알림 전송' }));
+    await user.click(screen.getByRole('button', { name: '발송 내용 확인' }));
     expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '즉시 발송' }));
     await waitFor(() => {
@@ -175,7 +175,7 @@ describe('PushNotificationPage', () => {
     await user.clear(urlInput);
     await user.type(urlInput, 'board/notice/post/123');
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
+    const applyButton = screen.getByRole('button', { name: '발송 내용 확인' });
     await user.click(applyButton);
 
     expect(toast.info).toHaveBeenCalledWith(
@@ -199,7 +199,7 @@ describe('PushNotificationPage', () => {
     await user.clear(urlInput);
     await user.type(urlInput, '/board/notice/post/123');
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
+    const applyButton = screen.getByRole('button', { name: '발송 내용 확인' });
     await user.click(applyButton);
 
     expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
@@ -274,7 +274,7 @@ describe('PushNotificationPage', () => {
     const user = userEvent.setup();
     render(<PushNotificationPage />);
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
+    const applyButton = screen.getByRole('button', { name: '발송 내용 확인' });
     await user.click(applyButton);
 
     expect(toast.info).toHaveBeenCalledWith('모든 필수 항목을 입력해주세요.');
@@ -313,7 +313,9 @@ describe('PushNotificationPage', () => {
       if (title) await user.type(titleInput, title);
       if (body) await user.type(bodyInput, body);
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(toast.info).toHaveBeenCalledWith('모든 필수 항목을 입력해주세요.');
@@ -332,7 +334,7 @@ describe('PushNotificationPage', () => {
     await user.type(titleInput, '테스트 제목');
     await user.type(bodyInput, '테스트 내용');
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
+    const applyButton = screen.getByRole('button', { name: '발송 내용 확인' });
     await user.click(applyButton);
 
     expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
@@ -351,7 +353,7 @@ describe('PushNotificationPage', () => {
     await user.type(titleInput, '테스트 제목');
     await user.type(bodyInput, '테스트 내용');
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
+    const applyButton = screen.getByRole('button', { name: '발송 내용 확인' });
     await user.click(applyButton);
 
     expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
@@ -375,7 +377,7 @@ describe('PushNotificationPage', () => {
     await user.type(titleInput, '테스트 제목');
     await user.type(bodyInput, '테스트 내용');
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
+    const applyButton = screen.getByRole('button', { name: '발송 내용 확인' });
     await user.click(applyButton);
 
     const confirmButton = screen.getByRole('button', { name: '즉시 발송' });
@@ -421,7 +423,7 @@ describe('PushNotificationPage', () => {
       if (targetType === 'ALL') {
         await user.click(screen.getByRole('radio', { name: /회원 전체에게/ }));
       }
-      await user.click(screen.getByRole('button', { name: '알림 전송' }));
+      await user.click(screen.getByRole('button', { name: '발송 내용 확인' }));
       await user.click(screen.getByRole('button', { name: '즉시 발송' }));
       await waitFor(() =>
         expect(screen.queryByTestId('confirm-modal')).not.toBeInTheDocument()
@@ -450,7 +452,9 @@ describe('PushNotificationPage', () => {
 
       if (preserved) {
         await user.click(screen.getByRole('radio', { name: /회원 전체에게/ }));
-        await user.click(screen.getByRole('button', { name: '알림 전송' }));
+        await user.click(
+          screen.getByRole('button', { name: '발송 내용 확인' })
+        );
         await user.click(screen.getByRole('button', { name: '즉시 발송' }));
         await waitFor(() =>
           expect(postPushNotificationAPI).toHaveBeenLastCalledWith({
@@ -482,7 +486,7 @@ describe('PushNotificationPage', () => {
     await user.type(titleInput, '테스트 제목');
     await user.type(bodyInput, '테스트 내용');
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
+    const applyButton = screen.getByRole('button', { name: '발송 내용 확인' });
     await user.click(applyButton);
 
     const confirmButton = screen.getByRole('button', { name: '즉시 발송' });
@@ -522,7 +526,7 @@ describe('PushNotificationPage', () => {
       screen.getByLabelText(/푸시 알림 허용 회원 전체에게 발송/);
     await user.click(testFalseRadio);
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
+    const applyButton = screen.getByRole('button', { name: '발송 내용 확인' });
     await user.click(applyButton);
 
     const confirmButton = screen.getByRole('button', { name: '즉시 발송' });
@@ -568,7 +572,7 @@ describe('PushNotificationPage', () => {
       screen.getByLabelText(/푸시 알림 허용 회원 전체에게 발송/)
     );
 
-    const applyButton = screen.getByRole('button', { name: '알림 전송' });
+    const applyButton = screen.getByRole('button', { name: '발송 내용 확인' });
     await user.click(applyButton);
 
     const confirmButton = screen.getByRole('button', { name: '즉시 발송' });
@@ -621,7 +625,9 @@ describe('PushNotificationPage', () => {
         await user.type(titleInput, title);
         await user.type(bodyInput, body);
 
-        const applyButton = screen.getByRole('button', { name: '알림 전송' });
+        const applyButton = screen.getByRole('button', {
+          name: '발송 내용 확인',
+        });
         await user.click(applyButton);
 
         expect(toast.info).toHaveBeenCalledWith(
@@ -643,7 +649,9 @@ describe('PushNotificationPage', () => {
       await user.type(titleInput, '   ');
       await user.type(bodyInput, '   ');
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(toast.info).toHaveBeenCalledWith('모든 필수 항목을 입력해주세요.');
@@ -662,7 +670,9 @@ describe('PushNotificationPage', () => {
       await user.type(titleInput, '테스트 제목');
       await user.type(bodyInput, '테스트 내용');
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
@@ -709,7 +719,9 @@ describe('PushNotificationPage', () => {
       await user.type(titleInput, '테스트 제목');
       await user.type(bodyInput, '테스트 내용');
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
@@ -731,7 +743,9 @@ describe('PushNotificationPage', () => {
       await user.clear(urlInput);
       await user.type(urlInput, '/board/notice?page=1&id=123');
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       const confirmButton = screen.getByRole('button', { name: '즉시 발송' });
@@ -759,7 +773,9 @@ describe('PushNotificationPage', () => {
       await user.type(titleInput, '테스트 제목');
       await user.type(bodyInput, '테스트 내용');
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
@@ -811,7 +827,9 @@ describe('PushNotificationPage', () => {
       await user.type(titleInput, '테스트 제목');
       await user.type(bodyInput, '테스트 내용');
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       const confirmButton = screen.getByRole('button', { name: '즉시 발송' });
@@ -883,7 +901,9 @@ describe('PushNotificationPage', () => {
 
         expect(screen.getByLabelText(/스노로즈 내부 URL/)).toBeChecked();
 
-        const applyButton = screen.getByRole('button', { name: '알림 전송' });
+        const applyButton = screen.getByRole('button', {
+          name: '발송 내용 확인',
+        });
         await user.click(applyButton);
 
         expect(toast.info).toHaveBeenCalledWith(
@@ -914,7 +934,9 @@ describe('PushNotificationPage', () => {
         'https://www.snorose.com/board/notice/post/1869958'
       );
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
@@ -957,7 +979,9 @@ describe('PushNotificationPage', () => {
         'http://www.snorose.com/board/notice/post/1869958'
       );
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
@@ -995,7 +1019,9 @@ describe('PushNotificationPage', () => {
       await user.type(urlInput, '/board/notice/post/123');
       await user.click(screen.getByLabelText(/외부 URL/));
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(toast.info).toHaveBeenCalledWith(
@@ -1023,7 +1049,9 @@ describe('PushNotificationPage', () => {
       await user.clear(urlInput);
       await user.type(urlInput, 'example.com/some/path');
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
@@ -1060,7 +1088,9 @@ describe('PushNotificationPage', () => {
 
       expect(screen.getByLabelText(/스노로즈 내부 URL/)).toBeChecked();
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       expect(toast.info).toHaveBeenCalledWith(
@@ -1083,7 +1113,9 @@ describe('PushNotificationPage', () => {
 
       // URL 입력란은 비운 채(내부 기본 = 플레이스홀더만 보임) 전송
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       // 모달이 열렸는지 확인
@@ -1108,7 +1140,9 @@ describe('PushNotificationPage', () => {
       await user.type(bodyInput, '테스트 내용');
       await user.clear(urlInput);
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       // 모달이 열렸는지 확인
@@ -1134,7 +1168,9 @@ describe('PushNotificationPage', () => {
       await user.type(bodyInput, '테스트 내용');
       await user.clear(urlInput);
 
-      const applyButton = screen.getByRole('button', { name: '알림 전송' });
+      const applyButton = screen.getByRole('button', {
+        name: '발송 내용 확인',
+      });
       await user.click(applyButton);
 
       const confirmButton = screen.getByRole('button', { name: '즉시 발송' });

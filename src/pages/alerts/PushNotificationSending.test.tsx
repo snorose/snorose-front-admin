@@ -69,7 +69,7 @@ async function prepareScheduledNotification() {
   });
   await user.click(screen.getByRole('radio', { name: '예약 발송' }));
   await user.click(screen.getByRole('button', { name: '예약 일시 선택' }));
-  await user.click(screen.getByRole('button', { name: '알림 전송' }));
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
   return user;
 }
 
@@ -100,7 +100,7 @@ test('관리자 테스트 예약 성공 후에도 내용과 예약 일시를 유
   const user = await prepareScheduledNotification();
   await user.click(screen.getByRole('button', { name: '취소' }));
   await user.click(screen.getByRole('radio', { name: /관리자에게만/ }));
-  await user.click(screen.getByRole('button', { name: '알림 전송' }));
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
   await user.click(screen.getByRole('button', { name: '예약 발송' }));
   await waitFor(() =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -113,7 +113,7 @@ test('관리자 테스트 예약 성공 후에도 내용과 예약 일시를 유
   );
   expect(screen.getByLabelText(/알림명/)).toHaveValue('예약 안내');
   expect(screen.getByRole('radio', { name: '예약 발송' })).toBeChecked();
-  await user.click(screen.getByRole('button', { name: '알림 전송' }));
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
   expect(screen.getByText('2099-01-01 09:30 (서울 시간)')).toBeInTheDocument();
 });
 
