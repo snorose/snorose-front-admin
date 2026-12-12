@@ -20,6 +20,9 @@ export const BOARD_NAMES: Record<number, string> = {
   // 52: '취업후기',
   // 53: '취업준비',
   54: '어학·자격증',
+  55: '공모전·스터디',
+  56: '아르바이트',
+  57: '대학원',
   60: '총학생회',
   61: '졸업준비위원회',
   62: '재정감사위원회',
@@ -41,6 +44,8 @@ export const BOARD_NAMES: Record<number, string> = {
   1014: '게임',
   1015: '리빙·소품',
   1016: '여성학',
+  1017: '짤모음.zip',
+  1018: '레숙비언',
 };
 
 export const BOARD_OPTIONS = Object.entries(BOARD_NAMES).map(([id, name]) => ({
@@ -57,13 +62,19 @@ export const BOARD_KEYS: Record<number, string> = {
   21: 'first-snow',
   22: 'large-snow',
   23: 'permanent-snow',
+  25: 'promotion',
   32: 'exam-review',
   41: 'residence',
   43: 'sookplace',
+  54: 'certification',
+  55: 'contest-study',
+  56: 'part-time-job',
+  57: 'graduate-school',
   60: 'student-council',
   61: 'graduation-preparation',
   62: 'finance-audit',
-  71: 'studyabroad',
+  70: 'club',
+  71: 'study-abroad',
   1001: 'video-content',
   1002: 'anime-comics',
   1003: 'book',
@@ -75,6 +86,13 @@ export const BOARD_KEYS: Record<number, string> = {
   1009: 'sport',
   1010: 'pet',
   1011: 'health',
+  1012: 'finance',
+  1013: 'beauty',
+  1014: 'game',
+  1015: 'living',
+  1016: 'women-studies',
+  1017: 'meme-archive',
+  1018: 'queer-community',
 };
 
 export const getBoardKey = (boardId: number): string | undefined =>

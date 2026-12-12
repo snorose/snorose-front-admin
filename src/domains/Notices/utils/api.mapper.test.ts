@@ -1,16 +1,17 @@
 import { describe, expect, test } from 'vitest';
 
 import {
+  NOTICE_BOARD_CATALOG,
+  NOTICE_BOARD_GROUPS,
+  getNoticeCategories,
+} from '@/domains/Notices/constants';
+
+import {
   createMockNoticeCreateResponse,
   createMockNoticeListResponse,
   createSampleNotices,
 } from '@/test/fixtures/notices';
 
-import {
-  NOTICE_BOARD_CATALOG,
-  NOTICE_BOARD_GROUPS,
-  getNoticeCategories,
-} from '../constants/boards';
 import type { NoticeForm } from '../types';
 import {
   fromAdminNotice,
@@ -30,10 +31,10 @@ const form: NoticeForm = {
 };
 
 describe('공개 게시판과 API 계약', () => {
-  test('공개 게시판 31개를 중복 없이 제공하고 모아보기·문의 게시판을 제외한다', () => {
+  test('공개 게시판 36개를 중복 없이 제공하고 모아보기·문의 게시판을 제외한다', () => {
     const ids = NOTICE_BOARD_CATALOG.map((board) => board.id);
-    expect(ids).toHaveLength(31);
-    expect(new Set(ids).size).toBe(31);
+    expect(ids).toHaveLength(36);
+    expect(new Set(ids).size).toBe(36);
     for (const id of [13, 20]) expect(ids).not.toContain(id);
     expect(getNoticeCategories('공지사항')).toEqual([
       '일반',
@@ -87,6 +88,34 @@ describe('공개 게시판과 API 계약', () => {
     }
   );
 
+  test.each([
+    [1017, '짤모음.zip', '문화생활', ['눈송짤', '기타짤']],
+    [1018, '레숙비언', '문화생활', []],
+    [55, '공모전·스터디', '커리어', ['공모전', '스터디']],
+    [56, '아르바이트', '커리어', ['구인', '잡담', '후기']],
+    [57, '대학원', '커리어', ['국내 준비', '해외 준비', '대학원 생활', '기타']],
+  ] as const)(
+    '신규 게시판 %s의 분류·카테고리와 작성·수정 ID를 연결한다',
+    (id, name, group, categories) => {
+      expect(
+        NOTICE_BOARD_GROUPS.find((item) => item.label === group)?.boards
+      ).toContain(name);
+      expect(getNoticeCategories(name)).toEqual(categories);
+      const noticeForm = {
+        ...form,
+        board: name,
+        category: categories[0] ?? '',
+      };
+      expect(validateNotice(noticeForm, 'published', [])).toBeNull();
+      expect(toCreateNoticeRequest(noticeForm, 'published')).toMatchObject({
+        boardId: id,
+      });
+      expect(
+        toUpdateNoticeRequest(createSampleNotices()[0], noticeForm, 'published')
+      ).toMatchObject({ boardId: id, category: noticeForm.category });
+    }
+  );
+
   test('서버의 이전 게시판명도 게시판 ID를 기준으로 현재 표시명에 연결한다', () => {
     const item = createMockNoticeListResponse().result.data[0];
     expect(
@@ -103,7 +132,7 @@ describe('공개 게시판과 API 계약', () => {
     expect(response).toMatchObject({
       isSuccess: true,
       code: 1000,
-      result: { hasNext: true, totalPage: 4, totalCount: 34, currentCount: 10 },
+      result: { hasNext: true, totalPage: 4, totalCount: 39, currentCount: 10 },
     });
     expect(response.result.data[0]).toMatchObject({
       postId: 1082,
@@ -136,7 +165,7 @@ describe('공개 게시판과 API 계약', () => {
     );
     const lastPage = createMockNoticeListResponse(3).result;
     expect(lastPage.hasNext).toBe(false);
-    expect(lastPage.currentCount).toBe(4);
+    expect(lastPage.currentCount).toBe(9);
     expect(lastPage.data.at(-1)?.status).toBe('PRIVATE');
   });
 
