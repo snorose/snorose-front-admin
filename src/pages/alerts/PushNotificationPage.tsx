@@ -362,7 +362,10 @@ export default function PushNotificationPage() {
             </div>
 
             <div className='flex flex-col gap-1'>
-              <Label htmlFor={`${inputId}-url`} required>
+              <Label
+                htmlFor={`${inputId}-url`}
+                required={urlInputType === 'external'}
+              >
                 알림 클릭 시 연결되는 주소
               </Label>
               <RadioGroup
@@ -415,10 +418,10 @@ export default function PushNotificationPage() {
                 {urlInputType === 'internal' ? (
                   <>
                     기본 주소("https://www.snorose.com")를 제외한 경로만 입력해
-                    주세요.
+                    주세요. 미입력 시 스노로즈 홈으로 연결돼요.
                   </>
                 ) : (
-                  '전송 시 https://로 시작하는 전체 URL로 전달돼요.'
+                  '외부 URL은 필수예요. 전송 시 https://로 시작하는 전체 URL로 전달돼요.'
                 )}
               </p>
             </div>
