@@ -621,22 +621,25 @@ export default function PushNotificationPage() {
                     </Label>
                   </div>
                 </RadioGroup>
-                <DateTimePicker
-                  label='예약 발송 일시'
-                  hideLabel
-                  layout='horizontal'
-                  className='w-full max-w-lg'
-                  date={scheduledDate}
-                  time={scheduledTime}
-                  onDateSelect={setScheduledDate}
-                  onTimeChange={setScheduledTime}
-                  datePlaceholder='발송 날짜 선택'
-                  minDate={formatDateValue(new Date())}
-                  disabled={sendTiming !== 'scheduled'}
-                />
-                <p className='text-muted-foreground text-xs'>
-                  서울 시간(KST) 기준으로 예약해요.
-                </p>
+                {sendTiming === 'scheduled' && (
+                  <>
+                    <DateTimePicker
+                      label='예약 발송 일시'
+                      hideLabel
+                      layout='horizontal'
+                      className='w-full max-w-lg'
+                      date={scheduledDate}
+                      time={scheduledTime}
+                      onDateSelect={setScheduledDate}
+                      onTimeChange={setScheduledTime}
+                      datePlaceholder='발송 날짜 선택'
+                      minDate={formatDateValue(new Date())}
+                    />
+                    <p className='text-muted-foreground text-xs'>
+                      서울 시간(KST) 기준으로 예약해요.
+                    </p>
+                  </>
+                )}
               </div>
             </div>
             <div className='flex flex-col gap-2 rounded-lg border p-4'>
