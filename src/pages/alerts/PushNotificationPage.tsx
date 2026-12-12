@@ -70,8 +70,6 @@ export default function PushNotificationPage() {
   const [major, setMajor] = useState('');
   const [studentNumberPrefix, setStudentNumberPrefix] = useState('');
   const [adId, setAdId] = useState('');
-  const isPreviewOnly =
-    targetType === 'FILTERED' || sendTiming === 'scheduled' || !!adId.trim();
   const roleOptions = [
     { value: '1', label: '준회원' },
     { value: '2', label: '정회원' },
@@ -245,8 +243,16 @@ export default function PushNotificationPage() {
   };
 
   const handleConfirmModalButtonClick = async () => {
-    if (isPreviewOnly) return;
     if (isSubmittingRef.current) {
+      return;
+    }
+
+    if (
+      scheduledAt &&
+      new Date(`${scheduledAt}:00+09:00`).getTime() <= Date.now()
+    ) {
+      toast.info('예약 일시는 서울 시간 기준 현재 일시 이후로 선택해 주세요.');
+      setIsOpen(false);
       return;
     }
 
@@ -254,10 +260,21 @@ export default function PushNotificationPage() {
     setIsLoading(true);
     try {
       await postPushNotificationAPI(requestData);
-      toast.success('푸시 알림 전송이 완료되었어요.');
+      toast.success(
+        scheduledAt
+          ? '푸시 알림 예약이 완료되었어요.'
+          : '푸시 알림 전송이 완료되었어요.'
+      );
       handleResetButtonClick();
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, '푸시 알림 전송에 실패했어요.'));
+      toast.error(
+        getErrorMessage(
+          error,
+          scheduledAt
+            ? '푸시 알림 예약에 실패했어요.'
+            : '푸시 알림 전송에 실패했어요.'
+        )
+      );
     } finally {
       isSubmittingRef.current = false;
       setIsLoading(false);
@@ -636,10 +653,6 @@ export default function PushNotificationPage() {
                 placeholder='예: ad_202606_wellage'
               />
             </div>
-            <p className='text-muted-foreground text-xs'>
-              일부 회원 발송·예약 발송·광고 식별자는 화면 확인만 가능해요. API
-              연동 후 발송할 수 있어요.
-            </p>
           </div>
         </article>
       </section>
@@ -653,7 +666,6 @@ export default function PushNotificationPage() {
         targetDescription={targetDescription}
         scheduledAt={scheduledAt ?? undefined}
         adId={requestData.adId ?? undefined}
-        previewOnly={isPreviewOnly}
       />
 
       <div className='flex justify-end gap-2'>
@@ -661,6 +673,7 @@ export default function PushNotificationPage() {
           type='button'
           size='lg'
           variant='outline'
+          disabled={isLoading}
           onClick={handleResetButtonClick}
           className='w-32'
         >
@@ -671,6 +684,7 @@ export default function PushNotificationPage() {
           size='lg'
           variant='default'
           className='w-32'
+          disabled={isLoading}
           onClick={handleApplyButtonClick}
         >
           알림 전송

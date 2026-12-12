@@ -26,11 +26,6 @@ vi.mock('sonner', () => ({
   },
 }));
 
-vi.mock('@/shared/utils', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/shared/utils')>()),
-  getErrorMessage: vi.fn((_error, defaultMessage) => defaultMessage),
-}));
-
 vi.mock('@/domains/Alerts/components', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/domains/Alerts/components')>()),
   PushNotificationConfirmModal: ({
@@ -39,12 +34,14 @@ vi.mock('@/domains/Alerts/components', async (importOriginal) => ({
     onClose,
     onConfirm,
     data,
+    scheduledAt,
   }: {
     isOpen: boolean;
     isLoading: boolean;
     onClose: () => void;
     onConfirm: () => void;
     data: PushNotification;
+    scheduledAt?: string;
   }) => {
     if (!isOpen) return null;
     return (
@@ -58,7 +55,7 @@ vi.mock('@/domains/Alerts/components', async (importOriginal) => ({
           취소
         </button>
         <button disabled={isLoading} onClick={onConfirm}>
-          {isLoading ? '발송 중...' : '즉시 발송'}
+          {isLoading ? '발송 중...' : scheduledAt ? '예약 발송' : '즉시 발송'}
         </button>
       </div>
     );
@@ -99,7 +96,7 @@ describe('PushNotificationPage', () => {
     expect(postPushNotificationAPI).not.toHaveBeenCalled();
   });
 
-  test('일부 회원 발송은 조건을 확인하되 API 연동 전에는 전송하지 않는다', async () => {
+  test('일부 회원 발송은 조건을 확인하고 API에 전송한다', async () => {
     const user = userEvent.setup();
     render(<PushNotificationPage />);
 
@@ -119,10 +116,12 @@ describe('PushNotificationPage', () => {
     await user.click(screen.getByRole('button', { name: '알림 전송' }));
     expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '즉시 발송' }));
-    expect(postPushNotificationAPI).not.toHaveBeenCalled();
-
-    await user.click(screen.getByRole('button', { name: '취소' }));
-    await user.click(screen.getByRole('button', { name: '입력 초기화' }));
+    await waitFor(() => {
+      expect(postPushNotificationAPI).toHaveBeenCalledWith(
+        expect.objectContaining({ targetType: 'FILTERED', major: '수학' })
+      );
+      expect(screen.queryByTestId('confirm-modal')).not.toBeInTheDocument();
+    });
     expect(screen.getByRole('radio', { name: /관리자에게만/ })).toBeChecked();
     expect(screen.queryByLabelText('전공')).not.toBeInTheDocument();
   });
@@ -483,7 +482,7 @@ describe('PushNotificationPage', () => {
     await user.click(confirmButton);
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith('푸시 알림 전송에 실패했어요.');
+      expect(toast.error).toHaveBeenCalledWith('API Error');
     });
 
     expect(screen.queryByTestId('confirm-modal')).not.toBeInTheDocument();

@@ -15,5 +15,11 @@ export const getPushNotificationRecipientCountAPI = async (
 export const postPushNotificationAPI = async (
   data: PushNotification
 ): Promise<void> => {
-  await axiosInstance.post<BaseResponse<void>>('/v1/admin/alerts', data);
+  const response = await axiosInstance.post<BaseResponse<string>>(
+    '/v1/admin/alerts',
+    data
+  );
+  if (!response.data.isSuccess) {
+    throw new Error(response.data.message || '알림 발송 요청에 실패했어요.');
+  }
 };

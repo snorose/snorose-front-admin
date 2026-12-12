@@ -12,7 +12,6 @@ interface PushNotificationConfirmModalProps {
   targetDescription?: string;
   scheduledAt?: string;
   adId?: string;
-  previewOnly?: boolean;
 }
 
 export function PushNotificationConfirmModal({
@@ -24,7 +23,6 @@ export function PushNotificationConfirmModal({
   targetDescription,
   scheduledAt,
   adId,
-  previewOnly = false,
 }: PushNotificationConfirmModalProps) {
   const CONFIRMATION_DATA = useMemo(
     () => [
@@ -64,17 +62,16 @@ export function PushNotificationConfirmModal({
       onClose={onClose}
       title='푸시 알림 전송 확인'
       description={
-        previewOnly
-          ? '입력 내용 미리보기예요. 이 옵션은 API 연동 후 발송할 수 있어요.'
+        scheduledAt
+          ? '아래 내용으로 푸시 알림 발송을 예약하시겠습니까?'
           : '아래 내용으로 푸시 알림을 전송하시겠습니까?'
       }
       items={CONFIRMATION_DATA}
       isPending={isLoading}
       action={{
         label: scheduledAt ? '예약 발송' : '즉시 발송',
-        disabled: previewOnly,
         onClick: onConfirm,
-        pendingLabel: '발송 중...',
+        pendingLabel: scheduledAt ? '예약 중...' : '발송 중...',
       }}
     />
   );
