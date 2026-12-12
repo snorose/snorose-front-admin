@@ -1,10 +1,10 @@
 import { BOARD_NAMES } from '@/shared/utils';
 
 /**
- * snorose-front 공개 게시판 스냅샷 (2026-11-22).
+ * snorose-front 공개 게시판 스냅샷 (2026-12-12).
  * 출처: shared/lib/board-registry.ts, shared/constant/board.js,
  * shared/constant/board-config.ts, shared/lib/new-board.ts.
- * new-board ON 확인: 25·70·1015·1016을 포함합니다.
+ * new-board 대상: 55·56·57·1017·1018을 포함합니다.
  * 베숙트는 모아보기이며 NOTICE 미지원, 문의·신고는 별도 기능이므로 제외.
  * 공지사항·이벤트는 각각 표시하고, 게시판별 카테고리는 선택 사항으로 사용합니다.
  */
@@ -120,10 +120,19 @@ const NOTICE_BOARD_CONFIG = [
   { id: 1012, group: '문화생활', categories: [] },
   { id: 1015, group: '문화생활', categories: [] },
   { id: 1016, group: '문화생활', categories: [] },
+  { id: 1017, group: '문화생활', categories: ['눈송짤', '기타짤'] },
+  { id: 1018, group: '문화생활', categories: [] },
   {
     id: 54,
     group: '커리어',
     categories: ['어학', '자격증'],
+  },
+  { id: 55, group: '커리어', categories: ['공모전', '스터디'] },
+  { id: 56, group: '커리어', categories: ['구인', '잡담', '후기'] },
+  {
+    id: 57,
+    group: '커리어',
+    categories: ['국내 준비', '해외 준비', '대학원 생활', '기타'],
   },
   {
     id: 70,
