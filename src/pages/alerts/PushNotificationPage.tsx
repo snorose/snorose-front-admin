@@ -432,105 +432,6 @@ export default function PushNotificationPage() {
           <SectionTitle>발송 옵션</SectionTitle>
           <div className='flex flex-col gap-2'>
             <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
-              <div className='flex min-w-0 flex-1 flex-col gap-2'>
-                <Label id={`${inputId}-send-time-label`} required>
-                  발송 시점
-                </Label>
-                <RadioGroup
-                  aria-labelledby={`${inputId}-send-time-label`}
-                  value={sendTiming}
-                  onValueChange={(value) =>
-                    setSendTiming(value as 'immediate' | 'scheduled')
-                  }
-                  className='flex flex-col gap-1'
-                >
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='immediate'
-                      id={`${inputId}-send-immediate`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-send-immediate`}
-                      className='cursor-pointer font-normal'
-                    >
-                      즉시 발송
-                    </Label>
-                  </div>
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='scheduled'
-                      id={`${inputId}-send-scheduled`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-send-scheduled`}
-                      className='cursor-pointer font-normal'
-                    >
-                      예약 발송
-                    </Label>
-                  </div>
-                </RadioGroup>
-                <DateTimePicker
-                  label='예약 발송 일시'
-                  hideLabel
-                  layout='horizontal'
-                  className='w-full max-w-lg'
-                  date={scheduledDate}
-                  time={scheduledTime}
-                  onDateSelect={setScheduledDate}
-                  onTimeChange={setScheduledTime}
-                  datePlaceholder='발송 날짜 선택'
-                  minDate={formatDateValue(new Date())}
-                  disabled={sendTiming !== 'scheduled'}
-                />
-                <p className='text-muted-foreground text-xs'>
-                  서울 시간(KST) 기준으로 예약해요.
-                </p>
-              </div>
-            </div>
-            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
-              <div className='flex flex-col gap-2'>
-                <Label id={`${inputId}-isMarketing-label`} required>
-                  메시지 유형
-                </Label>
-                <RadioGroup
-                  aria-labelledby={`${inputId}-isMarketing-label`}
-                  value={formData.isMarketing ? 'true' : 'false'}
-                  onValueChange={(value) =>
-                    setFormData({
-                      ...formData,
-                      isMarketing: value === 'true',
-                    })
-                  }
-                  className='flex flex-col gap-1'
-                >
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='true'
-                      id={`${inputId}-marketing-true`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-marketing-true`}
-                      className='cursor-pointer font-normal'
-                    >
-                      광고성 (이벤트 홍보 등)
-                    </Label>
-                  </div>
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='false'
-                      id={`${inputId}-marketing-false`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-marketing-false`}
-                      className='cursor-pointer font-normal'
-                    >
-                      정보성 (전체 공지, 댓글, 어드민 삭제/비공개 통보 등)
-                    </Label>
-                  </div>
-                </RadioGroup>
-              </div>
-            </div>
-            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
               <div className='flex w-full flex-col gap-2'>
                 <Label id={`${inputId}-targetType-label`} required>
                   발송 대상
@@ -637,6 +538,105 @@ export default function PushNotificationPage() {
                     </div>
                   </div>
                 )}
+              </div>
+            </div>
+            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
+              <div className='flex flex-col gap-2'>
+                <Label id={`${inputId}-isMarketing-label`} required>
+                  메시지 유형
+                </Label>
+                <RadioGroup
+                  aria-labelledby={`${inputId}-isMarketing-label`}
+                  value={formData.isMarketing ? 'true' : 'false'}
+                  onValueChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      isMarketing: value === 'true',
+                    })
+                  }
+                  className='flex flex-col gap-1'
+                >
+                  <div className='flex items-center gap-3'>
+                    <RadioGroup.Item
+                      value='true'
+                      id={`${inputId}-marketing-true`}
+                    />
+                    <Label
+                      htmlFor={`${inputId}-marketing-true`}
+                      className='cursor-pointer font-normal'
+                    >
+                      광고성 (이벤트 홍보 등)
+                    </Label>
+                  </div>
+                  <div className='flex items-center gap-3'>
+                    <RadioGroup.Item
+                      value='false'
+                      id={`${inputId}-marketing-false`}
+                    />
+                    <Label
+                      htmlFor={`${inputId}-marketing-false`}
+                      className='cursor-pointer font-normal'
+                    >
+                      정보성 (전체 공지, 댓글, 어드민 삭제/비공개 통보 등)
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </div>
+            </div>
+            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
+              <div className='flex min-w-0 flex-1 flex-col gap-2'>
+                <Label id={`${inputId}-send-time-label`} required>
+                  발송 시점
+                </Label>
+                <RadioGroup
+                  aria-labelledby={`${inputId}-send-time-label`}
+                  value={sendTiming}
+                  onValueChange={(value) =>
+                    setSendTiming(value as 'immediate' | 'scheduled')
+                  }
+                  className='flex flex-col gap-1'
+                >
+                  <div className='flex items-center gap-3'>
+                    <RadioGroup.Item
+                      value='immediate'
+                      id={`${inputId}-send-immediate`}
+                    />
+                    <Label
+                      htmlFor={`${inputId}-send-immediate`}
+                      className='cursor-pointer font-normal'
+                    >
+                      즉시 발송
+                    </Label>
+                  </div>
+                  <div className='flex items-center gap-3'>
+                    <RadioGroup.Item
+                      value='scheduled'
+                      id={`${inputId}-send-scheduled`}
+                    />
+                    <Label
+                      htmlFor={`${inputId}-send-scheduled`}
+                      className='cursor-pointer font-normal'
+                    >
+                      예약 발송
+                    </Label>
+                  </div>
+                </RadioGroup>
+                <DateTimePicker
+                  label='예약 발송 일시'
+                  hideLabel
+                  layout='horizontal'
+                  className='w-full max-w-lg'
+                  date={scheduledDate}
+                  time={scheduledTime}
+                  onDateSelect={setScheduledDate}
+                  onTimeChange={setScheduledTime}
+                  datePlaceholder='발송 날짜 선택'
+                  minDate={formatDateValue(new Date())}
+                  disabled={sendTiming !== 'scheduled'}
+                />
+                <p className='text-muted-foreground text-xs'>
+                  서울 시간(KST) 기준으로 예약해요.
+                </p>
               </div>
             </div>
             <div className='flex flex-col gap-2 rounded-lg border p-4'>
