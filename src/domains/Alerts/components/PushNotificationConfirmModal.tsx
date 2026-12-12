@@ -43,7 +43,7 @@ export function PushNotificationConfirmModal({
         label: '발송 대상',
         value: targetDescription
           ? `일부 회원 (${targetDescription})`
-          : data.isTest
+          : data.targetType === 'TEST'
             ? '관리자에게만 테스트 발송'
             : '푸시 알림 허용 회원 전체에게 발송',
       },

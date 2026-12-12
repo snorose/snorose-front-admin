@@ -422,7 +422,7 @@ describe('PushNotificationPage', () => {
         body: '테스트 내용',
         url: '/',
         isMarketing: true,
-        isTest: true,
+        targetType: 'TEST',
         isExternal: false,
       });
     });
@@ -529,7 +529,7 @@ describe('PushNotificationPage', () => {
         body: '리뉴얼 내용',
         url: '/board/notice/post/123',
         isMarketing: false,
-        isTest: false,
+        targetType: 'ALL',
         isExternal: false,
       });
     });
@@ -575,7 +575,7 @@ describe('PushNotificationPage', () => {
         body: '10포인트 지급 안내입니다.',
         url: 'https://www.snorose.com/point/history',
         isMarketing: false,
-        isTest: false,
+        targetType: 'ALL',
         isExternal: true,
       });
     });
@@ -1142,7 +1142,7 @@ describe('PushNotificationPage', () => {
           body: '테스트 내용',
           url: '/',
           isMarketing: true,
-          isTest: true,
+          targetType: 'TEST',
           isExternal: false,
         });
       });

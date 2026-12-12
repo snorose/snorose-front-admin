@@ -89,7 +89,7 @@ const INITIAL_FORM_DATA: PushNotification = {
   body: '',
   url: '',
   isMarketing: true,
-  isTest: true,
+  targetType: 'TEST',
   isExternal: false,
 };
 
@@ -104,9 +104,7 @@ export default function PushNotificationPage() {
   );
   const [scheduledDate, setScheduledDate] = useState<Date | undefined>();
   const [scheduledTime, setScheduledTime] = useState('00:00');
-  const [targetType, setTargetType] = useState<'TEST' | 'ALL' | 'FILTERED'>(
-    'TEST'
-  );
+  const { targetType } = formData;
   const [userRoleId, setUserRoleId] = useState('all');
   const [major, setMajor] = useState('');
   const [studentNumberPrefix, setStudentNumberPrefix] = useState('');
@@ -158,7 +156,6 @@ export default function PushNotificationPage() {
     setScheduledDate(undefined);
     setScheduledTime('00:00');
     setUrlInputType('internal');
-    setTargetType('TEST');
     setUserRoleId('all');
     setMajor('');
     setStudentNumberPrefix('');
@@ -549,7 +546,7 @@ export default function PushNotificationPage() {
             <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
               <div className='flex w-full flex-col gap-2'>
                 <div className='flex flex-wrap items-center justify-between gap-2'>
-                  <Label id={`${inputId}-isTest-label`} required>
+                  <Label id={`${inputId}-targetType-label`} required>
                     발송 대상
                   </Label>
                   {targetType !== 'FILTERED' && (
@@ -559,11 +556,13 @@ export default function PushNotificationPage() {
                   )}
                 </div>
                 <RadioGroup
-                  aria-labelledby={`${inputId}-isTest-label`}
+                  aria-labelledby={`${inputId}-targetType-label`}
                   value={targetType}
                   onValueChange={(value) => {
-                    setTargetType(value as 'TEST' | 'ALL' | 'FILTERED');
-                    setFormData({ ...formData, isTest: value === 'TEST' });
+                    setFormData({
+                      ...formData,
+                      targetType: value as PushNotification['targetType'],
+                    });
                   }}
                   className='flex flex-col gap-1'
                 >
