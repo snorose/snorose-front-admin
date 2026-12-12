@@ -18,6 +18,7 @@ import {
   PushNotificationConfirmModal,
   PushNotificationRecipientCountDialog,
 } from '@/domains/Alerts/components';
+import { toPushApiData, toPushApiUrl } from '@/domains/Alerts/utils';
 
 import { postPushNotificationAPI } from '@/apis';
 
@@ -41,46 +42,6 @@ function isSnoroseSiteAbsoluteUrl(url: string): boolean {
   } catch {
     return false;
   }
-}
-
-/**
- * API로 보낼 `url` 필드.
- * 내부: 경로만 보낸다. 기본 도메인은 서버에서 붙인다.
- * 외부: 항상 https://로 시작하는 전체 URL을 보낸다.
- */
-function toPushApiUrl(url: string, urlInputType: UrlInputType): string {
-  const trimmed = (url ?? '').trim();
-  if (urlInputType === 'external') {
-    if (trimmed === '') {
-      return '';
-    }
-    const lowerTrimmed = trimmed.toLowerCase();
-    if (lowerTrimmed.startsWith('https://')) {
-      return trimmed;
-    }
-    if (lowerTrimmed.startsWith('http://')) {
-      return `https://${trimmed.slice('http://'.length)}`;
-    }
-    return `https://${trimmed}`;
-  }
-  if (isHttpUrl(trimmed)) {
-    return trimmed;
-  }
-  if (trimmed === '') {
-    return '/';
-  }
-  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-}
-
-function toPushApiData(
-  data: PushNotification,
-  urlInputType: UrlInputType
-): PushNotification {
-  return {
-    ...data,
-    url: toPushApiUrl(data.url ?? '', urlInputType),
-    isExternal: urlInputType === 'external',
-  };
 }
 
 const INITIAL_FORM_DATA: PushNotification = {
@@ -130,10 +91,17 @@ export default function PushNotificationPage() {
           .filter(Boolean)
           .join(' / ')
       : undefined;
-  const scheduledAt =
-    sendTiming === 'scheduled' && scheduledDate
-      ? `${formatDateValue(scheduledDate)}T${scheduledTime}`
-      : undefined;
+  const requestData = toPushApiData(formData, {
+    urlInputType,
+    userRoleId,
+    major,
+    studentNumberPrefix,
+    adId,
+    sendTiming,
+    scheduledDate,
+    scheduledTime,
+  });
+  const { scheduledAt } = requestData;
   const isSubmittingRef = useRef(false);
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -285,7 +253,7 @@ export default function PushNotificationPage() {
     isSubmittingRef.current = true;
     setIsLoading(true);
     try {
-      await postPushNotificationAPI(toPushApiData(formData, urlInputType));
+      await postPushNotificationAPI(requestData);
       toast.success('푸시 알림 전송이 완료되었어요.');
       handleResetButtonClick();
     } catch (error: unknown) {
@@ -681,10 +649,10 @@ export default function PushNotificationPage() {
         isLoading={isLoading}
         onClose={handleConfirmModalClose}
         onConfirm={handleConfirmModalButtonClick}
-        data={toPushApiData(formData, urlInputType)}
+        data={requestData}
         targetDescription={targetDescription}
-        scheduledAt={scheduledAt}
-        adId={adId.trim()}
+        scheduledAt={scheduledAt ?? undefined}
+        adId={requestData.adId ?? undefined}
         previewOnly={isPreviewOnly}
       />
 
