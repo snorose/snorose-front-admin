@@ -409,6 +409,46 @@ describe('DateTimePicker', () => {
   });
 });
 
+test('발송 시간은 08시부터 표시하고 24시에는 00분만 허용한다', async () => {
+  function ReservationPicker() {
+    const [time, setTime] = useState('23:55');
+    return (
+      <DateTimePicker
+        label='발송 예약'
+        date={undefined}
+        time={time}
+        onDateSelect={vi.fn()}
+        onTimeChange={setTime}
+        hourRange={[8, 24]}
+        minuteStep={5}
+      />
+    );
+  }
+
+  const user = userEvent.setup();
+  render(<ReservationPicker />);
+  const hour = () => screen.getByRole('combobox', { name: '발송 예약 시' });
+  const minute = () => screen.getByRole('combobox', { name: '발송 예약 분' });
+  await user.click(hour());
+  expect(
+    screen.getAllByRole('option').map((option) => option.textContent)
+  ).toEqual(
+    Array.from(
+      { length: 17 },
+      (_, index) => `${String(index + 8).padStart(2, '0')}시`
+    )
+  );
+  await user.click(screen.getByRole('option', { name: '24시' }));
+  expect(minute()).toHaveTextContent('00분');
+  await user.click(minute());
+  expect(screen.getAllByRole('option')).toHaveLength(1);
+  await user.keyboard('{Escape}');
+  await user.click(hour());
+  await user.click(screen.getByRole('option', { name: '08시' }));
+  await user.click(minute());
+  expect(screen.getAllByRole('option')).toHaveLength(12);
+});
+
 test('최소 시각 이전의 시·분을 비활성화하고 5분 단위로 표시한다', async () => {
   const user = userEvent.setup();
   const onTimeChange = vi.fn();
