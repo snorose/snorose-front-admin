@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { toast } from 'sonner';
 
@@ -62,6 +62,17 @@ const INITIAL_FORM_DATA: PushNotification = {
 
 export default function PushNotificationPage() {
   const inputId = useId();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  // 다음 5분 경계를 서울 시간으로 계산한다. 현재 분은 선택할 수 없다.
+  const nextSlot = new Date(
+    (Math.floor(now / 300000) + 1) * 300000
+  ).toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' });
+  const minimumDate = nextSlot.slice(0, 10);
+  const minimumTime = nextSlot.slice(11, 16);
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState<PushNotification>(INITIAL_FORM_DATA);
   const [isLoading, setIsLoading] = useState(false);
@@ -650,10 +661,24 @@ export default function PushNotificationPage() {
                       className='w-full max-w-lg'
                       date={scheduledDate}
                       time={scheduledTime}
-                      onDateSelect={setScheduledDate}
+                      onDateSelect={(date) => {
+                        setScheduledDate(date);
+                        if (
+                          formatDateValue(date) === minimumDate &&
+                          scheduledTime < minimumTime
+                        ) {
+                          setScheduledTime(minimumTime);
+                        }
+                      }}
                       onTimeChange={setScheduledTime}
                       datePlaceholder='발송 날짜 선택'
-                      minDate={formatDateValue(new Date())}
+                      minuteStep={5}
+                      minDate={minimumDate}
+                      minTime={
+                        formatDateValue(scheduledDate) === minimumDate
+                          ? minimumTime
+                          : undefined
+                      }
                     />
                     <p className='text-muted-foreground text-xs'>
                       서울 시간(KST) 기준으로 예약해요.
