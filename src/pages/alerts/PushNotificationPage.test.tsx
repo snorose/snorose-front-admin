@@ -1,7 +1,15 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest';
 
 import type { PushNotification } from '@/shared/types';
 
@@ -59,9 +67,59 @@ vi.mock('@/domains/Alerts/components', async (importOriginal) => ({
 }));
 
 describe('PushNotificationPage', () => {
+  beforeAll(() => {
+    HTMLElement.prototype.scrollIntoView = () => undefined;
+  });
   beforeEach(() => {
     vi.clearAllMocks();
   });
+  afterEach(() => vi.useRealTimers());
+
+  test.each([
+    { now: '07:01', firstHour: '08', previousDay: 14, selectedDay: 15 },
+    { now: '23:56', firstHour: '24', previousDay: 14, selectedDay: 15 },
+    { now: '00:01', firstHour: '08', previousDay: 15, selectedDay: 16 },
+  ])(
+    '서울 시간 $now에 가장 이른 예약 일시를 선택할 수 있다',
+    async ({ now, firstHour, previousDay, selectedDay }) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(`2030-01-${selectedDay}T${now}:00+09:00`));
+      const user = userEvent.setup();
+      render(<PushNotificationPage />);
+
+      await user.click(screen.getByRole('radio', { name: '예약 발송' }));
+      const date = screen.getByRole('button', { name: '예약 발송 일시' });
+      await user.click(date);
+      expect(
+        screen.getByRole('button', {
+          name: new RegExp(`2030년 1월 ${previousDay}일`),
+        })
+      ).toBeDisabled();
+      await user.click(
+        screen.getByRole('button', {
+          name: new RegExp(`2030년 1월 ${selectedDay}일`),
+        })
+      );
+      expect(date).toHaveTextContent(`2030-01-${selectedDay}`);
+
+      const hour = screen.getByRole('combobox', { name: '예약 발송 일시 시' });
+      expect(hour).toHaveTextContent(`${firstHour}시`);
+      expect(
+        screen.getByRole('combobox', { name: '예약 발송 일시 분' })
+      ).toHaveTextContent('00분');
+      hour.focus();
+      await user.keyboard('{Enter}');
+      expect(
+        screen.getByRole('option', { name: `${firstHour}시` })
+      ).not.toHaveAttribute('aria-disabled', 'true');
+      if (firstHour === '24') {
+        expect(screen.getByRole('option', { name: '23시' })).toHaveAttribute(
+          'aria-disabled',
+          'true'
+        );
+      }
+    }
+  );
 
   test('일부 회원 발송은 조건을 확인하고 API에 전송한다', async () => {
     const user = userEvent.setup();
