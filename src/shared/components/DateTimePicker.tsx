@@ -1,4 +1,4 @@
-import { type AriaAttributes, useCallback, useId } from 'react';
+import { type AriaAttributes, useId } from 'react';
 
 import { Label, Select } from '@/shared/components/ui';
 import { cn } from '@/shared/lib';
@@ -72,19 +72,6 @@ export function DateTimePicker({
           '0'
         )
       : value;
-  const scrollToAvailableTime = useCallback(
-    (content: HTMLDivElement | null) => {
-      if (!content || !minTime) return;
-      // Radix의 초기 포커스 배치가 끝난 뒤 선택 가능한 항목부터 보여 준다.
-      requestAnimationFrame(() => {
-        if (!content.isConnected) return;
-        content
-          .querySelector<HTMLElement>('[role="option"]:not([data-disabled])')
-          ?.scrollIntoView({ block: 'start' });
-      });
-    },
-    [minTime]
-  );
   const changeTime = (value: string) => {
     onTimeChange(minTime && value < minTime ? minTime : value);
   };
@@ -171,10 +158,7 @@ export function DateTimePicker({
             >
               <Select.Value placeholder='시' />
             </Select.Trigger>
-            <Select.Content
-              ref={scrollToAvailableTime}
-              className='max-h-[200px] overflow-y-auto'
-            >
+            <Select.Content className='max-h-[200px] overflow-y-auto'>
               {hours.map((hour) => (
                 <Select.Item
                   key={hour}
@@ -215,10 +199,7 @@ export function DateTimePicker({
               >
                 <Select.Value placeholder='분' />
               </Select.Trigger>
-              <Select.Content
-                ref={scrollToAvailableTime}
-                className='max-h-[200px] overflow-y-auto'
-              >
+              <Select.Content className='max-h-[200px] overflow-y-auto'>
                 {minutes.map((minute) => (
                   <Select.Item
                     key={minute}

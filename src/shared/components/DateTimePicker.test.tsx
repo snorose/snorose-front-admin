@@ -410,7 +410,6 @@ describe('DateTimePicker', () => {
 });
 
 test('최소 시각 이전의 시·분을 비활성화하고 5분 단위로 표시한다', async () => {
-  const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   const user = userEvent.setup();
   const onTimeChange = vi.fn();
   render(
@@ -426,11 +425,6 @@ test('최소 시각 이전의 시·분을 비활성화하고 5분 단위로 표�
   );
   await user.click(screen.getByRole('combobox', { name: '발송 예약 분' }));
   expect(screen.getAllByRole('option')).toHaveLength(12);
-  await waitFor(() => {
-    const target = screen.getByRole('option', { name: '35분' });
-    expect(scroll.mock.contexts).toContain(target);
-  });
-  scroll.mockRestore();
   expect(screen.getByRole('option', { name: '30분' })).toHaveAttribute(
     'aria-disabled',
     'true'
