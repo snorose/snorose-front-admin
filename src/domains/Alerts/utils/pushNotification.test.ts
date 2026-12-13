@@ -95,6 +95,17 @@ describe('알림 요청 데이터 변환', () => {
     }
   );
 
+  test('12월 31일 24:00은 다음 해 1월 1일 00:00으로 전달한다', () => {
+    expect(
+      toPushApiData(baseData, {
+        ...options,
+        sendTiming: 'scheduled',
+        scheduledDate: new Date(2030, 11, 31),
+        scheduledTime: '24:00',
+      }).scheduledAt
+    ).toBe('2031-01-01T00:00');
+  });
+
   test('외부 링크는 기존 HTTPS 변환 규칙을 유지한다', () => {
     expect(
       toPushApiData(

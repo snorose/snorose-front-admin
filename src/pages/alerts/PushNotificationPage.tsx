@@ -61,6 +61,8 @@ const INITIAL_FORM_DATA: PushNotification = {
   targetType: 'TEST',
   isExternal: false,
 };
+const SEND_START_HOUR = 8;
+const SEND_START_TIME = '08:00';
 
 export default function PushNotificationPage() {
   const inputId = useId();
@@ -70,11 +72,22 @@ export default function PushNotificationPage() {
     return () => window.clearInterval(timer);
   }, []);
   // 다음 5분 경계를 서울 시간으로 계산한다. 현재 분은 선택할 수 없다.
-  const nextSlot = new Date(
-    (Math.floor(now / 300000) + 1) * 300000
-  ).toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' });
-  const minimumDate = nextSlot.slice(0, 10);
-  const minimumTime = nextSlot.slice(11, 16);
+  const seoulTime = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Seoul',
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+  const nextSlot = seoulTime.format((Math.floor(now / 300000) + 1) * 300000);
+  const nextSlotTime = nextSlot.slice(11);
+  const isNextSlotMidnight = nextSlotTime === '00:00';
+  const minimumDate = (
+    isNextSlotMidnight ? seoulTime.format(now) : nextSlot
+  ).slice(0, 10);
+  const minimumTime = isNextSlotMidnight
+    ? '24:00'
+    : nextSlotTime < SEND_START_TIME
+      ? SEND_START_TIME
+      : nextSlotTime;
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState<PushNotification>(INITIAL_FORM_DATA);
   const [isLoading, setIsLoading] = useState(false);
@@ -83,7 +96,7 @@ export default function PushNotificationPage() {
     'immediate'
   );
   const [scheduledDate, setScheduledDate] = useState<Date | undefined>();
-  const [scheduledTime, setScheduledTime] = useState('00:00');
+  const [scheduledTime, setScheduledTime] = useState(SEND_START_TIME);
   const { targetType } = formData;
   const [userRoleId, setUserRoleId] = useState('all');
   const [major, setMajor] = useState('');
@@ -141,7 +154,7 @@ export default function PushNotificationPage() {
     setFormData(INITIAL_FORM_DATA);
     setSendTiming('immediate');
     setScheduledDate(undefined);
-    setScheduledTime('00:00');
+    setScheduledTime(SEND_START_TIME);
     setUrlInputType('internal');
     setUserRoleId('all');
     setMajor('');
@@ -674,6 +687,7 @@ export default function PushNotificationPage() {
                       onTimeChange={setScheduledTime}
                       datePlaceholder='발송 날짜 선택'
                       minuteStep={5}
+                      hourRange={[SEND_START_HOUR, 24]}
                       minDate={minimumDate}
                       minTime={
                         formatDateValue(scheduledDate) === minimumDate
@@ -682,7 +696,7 @@ export default function PushNotificationPage() {
                       }
                     />
                     <p className='text-muted-foreground text-xs'>
-                      서울 시간(KST) 기준으로 예약해요.
+                      서울 시간(KST) 기준 08:00~24:00에 예약할 수 있어요.
                     </p>
                   </>
                 )}

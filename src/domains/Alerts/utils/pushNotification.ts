@@ -1,3 +1,5 @@
+import { addDays } from 'date-fns';
+
 import type { PushNotification } from '@/shared/types';
 import { formatDateValue } from '@/shared/utils';
 
@@ -51,6 +53,11 @@ export function toPushApiData(
   const major = options.major.trim();
   const studentNumberPrefix = options.studentNumberPrefix.trim();
   const adId = options.adId.trim();
+  const isEndOfDay = options.scheduledTime === '24:00';
+  const scheduledDate =
+    isEndOfDay && options.scheduledDate
+      ? addDays(options.scheduledDate, 1)
+      : options.scheduledDate;
 
   return {
     name,
@@ -71,9 +78,9 @@ export function toPushApiData(
       : {}),
     ...(adId ? { adId } : {}),
     // 선택한 날짜와 시각을 서울 시간으로 전달한다. UTC 변환은 하지 않는다.
-    ...(options.sendTiming === 'scheduled' && options.scheduledDate
+    ...(options.sendTiming === 'scheduled' && scheduledDate
       ? {
-          scheduledAt: `${formatDateValue(options.scheduledDate)}T${options.scheduledTime}`,
+          scheduledAt: `${formatDateValue(scheduledDate)}T${isEndOfDay ? '00:00' : options.scheduledTime}`,
         }
       : {}),
   };
