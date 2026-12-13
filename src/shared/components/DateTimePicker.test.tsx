@@ -408,3 +408,36 @@ describe('DateTimePicker', () => {
     });
   });
 });
+
+test('최소 시각 이전의 시·분을 비활성화하고 5분 단위로 표시한다', async () => {
+  const user = userEvent.setup();
+  const onTimeChange = vi.fn();
+  render(
+    <DateTimePicker
+      label='발송 예약'
+      date={parseDateValue('2026-12-13')}
+      time='14:35'
+      minTime='14:35'
+      minuteStep={5}
+      onDateSelect={vi.fn()}
+      onTimeChange={onTimeChange}
+    />
+  );
+  await user.click(screen.getByRole('combobox', { name: '발송 예약 분' }));
+  expect(screen.getAllByRole('option')).toHaveLength(12);
+  expect(screen.getByRole('option', { name: '30분' })).toHaveAttribute(
+    'aria-disabled',
+    'true'
+  );
+  await user.click(screen.getByRole('option', { name: '40분' }));
+  expect(onTimeChange).toHaveBeenCalledWith('14:40');
+  await user.click(screen.getByRole('combobox', { name: '발송 예약 시' }));
+  expect(screen.getByRole('option', { name: '13시' })).toHaveAttribute(
+    'aria-disabled',
+    'true'
+  );
+  expect(screen.getByRole('option', { name: '14시' })).not.toHaveAttribute(
+    'aria-disabled',
+    'true'
+  );
+});

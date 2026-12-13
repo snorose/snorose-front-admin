@@ -18,6 +18,8 @@ interface DateTimePickerProps
   onTimeChange: (time: string) => void;
   datePlaceholder?: string;
   minDate?: string;
+  /** 선택한 날짜에 적용할 최소 시각(HH:mm). */
+  minTime?: string;
   required?: boolean;
   className?: string;
   disabled?: boolean;
@@ -36,6 +38,7 @@ export function DateTimePicker({
   onTimeChange,
   datePlaceholder = '날짜 선택',
   minDate,
+  minTime,
   required = false,
   className = '',
   disabled = false,
@@ -61,6 +64,17 @@ export function DateTimePicker({
   const minutes = Array.from({ length: Math.ceil(60 / step) }, (_, i) =>
     String(i * step).padStart(2, '0')
   );
+
+  const toHour = (value: string) =>
+    hour12
+      ? String((Number(value) % 12) + (period === 'PM' ? 12 : 0)).padStart(
+          2,
+          '0'
+        )
+      : value;
+  const changeTime = (value: string) => {
+    onTimeChange(minTime && value < minTime ? minTime : value);
+  };
 
   return (
     <div className={cn('@container flex min-w-0 flex-col gap-1', className)}>
@@ -103,7 +117,7 @@ export function DateTimePicker({
               value={period}
               disabled={disabled}
               onValueChange={(nextPeriod) =>
-                onTimeChange(
+                changeTime(
                   `${String((Number(hour) % 12) + (nextPeriod === 'PM' ? 12 : 0)).padStart(2, '0')}:${minute}`
                 )
               }
@@ -126,7 +140,7 @@ export function DateTimePicker({
             value={displayHour}
             disabled={disabled}
             onValueChange={(newHour) =>
-              onTimeChange(
+              changeTime(
                 `${hour12 ? String((Number(newHour) % 12) + (period === 'PM' ? 12 : 0)).padStart(2, '0') : newHour}:${minute}`
               )
             }
@@ -146,7 +160,13 @@ export function DateTimePicker({
             </Select.Trigger>
             <Select.Content className='max-h-[200px] overflow-y-auto'>
               {hours.map((hour) => (
-                <Select.Item key={hour} value={hour}>
+                <Select.Item
+                  key={hour}
+                  value={hour}
+                  disabled={Boolean(
+                    minTime && `${toHour(hour)}:${minutes.at(-1)}` < minTime
+                  )}
+                >
                   {hour12 ? Number(hour) : hour}시
                 </Select.Item>
               ))}
@@ -159,7 +179,7 @@ export function DateTimePicker({
               suggestions={minutes}
               disabled={disabled}
               onValueChange={(nextMinute) =>
-                onTimeChange(`${hour}:${nextMinute}`)
+                changeTime(`${hour}:${nextMinute}`)
               }
               {...accessibilityProps}
             />
@@ -167,9 +187,7 @@ export function DateTimePicker({
             <Select
               value={minute}
               disabled={disabled}
-              onValueChange={(newMinute) =>
-                onTimeChange(`${hour}:${newMinute}`)
-              }
+              onValueChange={(newMinute) => changeTime(`${hour}:${newMinute}`)}
             >
               <Select.Trigger
                 id={`${id}-minute`}
@@ -183,7 +201,11 @@ export function DateTimePicker({
               </Select.Trigger>
               <Select.Content className='max-h-[200px] overflow-y-auto'>
                 {minutes.map((minute) => (
-                  <Select.Item key={minute} value={minute}>
+                  <Select.Item
+                    key={minute}
+                    value={minute}
+                    disabled={Boolean(minTime && `${hour}:${minute}` < minTime)}
+                  >
                     {minute}분
                   </Select.Item>
                 ))}

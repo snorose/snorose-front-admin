@@ -4,6 +4,13 @@ export interface PushNotification {
   body: string;
   url: string;
   isMarketing: boolean;
-  isTest: boolean;
+  targetType: 'TEST' | 'ALL' | 'FILTERED';
+  /** FILTERED일 때만 적용되는 대상 조건 */
+  userRoleId?: number | null;
+  major?: string | null;
+  studentNumberPrefix?: string | null;
+  adId?: string | null;
+  /** 서울 시간 기준 YYYY-MM-DDTHH:mm. 생략하거나 null이면 즉시 발송 */
+  scheduledAt?: string | null;
   isExternal: boolean;
 }

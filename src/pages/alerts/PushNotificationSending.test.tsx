@@ -1,0 +1,186 @@
+import type { ComponentProps } from 'react';
+
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { toast } from 'sonner';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+
+import { postPushNotificationAPI } from '@/apis';
+
+import PushNotificationPage from './PushNotificationPage';
+
+vi.mock('@/apis', () => ({ postPushNotificationAPI: vi.fn() }));
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}));
+
+// 날짜 선택기 자체가 아닌 발송 흐름을 검증한다.
+vi.mock('@/shared/components', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/components')>()),
+  DateTimePicker: ({
+    onDateSelect,
+    onTimeChange,
+    disabled,
+  }: ComponentProps<
+    (typeof import('@/shared/components'))['DateTimePicker']
+  >) => (
+    <button
+      disabled={disabled}
+      onClick={() => {
+        onDateSelect(new Date(2099, 0, 1));
+        onTimeChange('09:30');
+      }}
+    >
+      예약 일시 선택
+    </button>
+  ),
+}));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(postPushNotificationAPI).mockResolvedValue(undefined);
+});
+afterEach(() => vi.useRealTimers());
+
+async function prepareScheduledNotification() {
+  const user = userEvent.setup();
+  render(<PushNotificationPage />);
+  await user.click(screen.getByRole('radio', { name: '일부 회원에게 발송' }));
+  fireEvent.change(screen.getByLabelText(/알림명/), {
+    target: { value: '예약 안내' },
+  });
+  fireEvent.change(screen.getByLabelText(/알림 제목/), {
+    target: { value: '공지' },
+  });
+  fireEvent.change(screen.getByLabelText(/알림 내용/), {
+    target: { value: '안내 내용' },
+  });
+  await user.click(screen.getByRole('button', { name: '전공' }));
+  await user.type(screen.getByLabelText('전공 목록 검색'), '수학');
+  await user.click(screen.getByRole('button', { name: '수학' }));
+  fireEvent.change(screen.getByLabelText('광고 식별자 (선택)'), {
+    target: { value: ' ad_202606_wellage ' },
+  });
+  await user.click(screen.getByRole('radio', { name: '예약 발송' }));
+  await user.click(screen.getByRole('button', { name: '예약 일시 선택' }));
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
+  return user;
+}
+
+test('예약 조건을 확인 모달에 표시하고 확인 후 API로 전송한다', async () => {
+  const user = await prepareScheduledNotification();
+  expect(screen.getByText('2099-01-01 09:30 (서울 시간)')).toBeInTheDocument();
+  expect(screen.getByText('일부 회원 (전공: 수학)')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '예약 발송' }));
+  await waitFor(() =>
+    expect(toast.success).toHaveBeenCalledWith('푸시 알림 예약이 완료되었어요.')
+  );
+  expect(postPushNotificationAPI).toHaveBeenCalledExactlyOnceWith({
+    name: '예약 안내',
+    title: '공지',
+    body: '안내 내용',
+    url: '/',
+    isExternal: false,
+    isMarketing: true,
+    targetType: 'FILTERED',
+    major: '수학',
+    adId: 'ad_202606_wellage',
+    scheduledAt: '2099-01-01T09:30',
+  });
+  expect(screen.getByLabelText(/알림명/)).toHaveValue('');
+});
+
+test('관리자 테스트 예약 성공 후에도 내용과 예약 일시를 유지한다', async () => {
+  const user = await prepareScheduledNotification();
+  await user.click(screen.getByRole('button', { name: '취소' }));
+  await user.click(screen.getByRole('radio', { name: /관리자에게만/ }));
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
+  await user.click(screen.getByRole('button', { name: '예약 발송' }));
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  );
+  expect(postPushNotificationAPI).toHaveBeenCalledWith(
+    expect.objectContaining({
+      targetType: 'TEST',
+      scheduledAt: '2099-01-01T09:30',
+    })
+  );
+  expect(screen.getByLabelText(/알림명/)).toHaveValue('예약 안내');
+  expect(screen.getByRole('radio', { name: '예약 발송' })).toBeChecked();
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
+  expect(screen.getByText('2099-01-01 09:30 (서울 시간)')).toBeInTheDocument();
+});
+
+test('서버가 발송 대상 없음 오류를 반환하면 메시지를 표시하고 입력을 보존한다', async () => {
+  vi.mocked(postPushNotificationAPI).mockRejectedValue({
+    isAxiosError: true,
+    response: {
+      data: { code: '2802', message: '발송 대상자가 존재하지 않습니다.' },
+    },
+  });
+  const user = await prepareScheduledNotification();
+  await user.click(screen.getByRole('button', { name: '예약 발송' }));
+  await waitFor(() =>
+    expect(toast.error).toHaveBeenCalledWith('발송 대상자가 존재하지 않습니다.')
+  );
+  expect(toast.success).not.toHaveBeenCalled();
+  expect(screen.getByLabelText(/알림명/)).toHaveValue('예약 안내');
+});
+
+test('확인 모달을 연 뒤 예약 시간이 지나면 요청하지 않는다', async () => {
+  await prepareScheduledNotification();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2099-01-01T09:31:00+09:00'));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: '예약 발송' }));
+  });
+  expect(postPushNotificationAPI).not.toHaveBeenCalled();
+  expect(toast.info).toHaveBeenCalledWith(
+    '예약 일시는 서울 시간 기준 현재 일시 이후로 선택해 주세요.'
+  );
+});
+
+test('선택한 전공·학번을 요약과 확인 모달에 표시하고 같은 값으로 전송한다', async () => {
+  const user = await prepareScheduledNotification();
+  await user.click(screen.getByRole('button', { name: '취소' }));
+  await user.click(screen.getByRole('button', { name: '학번' }));
+  await user.type(screen.getByLabelText('학번 목록 검색'), '06');
+  await user.click(screen.getByRole('button', { name: '06학번' }));
+  expect(screen.getByText('수학 · 06학번')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
+  expect(
+    screen.getByText('일부 회원 (전공: 수학 / 학번: 06)')
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '예약 발송' }));
+  await waitFor(() =>
+    expect(postPushNotificationAPI).toHaveBeenCalledWith(
+      expect.objectContaining({ major: '수학', studentNumberPrefix: '06' })
+    )
+  );
+});
+
+test('전체 전공·전체 학번으로 되돌리면 조건이 해제되어 대상 없는 발송을 막는다', async () => {
+  const user = await prepareScheduledNotification();
+  await user.click(screen.getByRole('button', { name: '취소' }));
+  await user.click(screen.getByRole('button', { name: '학번' }));
+  await user.click(screen.getByRole('button', { name: '26학번' }));
+  await user.click(screen.getByRole('button', { name: '전공' }));
+  await user.click(screen.getByRole('button', { name: '전체 전공' }));
+  await user.click(screen.getByRole('button', { name: '학번' }));
+  await user.click(screen.getByRole('button', { name: '전체 학번' }));
+  expect(
+    screen.getByText('조건을 선택하거나 입력해 주세요.')
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(postPushNotificationAPI).not.toHaveBeenCalled();
+  expect(toast.info).toHaveBeenCalledWith(
+    '발송 대상 조건을 하나 이상 입력해 주세요.'
+  );
+});
