@@ -233,9 +233,7 @@ describe('PushNotificationPage', () => {
     const user = userEvent.setup();
     render(<PushNotificationPage />);
 
-    const marketingFalseRadio = screen.getByLabelText(
-      /정보성 \(전체 공지, 댓글, 어드민 삭제\/비공개 통보 등\)/
-    );
+    const marketingFalseRadio = screen.getByLabelText(/정보성/);
     await user.click(marketingFalseRadio);
 
     expect(marketingFalseRadio).toBeChecked();
@@ -518,9 +516,7 @@ describe('PushNotificationPage', () => {
     await user.type(urlInput, '/board/notice/post/123');
 
     // 광고성 알림 여부를 정보성으로 변경
-    const marketingFalseRadio = screen.getByLabelText(
-      /정보성 \(전체 공지, 댓글, 어드민 삭제\/비공개 통보 등\)/
-    );
+    const marketingFalseRadio = screen.getByLabelText(/정보성/);
     await user.click(marketingFalseRadio);
 
     // 테스트 발송 여부를 전체 회원 발송으로 변경
@@ -565,11 +561,7 @@ describe('PushNotificationPage', () => {
     await user.clear(urlInput);
     await user.type(urlInput, 'https://www.snorose.com/point/history');
 
-    await user.click(
-      screen.getByLabelText(
-        /정보성 \(전체 공지, 댓글, 어드민 삭제\/비공개 통보 등\)/
-      )
-    );
+    await user.click(screen.getByLabelText(/정보성/));
     await user.click(
       screen.getByLabelText(/푸시 알림 허용 회원 전체에게 발송/)
     );
@@ -787,9 +779,7 @@ describe('PushNotificationPage', () => {
       const user = userEvent.setup();
       render(<PushNotificationPage />);
 
-      const marketingFalseRadio = screen.getByLabelText(
-        /정보성 \(전체 공지, 댓글, 어드민 삭제\/비공개 통보 등\)/
-      );
+      const marketingFalseRadio = screen.getByLabelText(/정보성/);
       await user.click(marketingFalseRadio);
 
       const testFalseRadio =

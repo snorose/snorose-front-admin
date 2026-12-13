@@ -26,7 +26,7 @@ import {
   ALERT_STUDENT_NUMBER_OPTIONS,
 } from '@/domains/Alerts/constants';
 import { toPushApiData, toPushApiUrl } from '@/domains/Alerts/utils';
-import { getRoleBadgeMeta } from '@/domains/MemberInfo/utils';
+import { USER_ROLES } from '@/domains/MemberInfo/constants';
 
 import { postPushNotificationAPI } from '@/apis';
 
@@ -89,16 +89,9 @@ export default function PushNotificationPage() {
   const [major, setMajor] = useState('');
   const [studentNumberPrefix, setStudentNumberPrefix] = useState('');
   const [adId, setAdId] = useState('');
-  const roleOptions = [
-    { value: '1', label: '준회원' },
-    { value: '2', label: '정회원' },
-    { value: '4', label: '관리자' },
-    { value: '5', label: '공식계정' },
-    { value: '6', label: '강등' },
-  ];
   const targetSummary = [
     userRoleId !== 'all'
-      ? roleOptions.find((role) => role.value === userRoleId)?.label
+      ? USER_ROLES.find((role) => String(role.id) === userRoleId)?.name
       : '',
     major.trim(),
     studentNumberPrefix.length === 2 ? `${studentNumberPrefix}학번` : '',
@@ -109,7 +102,7 @@ export default function PushNotificationPage() {
     targetType === 'FILTERED'
       ? [
           userRoleId !== 'all'
-            ? `등급: ${roleOptions.find((role) => role.value === userRoleId)?.label}`
+            ? `등급: ${USER_ROLES.find((role) => String(role.id) === userRoleId)?.name}`
             : '',
           major.trim() ? `전공: ${major.trim()}` : '',
           studentNumberPrefix ? `학번: ${studentNumberPrefix}` : '',
@@ -525,16 +518,14 @@ export default function PushNotificationPage() {
                         </Select.Trigger>
                         <Select.Content>
                           <Select.Item value='all'>전체 등급</Select.Item>
-                          {roleOptions.map((role) => (
+                          {USER_ROLES.map((role) => (
                             <Select.Item
-                              key={role.value}
-                              value={role.value}
-                              textValue={role.label}
+                              key={role.id}
+                              value={String(role.id)}
+                              textValue={role.name}
                             >
-                              <StatusBadge
-                                tone={getRoleBadgeMeta(Number(role.value)).tone}
-                              >
-                                {role.label}
+                              <StatusBadge tone={role.tone}>
+                                {role.name}
                               </StatusBadge>
                             </Select.Item>
                           ))}
