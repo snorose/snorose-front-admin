@@ -1,8 +1,7 @@
 #!/bin/sh
 # 커밋 메시지 패턴 검증
-# 형식: 태그: 커밋 메시지
-# 예시: feat: 로그인 페이지 추가
-commit_regex='^((docs|feat|fix|modify|refactor|style|test|chore): .+|(Merge|Revert|Initial|v[0-9]).*)$'
+# 형식: 태그: 커밋 메시지 또는 태그(scope): 커밋 메시지
+commit_regex='^((docs|feat|fix|modify|refactor|style|test|chore)(\([^()[:space:]]+\))?: .+|(Merge|Revert|Initial|v[0-9]).*)$'
 
 RED='\033[0;31m'
 NC='\033[0m' 
@@ -15,6 +14,7 @@ if ! grep -qE "$commit_regex" "$1"; then
     echo "  ┃                                                                   ┃"
     echo "  ┃  [올바른 형식]  태그: 커밋 메시지                                 ┃"
     echo "  ┃  [예시 문구]    feat: 로그인 페이지 추가                          ┃"
+    echo "  ┃               feat(auth): 로그인 페이지 추가                    ┃"
     echo "  ┃                                                                   ┃"
     echo "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo "  ┃                                                                   ┃"
