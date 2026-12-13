@@ -13,7 +13,7 @@ import { ReadonlyField } from './MemberInfoEditFormFields';
 
 type MemberDetailInfoGridProps = {
   member: MemberInfo;
-  roleLabel: string;
+  roleLabel: string | undefined;
 };
 
 export default function MemberDetailInfoGrid({
@@ -61,9 +61,11 @@ export default function MemberDetailInfoGrid({
         <Field.Label>회원 등급</Field.Label>
         <Field.Content>
           <div className='border-input bg-muted flex min-h-9 items-center rounded-md border px-3 py-1'>
-            <StatusBadge tone={getRoleBadgeMeta(member.userRoleId).tone}>
-              {roleLabel}
-            </StatusBadge>
+            {roleLabel && (
+              <StatusBadge tone={getRoleBadgeMeta(member.userRoleId).tone}>
+                {roleLabel}
+              </StatusBadge>
+            )}
           </div>
         </Field.Content>
       </Field>

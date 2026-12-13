@@ -28,6 +28,11 @@ import MemberPointHistoryDialog from './MemberPointHistoryDialog';
 import MemberPointSection from './MemberPointSection';
 import MemberWithdrawalSection from './MemberWithdrawalSection';
 
+const DEMOTION_LABEL = new Map([
+  ['RELEGATION', '일반강등'],
+  ['BLACKLIST', '영구강등'],
+]);
+
 type MemberDetailSectionProps = {
   isDetailLoading: boolean;
   isEdit: boolean;
@@ -67,7 +72,10 @@ export default function MemberDetailSection({
   const [isPointHistoryOpen, setIsPointHistoryOpen] = useState(false);
   const queryClient = useQueryClient();
   const roleBadge = getRoleBadgeMeta(member.userRoleId);
-  const roleLabel = roleBadge.label;
+  const roleLabel =
+    member.userRoleId === 6
+      ? DEMOTION_LABEL.get(member.blacklistType ?? '')
+      : roleBadge.label;
 
   return (
     <article className='flex w-full min-w-0 flex-col gap-6'>
@@ -87,9 +95,11 @@ export default function MemberDetailSection({
             <SectionTitle className='min-w-0 text-2xl wrap-break-word'>
               {member.userName} ({formatDisplayValue(member.studentNumber)})
             </SectionTitle>
-            <span className='inline-flex shrink-0 items-center self-center'>
-              <StatusBadge tone={roleBadge.tone}>{roleLabel}</StatusBadge>
-            </span>
+            {roleLabel && (
+              <span className='inline-flex shrink-0 items-center self-center'>
+                <StatusBadge tone={roleBadge.tone}>{roleLabel}</StatusBadge>
+              </span>
+            )}
           </div>
         </div>
 
