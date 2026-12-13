@@ -7,6 +7,7 @@ import {
   PageHeader,
   SearchableSelect,
   SectionTitle,
+  StatusBadge,
 } from '@/shared/components';
 import {
   Button,
@@ -25,6 +26,7 @@ import {
   ALERT_STUDENT_NUMBER_OPTIONS,
 } from '@/domains/Alerts/constants';
 import { toPushApiData, toPushApiUrl } from '@/domains/Alerts/utils';
+import { getRoleBadgeMeta } from '@/domains/MemberInfo/utils';
 
 import { postPushNotificationAPI } from '@/apis';
 
@@ -524,8 +526,16 @@ export default function PushNotificationPage() {
                         <Select.Content>
                           <Select.Item value='all'>전체 등급</Select.Item>
                           {roleOptions.map((role) => (
-                            <Select.Item key={role.value} value={role.value}>
-                              {role.label}
+                            <Select.Item
+                              key={role.value}
+                              value={role.value}
+                              textValue={role.label}
+                            >
+                              <StatusBadge
+                                tone={getRoleBadgeMeta(Number(role.value)).tone}
+                              >
+                                {role.label}
+                              </StatusBadge>
                             </Select.Item>
                           ))}
                         </Select.Content>
