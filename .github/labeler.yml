@@ -23,7 +23,7 @@ labels:
     - '^style(\([^()[:space:]]+\))?: .+'
 
   '❄️ Release':
-    - '^merge(\([^()[:space:]]+\))?: .+'
+    - '^merge: .+'
 
   '🛠️ Refactor':
     - '^refactor(\([^()[:space:]]+\))?: .+'
