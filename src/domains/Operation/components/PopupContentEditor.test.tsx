@@ -64,6 +64,23 @@ describe('팝업 본문 마크다운 에디터', () => {
     expect(input).toHaveValue('1. 첫째\n2. 둘째');
   });
 
+  test.each([
+    ['글머리 기호 목록', '- \n본문'],
+    ['번호 목록', '1. \n본문'],
+  ])(
+    '%s을 본문 맨 앞의 빈 줄에 적용해도 줄바꿈이 늘어나지 않는다',
+    async (name, expected) => {
+      const user = userEvent.setup();
+      render(<Editor initial={'\n본문'} />);
+      const input = screen.getByRole<HTMLTextAreaElement>('textbox', {
+        name: '본문',
+      });
+      input.setSelectionRange(0, 0);
+      await user.click(screen.getByRole('button', { name }));
+      expect(input).toHaveValue(expected);
+    }
+  );
+
   test('잠금 상태에서는 본문과 서식 버튼을 사용할 수 없다', () => {
     render(<Editor disabled />);
     expect(screen.getByRole('textbox', { name: '본문' })).toBeDisabled();

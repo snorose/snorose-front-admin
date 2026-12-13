@@ -59,7 +59,7 @@ export function PopupContentEditor({
       selectionStart = start + text.length + 3;
       selectionEnd = selectionStart + 2;
     } else {
-      from = value.lastIndexOf('\n', start - 1) + 1;
+      from = start === 0 ? 0 : value.lastIndexOf('\n', start - 1) + 1;
       const lastLineEnd = value.indexOf('\n', Math.max(start, end - 1));
       to = lastLineEnd < 0 ? value.length : lastLineEnd;
       const lines = value.slice(from, to).split('\n');
