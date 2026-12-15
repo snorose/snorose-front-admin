@@ -65,8 +65,8 @@ test('예약 행에서만 관리 버튼을 표시하고 확인 후 이력 ID로 
     .mockResolvedValue([{ ...reservation, status: 'CANCELED' }, sent]);
 
   const user = renderHistory();
-  const cancelButton = await screen.findByRole('button', {
-    name: '예약 안내 예약 취소',
+  const menuButton = await screen.findByRole('button', {
+    name: '예약 안내 예약 관리 메뉴 열기',
   });
   expect(
     screen.getByRole('heading', { name: '푸시 알림 발송' })
@@ -75,9 +75,10 @@ test('예약 행에서만 관리 버튼을 표시하고 확인 후 이력 ID로 
     screen.getByRole('region', { name: '푸시 알림 발송 이력' })
   ).toContainElement(screen.getByRole('table'));
   expect(
-    screen.queryByRole('button', { name: '발송 완료 안내 예약 수정' })
+    screen.queryByRole('button', { name: '발송 완료 안내 예약 관리 메뉴 열기' })
   ).not.toBeInTheDocument();
-  await user.click(cancelButton);
+  await user.click(menuButton);
+  await user.click(await screen.findByRole('menuitem', { name: '예약 취소' }));
   expect(cancelPushNotificationAPI).not.toHaveBeenCalled();
   await user.click(
     within(screen.getByRole('dialog')).getByRole('button', {
@@ -91,7 +92,7 @@ test('예약 행에서만 관리 버튼을 표시하고 확인 후 이력 ID로 
     await screen.findByText('예약 취소', { selector: '[data-slot=badge]' })
   ).toBeInTheDocument();
   expect(
-    screen.queryByRole('button', { name: '예약 안내 예약 수정' })
+    screen.queryByRole('button', { name: '예약 안내 예약 관리 메뉴 열기' })
   ).not.toBeInTheDocument();
 });
 
@@ -99,11 +100,13 @@ test('예약을 즉시 발송으로 수정할 때 확인 후 scheduledAt을 null
   vi.mocked(getPushNotificationHistoryAPI).mockResolvedValue([reservation]);
   const user = renderHistory();
   await user.click(
-    await screen.findByRole('button', { name: '예약 안내 예약 수정' })
+    await screen.findByRole('button', { name: '예약 안내 예약 관리 메뉴 열기' })
   );
+  await user.click(await screen.findByRole('menuitem', { name: '수정' }));
   const editForm = within(
-    screen.getByRole('region', { name: '푸시 알림 예약 수정' })
+    await screen.findByRole('dialog', { name: '푸시 알림 예약 수정' })
   );
+  expect(screen.getByRole('table', { hidden: true })).toBeInTheDocument();
   expect(editForm.getByLabelText(/알림명/)).toHaveValue('예약 안내');
   expect(
     editForm.getByRole('radio', { name: '푸시 알림 허용 회원 전체에게 발송' })
@@ -119,9 +122,9 @@ test('예약을 즉시 발송으로 수정할 때 확인 후 scheduledAt을 null
   await user.click(editForm.getByRole('button', { name: '수정 내용 확인' }));
   expect(patchPushNotificationAPI).not.toHaveBeenCalled();
   await user.click(
-    within(screen.getByRole('dialog')).getByRole('button', {
-      name: '즉시 발송',
-    })
+    within(
+      screen.getByRole('dialog', { name: '알림 예약 수정 확인' })
+    ).getByRole('button', { name: '즉시 발송' })
   );
   await waitFor(() => {
     expect(patchPushNotificationAPI).toHaveBeenCalledExactlyOnceWith(7, {
@@ -152,7 +155,7 @@ test('새로고침에 실패해도 직전에 조회한 이력을 표시하고 �
   expect(await table.findByRole('alert')).toHaveTextContent('목록 조회 실패');
   expect(table.getByRole('cell', { name: '예약 안내' })).toBeInTheDocument();
   expect(
-    table.getByRole('button', { name: '예약 안내 예약 취소' })
+    table.getByRole('button', { name: '예약 안내 예약 관리 메뉴 열기' })
   ).toBeDisabled();
 
   await user.click(screen.getByRole('button', { name: '새로고침' }));
