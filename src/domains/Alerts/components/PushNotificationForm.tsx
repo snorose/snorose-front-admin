@@ -823,7 +823,7 @@ export function PushNotificationForm({
         adId={requestData.adId ?? undefined}
       />
 
-      <div className='flex flex-wrap justify-end gap-2'>
+      <div className='flex flex-wrap justify-between gap-2'>
         <Button
           type='button'
           variant='outline'
@@ -836,7 +836,7 @@ export function PushNotificationForm({
         <Button
           type='submit'
           variant='default'
-          className='min-w-24 shadow-none'
+          className='ml-auto min-w-24 shadow-none'
           disabled={isLoading}
           onClick={handleApplyButtonClick}
         >
