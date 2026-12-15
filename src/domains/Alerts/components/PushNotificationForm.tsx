@@ -161,6 +161,10 @@ export function PushNotificationForm({
     scheduledDate,
     scheduledTime,
   });
+  const selectedTargetSummary = targetType === 'FILTERED' ? targetSummary : '';
+  const showRecipientCount =
+    hasSelectedMessageType &&
+    (targetType === 'ALL' || Boolean(selectedTargetSummary));
   const { scheduledAt } = requestData;
   const isSubmittingRef = useRef(false);
 
@@ -698,7 +702,8 @@ export function PushNotificationForm({
                 {targetType === 'FILTERED' && (
                   <div className='bg-muted/30 flex flex-col gap-3 rounded-md border p-3'>
                     <p className='text-muted-foreground text-xs'>
-                      조건을 하나 이상 입력해 주세요.
+                      조건을 하나 이상 입력해 주세요. 선택한 조건을 모두
+                      충족하는 회원에게 발송해요.
                     </p>
                     <div className='flex flex-col gap-1'>
                       <Label htmlFor={`${inputId}-role`}>회원 등급</Label>
@@ -745,19 +750,6 @@ export function PushNotificationForm({
                       placeholder='전체 학번'
                       includeAllOption={false}
                     />
-                    <div className='flex flex-col gap-1' role='status'>
-                      <p className='text-foreground text-xs font-semibold'>
-                        선택한 조건
-                      </p>
-                      <p className='text-sm font-medium'>
-                        {targetSummary || '조건을 선택하거나 입력해 주세요.'}
-                      </p>
-                      {targetSummary && (
-                        <p className='text-muted-foreground text-xs'>
-                          위 조건을 모두 충족하는 회원에게 발송해요.
-                        </p>
-                      )}
-                    </div>
                   </div>
                 )}
               </div>
@@ -779,18 +771,28 @@ export function PushNotificationForm({
       />
 
       <div className='flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end'>
-        {hasSelectedMessageType &&
-          (targetType === 'ALL' ||
-            (targetType === 'FILTERED' && targetSummary)) && (
-            <PushNotificationRecipientCount
-              params={{
-                isMarketing: requestData.isMarketing,
-                userRoleId: requestData.userRoleId,
-                major: requestData.major,
-                studentNumberPrefix: requestData.studentNumberPrefix,
-              }}
-            />
-          )}
+        {(selectedTargetSummary || showRecipientCount) && (
+          <div className='flex flex-col gap-1'>
+            {selectedTargetSummary && (
+              <p className='text-sm'>
+                <span className='text-muted-foreground mr-2 text-xs'>
+                  선택한 조건
+                </span>
+                <strong className='font-medium'>{selectedTargetSummary}</strong>
+              </p>
+            )}
+            {showRecipientCount && (
+              <PushNotificationRecipientCount
+                params={{
+                  isMarketing: requestData.isMarketing,
+                  userRoleId: requestData.userRoleId,
+                  major: requestData.major,
+                  studentNumberPrefix: requestData.studentNumberPrefix,
+                }}
+              />
+            )}
+          </div>
+        )}
         <div className='ml-auto flex flex-wrap justify-end gap-2'>
           <Button
             type='button'
