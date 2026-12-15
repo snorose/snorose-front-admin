@@ -661,101 +661,126 @@ export function PushNotificationForm({
                 <Label id={`${inputId}-targetType-label`} required>
                   발송 대상
                 </Label>
-                <RadioGroup
-                  aria-labelledby={`${inputId}-targetType-label`}
-                  value={targetType}
-                  onValueChange={(value) => {
-                    setFormData({
-                      ...formData,
-                      targetType: value as PushNotification['targetType'],
-                    });
-                  }}
-                  className='flex flex-col gap-1 rounded-md border px-3 py-2'
-                >
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item value='TEST' id={`${inputId}-test-true`} />
-                    <Label
-                      htmlFor={`${inputId}-test-true`}
-                      className='cursor-pointer font-normal'
-                    >
-                      관리자에게만 테스트 발송
-                    </Label>
-                  </div>
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item value='ALL' id={`${inputId}-test-false`} />
-                    <Label
-                      htmlFor={`${inputId}-test-false`}
-                      className='cursor-pointer font-normal'
-                    >
-                      푸시 알림 허용 회원 전체에게 발송
-                    </Label>
-                  </div>
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='FILTERED'
-                      id={`${inputId}-filtered`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-filtered`}
-                      className='cursor-pointer font-normal'
-                    >
-                      일부 회원에게 발송
-                    </Label>
-                  </div>
-                </RadioGroup>
-                {targetType === 'FILTERED' && (
-                  <div className='bg-muted/30 flex flex-col gap-3 rounded-md border p-3'>
-                    <p className='text-muted-foreground text-xs'>
-                      조건을 하나 이상 입력해 주세요. 선택한 조건을 모두
-                      충족하는 회원에게 발송해요.
-                    </p>
-                    <div className='flex flex-col gap-1'>
-                      <Label htmlFor={`${inputId}-role`}>회원 등급</Label>
-                      <Select value={userRoleId} onValueChange={setUserRoleId}>
-                        <Select.Trigger
-                          id={`${inputId}-role`}
-                          className='w-full'
-                        >
-                          <Select.Value />
-                        </Select.Trigger>
-                        <Select.Content>
-                          <Select.Item value='all'>전체 등급</Select.Item>
-                          {USER_ROLES.map((role) => (
-                            <Select.Item
-                              key={role.id}
-                              value={String(role.id)}
-                              textValue={role.name}
-                            >
-                              <StatusBadge tone={role.tone}>
-                                {role.name}
-                              </StatusBadge>
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select>
+                <div className='flex flex-col gap-2 rounded-md border px-3 py-2'>
+                  <RadioGroup
+                    aria-labelledby={`${inputId}-targetType-label`}
+                    value={targetType}
+                    onValueChange={(value) => {
+                      setFormData({
+                        ...formData,
+                        targetType: value as PushNotification['targetType'],
+                      });
+                    }}
+                    className='flex flex-col gap-1'
+                  >
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='TEST'
+                        id={`${inputId}-test-true`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-test-true`}
+                        className='cursor-pointer font-normal'
+                      >
+                        관리자에게만 테스트 발송
+                      </Label>
                     </div>
-                    <SearchableSelect
-                      label='전공'
-                      value={major || 'ALL'}
-                      onValueChange={(value) =>
-                        setMajor(value === 'ALL' ? '' : value)
-                      }
-                      options={ALERT_MAJOR_OPTIONS}
-                      placeholder='전체 전공'
-                      includeAllOption={false}
-                    />
-                    <SearchableSelect
-                      label='학번'
-                      value={studentNumberPrefix || 'ALL'}
-                      onValueChange={(value) =>
-                        setStudentNumberPrefix(value === 'ALL' ? '' : value)
-                      }
-                      options={ALERT_STUDENT_NUMBER_OPTIONS}
-                      placeholder='전체 학번'
-                      includeAllOption={false}
-                    />
-                  </div>
-                )}
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='ALL'
+                        id={`${inputId}-test-false`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-test-false`}
+                        className='cursor-pointer font-normal'
+                      >
+                        푸시 알림 허용 회원 전체에게 발송
+                      </Label>
+                    </div>
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='FILTERED'
+                        id={`${inputId}-filtered`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-filtered`}
+                        className='cursor-pointer font-normal'
+                      >
+                        일부 회원에게 발송
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                  {targetType === 'FILTERED' && (
+                    <div className='flex min-w-0 flex-col gap-3 sm:pl-7'>
+                      <p className='text-muted-foreground text-xs'>
+                        조건을 하나 이상 입력해 주세요. 선택한 조건을 모두
+                        충족하는 회원에게 발송해요.
+                      </p>
+                      <div>
+                        <Label htmlFor={`${inputId}-role`} className='sr-only'>
+                          회원 등급
+                        </Label>
+                        <Select
+                          value={userRoleId}
+                          onValueChange={setUserRoleId}
+                        >
+                          <Select.Trigger
+                            id={`${inputId}-role`}
+                            className='w-full shadow-none'
+                          >
+                            <span className='flex min-w-0 items-center gap-1'>
+                              <span
+                                aria-hidden='true'
+                                className='text-muted-foreground'
+                              >
+                                등급 ·
+                              </span>
+                              <Select.Value>
+                                {userRoleId === 'all' ? '전체' : undefined}
+                              </Select.Value>
+                            </span>
+                          </Select.Trigger>
+                          <Select.Content>
+                            <Select.Item value='all'>전체 등급</Select.Item>
+                            {USER_ROLES.map((role) => (
+                              <Select.Item
+                                key={role.id}
+                                value={String(role.id)}
+                                textValue={role.name}
+                              >
+                                <StatusBadge tone={role.tone}>
+                                  {role.name}
+                                </StatusBadge>
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select>
+                      </div>
+                      <SearchableSelect
+                        label='전공'
+                        inlineLabel
+                        value={major || 'ALL'}
+                        onValueChange={(value) =>
+                          setMajor(value === 'ALL' ? '' : value)
+                        }
+                        options={ALERT_MAJOR_OPTIONS}
+                        placeholder='전체'
+                        includeAllOption={false}
+                      />
+                      <SearchableSelect
+                        label='학번'
+                        inlineLabel
+                        value={studentNumberPrefix || 'ALL'}
+                        onValueChange={(value) =>
+                          setStudentNumberPrefix(value === 'ALL' ? '' : value)
+                        }
+                        options={ALERT_STUDENT_NUMBER_OPTIONS}
+                        placeholder='전체'
+                        includeAllOption={false}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
