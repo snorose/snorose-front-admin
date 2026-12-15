@@ -18,15 +18,15 @@ test('다른 화면에서 사용하는 공통 전공 목록은 수정하지 않�
   expect(MAJOR_OPTIONS).toContainEqual({ label: '수학과', value: '수학과' });
 });
 
-test('학번은 두 자리 문자열로 제공하며 과거·미래 학번을 임의로 제외하지 않는다', () => {
-  const values = ALERT_STUDENT_NUMBER_OPTIONS.filter(
-    ({ value }) => value !== 'ALL'
-  ).map(({ value }) => value);
-  expect(new Set(values).size).toBe(100);
-  expect(values.every((value) => /^\d{2}$/.test(value))).toBe(true);
-  expect(ALERT_STUDENT_NUMBER_OPTIONS).toContainEqual({
-    label: '06학번',
-    value: '06',
+test('학번은 27학번부터 00학번까지 내림차순으로 표시한다', () => {
+  const [all, ...prefixes] = ALERT_STUDENT_NUMBER_OPTIONS;
+  expect(all).toEqual({ value: 'ALL', label: '전체 학번' });
+  expect(prefixes).toHaveLength(28);
+  expect(prefixes[0]).toEqual({ value: '27', label: '27학번' });
+  expect(prefixes.at(-1)).toEqual({ value: '00', label: '00학번' });
+  prefixes.forEach(({ value, label }, index) => {
+    expect(value).toMatch(/^\d{2}$/);
+    expect(Number(value)).toBe(27 - index);
+    expect(label).toBe(`${value}학번`);
   });
-  expect(values).toEqual(expect.arrayContaining(['00', '26', '99']));
 });

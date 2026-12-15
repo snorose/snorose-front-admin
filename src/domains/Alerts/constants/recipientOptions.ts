@@ -20,11 +20,11 @@ export const ALERT_MAJOR_OPTIONS = [
   ...majorNames.map((name) => ({ value: name, label: name })),
 ];
 
-// 공통 학번 목록이 없으므로 API가 허용하는 두 자리 값을 빠짐없이 제공한다.
+const LATEST_STUDENT_NUMBER_PREFIX = 27;
 export const ALERT_STUDENT_NUMBER_OPTIONS = [
   { value: 'ALL', label: '전체 학번' },
-  ...Array.from({ length: 100 }, (_, index) => {
-    const value = String(index).padStart(2, '0');
+  ...Array.from({ length: LATEST_STUDENT_NUMBER_PREFIX + 1 }, (_, index) => {
+    const value = String(LATEST_STUDENT_NUMBER_PREFIX - index).padStart(2, '0');
     return { value, label: `${value}학번` };
   }),
 ];
