@@ -1,1 +1,5 @@
-export { toPushApiData, toPushApiUrl } from './pushNotification';
+export {
+  isAllowedPushScheduleTime,
+  toPushApiData,
+  toPushApiUrl,
+} from './pushNotification';

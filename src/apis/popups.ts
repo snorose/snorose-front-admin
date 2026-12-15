@@ -6,7 +6,7 @@ import type {
   PopupDetail,
   PopupListResult,
   UpdatePopupRequest,
-} from '@/domains/Operation/types/popup';
+} from '@/domains/Operation/types';
 
 function getResult<T>(response: BaseResponse<T>): T {
   if (!response.isSuccess) throw new Error(response.message);

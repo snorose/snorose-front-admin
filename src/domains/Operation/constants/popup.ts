@@ -1,4 +1,4 @@
-import type { PopupStatus } from '../types/popup';
+import type { PopupStatus } from '@/domains/Operation/types';
 
 export const STATUS_LABELS: Record<PopupStatus, string> = {
   ACTIVE: '진행중',

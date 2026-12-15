@@ -23,7 +23,11 @@ import {
   ALERT_MAJOR_OPTIONS,
   ALERT_STUDENT_NUMBER_OPTIONS,
 } from '@/domains/Alerts/constants';
-import { toPushApiData, toPushApiUrl } from '@/domains/Alerts/utils';
+import {
+  isAllowedPushScheduleTime,
+  toPushApiData,
+  toPushApiUrl,
+} from '@/domains/Alerts/utils';
 import { USER_ROLES } from '@/domains/MemberInfo/constants';
 
 import { patchPushNotificationAPI, postPushNotificationAPI } from '@/apis';
@@ -223,6 +227,15 @@ export function PushNotificationForm({
     }
     if (
       sendTiming === 'scheduled' &&
+      !isAllowedPushScheduleTime(scheduledTime)
+    ) {
+      toast.info(
+        '예약 발송은 서울 시간 기준 08:00~24:00 사이로 설정해 주세요.'
+      );
+      return;
+    }
+    if (
+      sendTiming === 'scheduled' &&
       (!scheduledAt ||
         new Date(`${scheduledAt}:00+09:00`).getTime() <= Date.now())
     ) {
@@ -317,6 +330,14 @@ export function PushNotificationForm({
 
   const handleConfirmModalButtonClick = async () => {
     if (isSubmittingRef.current) {
+      return;
+    }
+
+    if (scheduledAt && !isAllowedPushScheduleTime(scheduledTime)) {
+      toast.info(
+        '예약 발송은 서울 시간 기준 08:00~24:00 사이로 설정해 주세요.'
+      );
+      setIsOpen(false);
       return;
     }
 
@@ -643,9 +664,7 @@ export function PushNotificationForm({
                         onTimeChange={setScheduledTime}
                         datePlaceholder='발송 날짜 선택'
                         minuteStep={reservation ? 1 : 5}
-                        hourRange={
-                          reservation ? undefined : [SEND_START_HOUR, 24]
-                        }
+                        hourRange={[SEND_START_HOUR, 24]}
                         minDate={minimumDate}
                         minTime={
                           formatDateValue(scheduledDate) === minimumDate
@@ -654,9 +673,7 @@ export function PushNotificationForm({
                         }
                       />
                       <p className='text-muted-foreground text-xs'>
-                        {reservation
-                          ? '서울 시간(KST) 기준으로 입력해 주세요.'
-                          : '서울 시간(KST) 기준 08:00~24:00에 예약할 수 있어요.'}
+                        서울 시간(KST) 기준 08:00~24:00에 예약할 수 있어요.
                       </p>
                     </div>
                   )}

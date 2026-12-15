@@ -16,6 +16,17 @@ interface PushNotificationOptions {
   scheduledTime: string;
 }
 
+export function isAllowedPushScheduleTime(time: string): boolean {
+  const match = /^(\d{2}):(\d{2})$/.exec(time);
+  if (!match) return false;
+
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  return (
+    minute <= 59 && ((hour >= 8 && hour <= 23) || (hour === 24 && minute === 0))
+  );
+}
+
 /**
  * API로 보낼 `url` 필드.
  * 내부: 경로만 보낸다. 기본 도메인은 서버에서 붙인다.
