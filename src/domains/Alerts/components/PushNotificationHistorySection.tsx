@@ -144,7 +144,7 @@ export function PushNotificationHistorySection() {
         </div>
       </div>
       <div className='rounded-lg border'>
-        <Table>
+        <Table className='[&_td]:text-center [&_th]:text-center'>
           <Table.Header>
             <Table.Row>
               {COLUMNS.map((label) => (
@@ -203,7 +203,7 @@ export function PushNotificationHistorySection() {
                     </Table.Cell>
                     <Table.Cell>
                       {item.status === 'SCHEDULED' && (
-                        <div className='flex gap-2'>
+                        <div className='flex justify-center gap-2'>
                           <Button
                             type='button'
                             size='sm'
