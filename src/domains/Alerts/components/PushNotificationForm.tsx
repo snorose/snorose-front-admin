@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { toast } from 'sonner';
 
@@ -25,6 +25,7 @@ import {
 } from '@/domains/Alerts/constants';
 import {
   isAllowedPushScheduleTime,
+  restorePushScheduleForEditing,
   toPushApiData,
   toPushApiUrl,
 } from '@/domains/Alerts/utils';
@@ -121,12 +122,19 @@ export function PushNotificationForm({
   const [sendTiming, setSendTiming] = useState<'immediate' | 'scheduled'>(
     reservation ? 'scheduled' : 'immediate'
   );
+  const reservationSchedule = useMemo(
+    () =>
+      reservation?.scheduledAt
+        ? restorePushScheduleForEditing(reservation.scheduledAt)
+        : undefined,
+    [reservation?.scheduledAt]
+  );
   const [scheduledDate, setScheduledDate] = useState<Date | undefined>(() => {
-    const date = reservation?.scheduledAt?.slice(0, 10);
+    const date = reservationSchedule?.date;
     return date ? new Date(`${date}T00:00`) : undefined;
   });
   const [scheduledTime, setScheduledTime] = useState(
-    reservation?.scheduledAt?.slice(11, 16) ?? SEND_START_TIME
+    reservationSchedule?.time ?? SEND_START_TIME
   );
   const { targetType } = formData;
   const [userRoleId, setUserRoleId] = useState('all');

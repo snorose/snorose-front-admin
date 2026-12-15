@@ -1,4 +1,4 @@
-import { addDays } from 'date-fns';
+import { addDays, format, subDays } from 'date-fns';
 
 import type { PushNotification } from '@/shared/types';
 import { formatDateValue } from '@/shared/utils';
@@ -25,6 +25,23 @@ export function isAllowedPushScheduleTime(time: string): boolean {
   return (
     minute <= 59 && ((hour >= 8 && hour <= 23) || (hour === 24 && minute === 0))
   );
+}
+
+export function restorePushScheduleForEditing(scheduledAt: string): {
+  date: string;
+  time: string;
+} {
+  const date = scheduledAt.slice(0, 10);
+  const time = scheduledAt.slice(11, 16);
+
+  if (time === '00:00') {
+    return {
+      date: format(subDays(new Date(`${date}T00:00`), 1), 'yyyy-MM-dd'),
+      time: '24:00',
+    };
+  }
+
+  return { date, time };
 }
 
 /**
