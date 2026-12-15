@@ -19,7 +19,7 @@ export function PushNotificationRecipientCount({
   });
 
   return (
-    <div className='flex flex-wrap items-center justify-between gap-2 border-t pt-2'>
+    <div className='flex flex-wrap items-center justify-between gap-2'>
       <p role='status' className='text-sm'>
         {count.isFetching ? (
           '발송 대상 인원을 조회하고 있어요.'

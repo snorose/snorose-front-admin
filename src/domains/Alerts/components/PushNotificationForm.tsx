@@ -507,8 +507,8 @@ export function PushNotificationForm({
         </article>
 
         <article className='flex min-w-0 flex-1 flex-col'>
-          <div className='flex flex-col gap-2'>
-            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
+          <div className='flex flex-col gap-4'>
+            <div className='flex'>
               <div className='flex w-full flex-col gap-2'>
                 <Label id={`${inputId}-targetType-label`} required>
                   발송 대상
@@ -522,7 +522,7 @@ export function PushNotificationForm({
                       targetType: value as PushNotification['targetType'],
                     });
                   }}
-                  className='flex flex-col gap-1'
+                  className='flex flex-col gap-1 rounded-md border px-3 py-2'
                 >
                   <div className='flex items-center gap-3'>
                     <RadioGroup.Item value='TEST' id={`${inputId}-test-true`} />
@@ -556,7 +556,7 @@ export function PushNotificationForm({
                   </div>
                 </RadioGroup>
                 {targetType === 'FILTERED' && (
-                  <div className='flex flex-col gap-3 border-t pt-3'>
+                  <div className='bg-muted/30 flex flex-col gap-3 rounded-md border p-3'>
                     <p className='text-muted-foreground text-xs'>
                       조건을 하나 이상 입력해 주세요.
                     </p>
@@ -605,10 +605,7 @@ export function PushNotificationForm({
                       placeholder='전체 학번'
                       includeAllOption={false}
                     />
-                    <div
-                      className='border-primary/25 bg-background flex flex-col gap-1 rounded-md border p-3'
-                      role='status'
-                    >
+                    <div className='flex flex-col gap-1' role='status'>
                       <p className='text-foreground text-xs font-semibold'>
                         선택한 조건
                       </p>
@@ -625,7 +622,7 @@ export function PushNotificationForm({
                 )}
               </div>
             </div>
-            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
+            <div className='flex'>
               <div className='flex min-w-0 flex-1 flex-col gap-2'>
                 <Label id={`${inputId}-isMarketing-label`} required>
                   메시지 유형
@@ -642,7 +639,7 @@ export function PushNotificationForm({
                       isMarketing: value === 'true',
                     });
                   }}
-                  className='flex flex-col gap-1'
+                  className='flex flex-col gap-1 rounded-md border px-3 py-2'
                 >
                   <div className='flex items-center gap-3'>
                     <RadioGroup.Item
@@ -683,7 +680,7 @@ export function PushNotificationForm({
                   )}
               </div>
             </div>
-            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
+            <div className='flex'>
               <div className='flex min-w-0 flex-1 flex-col gap-2'>
                 <Label id={`${inputId}-send-time-label`} required>
                   발송 시점
@@ -694,7 +691,7 @@ export function PushNotificationForm({
                   onValueChange={(value) =>
                     setSendTiming(value as 'immediate' | 'scheduled')
                   }
-                  className='flex flex-col gap-1'
+                  className='flex flex-col gap-1 rounded-md border px-3 py-2'
                 >
                   <div className='flex items-center gap-3'>
                     <RadioGroup.Item
@@ -761,7 +758,7 @@ export function PushNotificationForm({
                 )}
               </div>
             </div>
-            <div className='flex flex-col gap-2 rounded-lg border p-4'>
+            <div className='flex flex-col gap-1'>
               <Label htmlFor={`${inputId}-ad-id`}>광고 식별자 (선택)</Label>
               <Input
                 id={`${inputId}-ad-id`}
