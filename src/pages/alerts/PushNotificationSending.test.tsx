@@ -87,7 +87,7 @@ async function prepareScheduledNotification() {
   await user.click(screen.getByRole('button', { name: '전공' }));
   await user.type(screen.getByLabelText('전공 목록 검색'), '수학');
   await user.click(screen.getByRole('button', { name: '수학' }));
-  fireEvent.change(screen.getByLabelText('광고 식별자 (선택)'), {
+  fireEvent.change(screen.getByLabelText('광고 식별자'), {
     target: { value: ' ad_202606_wellage ' },
   });
   await user.click(screen.getByRole('radio', { name: '예약 발송' }));
@@ -201,7 +201,7 @@ test('전체 전공·전체 학번으로 되돌리면 조건이 해제되어 대
   await user.click(screen.getByRole('button', { name: '학번' }));
   await user.click(screen.getByRole('button', { name: '전체 학번' }));
   expect(
-    screen.getByText('조건을 선택하거나 입력해 주세요.')
+    screen.getByText(/조건을 하나 이상 입력해 주세요/)
   ).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: '예약 내용 확인' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -220,16 +220,22 @@ test('발송 대상과 메시지 유형을 바꾸면 그 조건의 예상 인원
     screen.getByRole('radio', { name: '푸시 알림 허용 회원 전체에게 발송' })
   );
   expect(await screen.findByText('예상 발송 대상 2,007명')).toBeInTheDocument();
+  expect(screen.getByText('광고성 기준')).toBeInTheDocument();
+  expect(screen.queryByText('선택한 조건')).not.toBeInTheDocument();
 
   await user.click(screen.getByRole('radio', { name: '정보성' }));
   expect(await screen.findByText('예상 발송 대상 2,210명')).toBeInTheDocument();
+  expect(screen.getByText('정보성 기준')).toBeInTheDocument();
 
   await user.click(screen.getByRole('radio', { name: '일부 회원에게 발송' }));
   expect(screen.queryByText(/예상 발송 대상/)).not.toBeInTheDocument();
+  expect(screen.getByText('전체', { selector: 'strong' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: '전공' }));
   await user.type(screen.getByLabelText('전공 목록 검색'), '수학');
   await user.click(screen.getByRole('button', { name: '수학' }));
   expect(await screen.findByText('예상 발송 대상 0명')).toBeInTheDocument();
+  expect(screen.getByText('선택한 조건')).toBeInTheDocument();
+  expect(screen.getByText('수학', { selector: 'strong' })).toBeInTheDocument();
   expect(getPushNotificationRecipientCountAPI).toHaveBeenLastCalledWith(
     { isMarketing: false, major: '수학' },
     expect.any(AbortSignal)

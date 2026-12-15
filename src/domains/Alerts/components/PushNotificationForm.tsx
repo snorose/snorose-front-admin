@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import {
   DateTimePicker,
   SearchableSelect,
-  SectionTitle,
   StatusBadge,
 } from '@/shared/components';
 import {
@@ -162,6 +161,12 @@ export function PushNotificationForm({
     scheduledDate,
     scheduledTime,
   });
+  const selectedTargetSummary =
+    targetType === 'FILTERED' ? targetSummary || '전체' : '';
+  const showRecipientCount =
+    hasSelectedMessageType &&
+    (targetType === 'ALL' ||
+      (targetType === 'FILTERED' && Boolean(targetSummary)));
   const { scheduledAt } = requestData;
   const isSubmittingRef = useRef(false);
 
@@ -366,11 +371,10 @@ export function PushNotificationForm({
   };
 
   return (
-    <div className='flex w-full flex-col gap-6'>
+    <div className='flex w-full flex-col gap-4 rounded-lg border p-4 pb-5'>
       <section className='flex flex-col gap-4 lg:flex-row'>
-        <article className='flex w-full flex-col gap-1'>
-          <SectionTitle>필수 정보</SectionTitle>
-          <div className='flex w-full flex-col gap-4 rounded-lg border p-4 pb-5'>
+        <article className='flex min-w-0 flex-1 flex-col'>
+          <div className='flex w-full flex-col gap-4'>
             <div className='flex flex-col gap-1'>
               <Label htmlFor={`${inputId}-name`} required>
                 알림명
@@ -505,131 +509,29 @@ export function PushNotificationForm({
                 )}
               </p>
             </div>
+            <div className='flex flex-col gap-1'>
+              <Label htmlFor={`${inputId}-ad-id`}>광고 식별자</Label>
+              <Input
+                id={`${inputId}-ad-id`}
+                aria-describedby={`${inputId}-ad-id-help`}
+                value={adId}
+                onChange={(e) => setAdId(e.target.value)}
+                placeholder='예: ad_202606_wellage'
+              />
+              <p
+                id={`${inputId}-ad-id-help`}
+                className='text-muted-foreground text-xs'
+              >
+                전달받은 광고 식별자가 있을 때만 입력하고, 없으면 비워두세요.
+              </p>
+            </div>
           </div>
         </article>
 
-        <article className='flex w-full flex-col gap-1'>
-          <SectionTitle>발송 옵션</SectionTitle>
-          <div className='flex flex-col gap-2'>
-            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
-              <div className='flex w-full flex-col gap-2'>
-                <Label id={`${inputId}-targetType-label`} required>
-                  발송 대상
-                </Label>
-                <RadioGroup
-                  aria-labelledby={`${inputId}-targetType-label`}
-                  value={targetType}
-                  onValueChange={(value) => {
-                    setFormData({
-                      ...formData,
-                      targetType: value as PushNotification['targetType'],
-                    });
-                  }}
-                  className='flex flex-col gap-1'
-                >
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item value='TEST' id={`${inputId}-test-true`} />
-                    <Label
-                      htmlFor={`${inputId}-test-true`}
-                      className='cursor-pointer font-normal'
-                    >
-                      관리자에게만 테스트 발송
-                    </Label>
-                  </div>
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item value='ALL' id={`${inputId}-test-false`} />
-                    <Label
-                      htmlFor={`${inputId}-test-false`}
-                      className='cursor-pointer font-normal'
-                    >
-                      푸시 알림 허용 회원 전체에게 발송
-                    </Label>
-                  </div>
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='FILTERED'
-                      id={`${inputId}-filtered`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-filtered`}
-                      className='cursor-pointer font-normal'
-                    >
-                      일부 회원에게 발송
-                    </Label>
-                  </div>
-                </RadioGroup>
-                {targetType === 'FILTERED' && (
-                  <div className='flex flex-col gap-3 border-t pt-3'>
-                    <p className='text-muted-foreground text-xs'>
-                      조건을 하나 이상 입력해 주세요.
-                    </p>
-                    <div className='flex flex-col gap-1'>
-                      <Label htmlFor={`${inputId}-role`}>회원 등급</Label>
-                      <Select value={userRoleId} onValueChange={setUserRoleId}>
-                        <Select.Trigger
-                          id={`${inputId}-role`}
-                          className='w-full'
-                        >
-                          <Select.Value />
-                        </Select.Trigger>
-                        <Select.Content>
-                          <Select.Item value='all'>전체 등급</Select.Item>
-                          {USER_ROLES.map((role) => (
-                            <Select.Item
-                              key={role.id}
-                              value={String(role.id)}
-                              textValue={role.name}
-                            >
-                              <StatusBadge tone={role.tone}>
-                                {role.name}
-                              </StatusBadge>
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select>
-                    </div>
-                    <SearchableSelect
-                      label='전공'
-                      value={major || 'ALL'}
-                      onValueChange={(value) =>
-                        setMajor(value === 'ALL' ? '' : value)
-                      }
-                      options={ALERT_MAJOR_OPTIONS}
-                      placeholder='전체 전공'
-                      includeAllOption={false}
-                    />
-                    <SearchableSelect
-                      label='학번'
-                      value={studentNumberPrefix || 'ALL'}
-                      onValueChange={(value) =>
-                        setStudentNumberPrefix(value === 'ALL' ? '' : value)
-                      }
-                      options={ALERT_STUDENT_NUMBER_OPTIONS}
-                      placeholder='전체 학번'
-                      includeAllOption={false}
-                    />
-                    <div
-                      className='border-primary/25 bg-background flex flex-col gap-1 rounded-md border p-3'
-                      role='status'
-                    >
-                      <p className='text-foreground text-xs font-semibold'>
-                        선택한 조건
-                      </p>
-                      <p className='text-sm font-medium'>
-                        {targetSummary || '조건을 선택하거나 입력해 주세요.'}
-                      </p>
-                      {targetSummary && (
-                        <p className='text-muted-foreground text-xs'>
-                          위 조건을 모두 충족하는 회원에게 발송해요.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
-              <div className='flex min-w-0 flex-1 flex-col gap-2'>
+        <article className='flex min-w-0 flex-1 flex-col'>
+          <div className='flex flex-col gap-4'>
+            <div className='flex'>
+              <div className='flex min-w-0 flex-1 flex-col gap-1'>
                 <Label id={`${inputId}-isMarketing-label`} required>
                   메시지 유형
                 </Label>
@@ -645,7 +547,7 @@ export function PushNotificationForm({
                       isMarketing: value === 'true',
                     });
                   }}
-                  className='flex flex-col gap-1'
+                  className='flex flex-col gap-1 rounded-md border px-3 py-2'
                 >
                   <div className='flex items-center gap-3'>
                     <RadioGroup.Item
@@ -672,114 +574,239 @@ export function PushNotificationForm({
                     </Label>
                   </div>
                 </RadioGroup>
-                {hasSelectedMessageType &&
-                  (targetType === 'ALL' ||
-                    (targetType === 'FILTERED' && targetSummary)) && (
-                    <PushNotificationRecipientCount
-                      params={{
-                        isMarketing: requestData.isMarketing,
-                        userRoleId: requestData.userRoleId,
-                        major: requestData.major,
-                        studentNumberPrefix: requestData.studentNumberPrefix,
-                      }}
-                    />
-                  )}
               </div>
             </div>
-            <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
-              <div className='flex min-w-0 flex-1 flex-col gap-2'>
+            <div className='flex'>
+              <div className='flex min-w-0 flex-1 flex-col gap-1'>
                 <Label id={`${inputId}-send-time-label`} required>
                   발송 시점
                 </Label>
-                <RadioGroup
-                  aria-labelledby={`${inputId}-send-time-label`}
-                  value={sendTiming}
-                  onValueChange={(value) =>
-                    setSendTiming(value as 'immediate' | 'scheduled')
-                  }
-                  className='flex flex-col gap-1'
-                >
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='immediate'
-                      id={`${inputId}-send-immediate`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-send-immediate`}
-                      className='cursor-pointer font-normal'
-                    >
-                      즉시 발송
-                    </Label>
-                  </div>
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='scheduled'
-                      id={`${inputId}-send-scheduled`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-send-scheduled`}
-                      className='cursor-pointer font-normal'
-                    >
-                      예약 발송
-                    </Label>
-                  </div>
-                </RadioGroup>
-                {sendTiming === 'scheduled' && (
-                  <>
-                    <DateTimePicker
-                      label='예약 발송 일시'
-                      hideLabel
-                      layout='horizontal'
-                      className='w-full max-w-lg'
-                      date={scheduledDate}
-                      time={scheduledTime}
-                      onDateSelect={(date) => {
-                        setScheduledDate(date);
-                        if (
-                          formatDateValue(date) === minimumDate &&
-                          scheduledTime < minimumTime
-                        ) {
-                          setScheduledTime(minimumTime);
+                <div className='flex flex-col gap-2 rounded-md border px-3 py-2'>
+                  <RadioGroup
+                    aria-labelledby={`${inputId}-send-time-label`}
+                    value={sendTiming}
+                    onValueChange={(value) =>
+                      setSendTiming(value as 'immediate' | 'scheduled')
+                    }
+                    className='flex flex-col gap-1'
+                  >
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='immediate'
+                        id={`${inputId}-send-immediate`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-send-immediate`}
+                        className='cursor-pointer font-normal'
+                      >
+                        즉시 발송
+                      </Label>
+                    </div>
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='scheduled'
+                        id={`${inputId}-send-scheduled`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-send-scheduled`}
+                        className='cursor-pointer font-normal'
+                      >
+                        예약 발송
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                  {sendTiming === 'scheduled' && (
+                    <div className='flex min-w-0 flex-col gap-1 sm:pl-7'>
+                      <DateTimePicker
+                        label='예약 발송 일시'
+                        hideLabel
+                        layout='horizontal'
+                        className='w-full max-w-lg'
+                        date={scheduledDate}
+                        time={scheduledTime}
+                        onDateSelect={(date) => {
+                          setScheduledDate(date);
+                          if (
+                            formatDateValue(date) === minimumDate &&
+                            scheduledTime < minimumTime
+                          ) {
+                            setScheduledTime(minimumTime);
+                          }
+                        }}
+                        onTimeChange={setScheduledTime}
+                        datePlaceholder='발송 날짜 선택'
+                        minuteStep={reservation ? 1 : 5}
+                        hourRange={
+                          reservation ? undefined : [SEND_START_HOUR, 24]
                         }
-                      }}
-                      onTimeChange={setScheduledTime}
-                      datePlaceholder='발송 날짜 선택'
-                      minuteStep={reservation ? 1 : 5}
-                      hourRange={
-                        reservation ? undefined : [SEND_START_HOUR, 24]
-                      }
-                      minDate={minimumDate}
-                      minTime={
-                        formatDateValue(scheduledDate) === minimumDate
-                          ? minimumTime
-                          : undefined
-                      }
-                    />
-                    <p className='text-muted-foreground text-xs'>
-                      {reservation
-                        ? '서울 시간(KST) 기준으로 입력해 주세요.'
-                        : '서울 시간(KST) 기준 08:00~24:00에 예약할 수 있어요.'}
-                    </p>
-                  </>
-                )}
+                        minDate={minimumDate}
+                        minTime={
+                          formatDateValue(scheduledDate) === minimumDate
+                            ? minimumTime
+                            : undefined
+                        }
+                      />
+                      <p className='text-muted-foreground text-xs'>
+                        {reservation
+                          ? '서울 시간(KST) 기준으로 입력해 주세요.'
+                          : '서울 시간(KST) 기준 08:00~24:00에 예약할 수 있어요.'}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-            <div className='flex flex-col gap-2 rounded-lg border p-4'>
-              <Label htmlFor={`${inputId}-ad-id`}>광고 식별자 (선택)</Label>
-              <Input
-                id={`${inputId}-ad-id`}
-                aria-describedby={`${inputId}-ad-id-help`}
-                value={adId}
-                onChange={(e) => setAdId(e.target.value)}
-                placeholder='예: ad_202606_wellage'
-              />
-              <p
-                id={`${inputId}-ad-id-help`}
-                className='text-muted-foreground text-xs'
-              >
-                전달받은 광고 식별자가 있을 때만 입력하고, 없으면 비워두세요.
-              </p>
+            <div className='flex'>
+              <div className='flex w-full flex-col gap-1'>
+                <Label id={`${inputId}-targetType-label`} required>
+                  발송 대상
+                </Label>
+                <div className='flex flex-col gap-2 rounded-md border px-3 py-2'>
+                  <RadioGroup
+                    aria-labelledby={`${inputId}-targetType-label`}
+                    value={targetType}
+                    onValueChange={(value) => {
+                      setFormData({
+                        ...formData,
+                        targetType: value as PushNotification['targetType'],
+                      });
+                    }}
+                    className='flex flex-col gap-1'
+                  >
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='TEST'
+                        id={`${inputId}-test-true`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-test-true`}
+                        className='cursor-pointer font-normal'
+                      >
+                        관리자에게만 테스트 발송
+                      </Label>
+                    </div>
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='ALL'
+                        id={`${inputId}-test-false`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-test-false`}
+                        className='cursor-pointer font-normal'
+                      >
+                        푸시 알림 허용 회원 전체에게 발송
+                      </Label>
+                    </div>
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='FILTERED'
+                        id={`${inputId}-filtered`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-filtered`}
+                        className='cursor-pointer font-normal'
+                      >
+                        일부 회원에게 발송
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                  {targetType === 'FILTERED' && (
+                    <div className='flex min-w-0 flex-col gap-3 sm:pl-7'>
+                      <p className='text-muted-foreground text-xs'>
+                        조건을 하나 이상 입력해 주세요. 선택한 조건을 모두
+                        충족하는 회원에게 발송해요.
+                      </p>
+                      <div>
+                        <Label htmlFor={`${inputId}-role`} className='sr-only'>
+                          회원 등급
+                        </Label>
+                        <Select
+                          value={userRoleId}
+                          onValueChange={setUserRoleId}
+                        >
+                          <Select.Trigger
+                            id={`${inputId}-role`}
+                            className='w-full shadow-none'
+                          >
+                            <span className='flex min-w-0 items-center gap-1'>
+                              <span
+                                aria-hidden='true'
+                                className='text-muted-foreground'
+                              >
+                                등급 ·
+                              </span>
+                              <Select.Value>
+                                {userRoleId === 'all' ? '전체' : undefined}
+                              </Select.Value>
+                            </span>
+                          </Select.Trigger>
+                          <Select.Content>
+                            <Select.Item value='all'>전체 등급</Select.Item>
+                            {USER_ROLES.map((role) => (
+                              <Select.Item
+                                key={role.id}
+                                value={String(role.id)}
+                                textValue={role.name}
+                              >
+                                <StatusBadge tone={role.tone}>
+                                  {role.name}
+                                </StatusBadge>
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select>
+                      </div>
+                      <SearchableSelect
+                        label='전공'
+                        inlineLabel
+                        value={major || 'ALL'}
+                        onValueChange={(value) =>
+                          setMajor(value === 'ALL' ? '' : value)
+                        }
+                        options={ALERT_MAJOR_OPTIONS}
+                        placeholder='전체'
+                        includeAllOption={false}
+                      />
+                      <SearchableSelect
+                        label='학번'
+                        inlineLabel
+                        value={studentNumberPrefix || 'ALL'}
+                        onValueChange={(value) =>
+                          setStudentNumberPrefix(value === 'ALL' ? '' : value)
+                        }
+                        options={ALERT_STUDENT_NUMBER_OPTIONS}
+                        placeholder='전체'
+                        includeAllOption={false}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
+            {(selectedTargetSummary || showRecipientCount) && (
+              <div className='bg-muted/60 flex flex-col gap-1 rounded-md px-3 py-2'>
+                {selectedTargetSummary && (
+                  <p className='text-sm'>
+                    <span className='text-muted-foreground mr-2 text-xs'>
+                      선택한 조건
+                    </span>
+                    <strong className='font-medium'>
+                      {selectedTargetSummary}
+                    </strong>
+                  </p>
+                )}
+                {showRecipientCount && (
+                  <PushNotificationRecipientCount
+                    params={{
+                      isMarketing: requestData.isMarketing,
+                      userRoleId: requestData.userRoleId,
+                      major: requestData.major,
+                      studentNumberPrefix: requestData.studentNumberPrefix,
+                    }}
+                  />
+                )}
+              </div>
+            )}
           </div>
         </article>
       </section>
@@ -796,22 +823,20 @@ export function PushNotificationForm({
         adId={requestData.adId ?? undefined}
       />
 
-      <div className='flex justify-end gap-2'>
+      <div className='flex flex-wrap justify-between gap-2'>
         <Button
           type='button'
-          size='lg'
           variant='outline'
           disabled={isLoading}
           onClick={onClose ?? handleResetButtonClick}
-          className='w-32'
+          className='min-w-24 shadow-none'
         >
           {reservation ? '목록으로' : '입력 초기화'}
         </Button>
         <Button
           type='submit'
-          size='lg'
           variant='default'
-          className='w-32'
+          className='ml-auto min-w-24 shadow-none'
           disabled={isLoading}
           onClick={handleApplyButtonClick}
         >

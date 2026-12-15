@@ -19,14 +19,21 @@ export function PushNotificationRecipientCount({
   });
 
   return (
-    <div className='flex flex-wrap items-center justify-between gap-2 border-t pt-2'>
+    <div className='flex flex-wrap items-center justify-between gap-2'>
       <p role='status' className='text-sm'>
         {count.isFetching ? (
           '발송 대상 인원을 조회하고 있어요.'
         ) : count.isError || count.data === undefined ? (
           '발송 대상 인원을 조회하지 못했어요.'
         ) : (
-          <strong>예상 발송 대상 {count.data.toLocaleString('ko-KR')}명</strong>
+          <>
+            <strong>
+              예상 발송 대상 {count.data.toLocaleString('ko-KR')}명
+            </strong>
+            <span className='text-muted-foreground ml-2 text-xs'>
+              {params.isMarketing ? '광고성 기준' : '정보성 기준'}
+            </span>
+          </>
         )}
       </p>
       {count.isError && (

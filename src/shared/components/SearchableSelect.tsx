@@ -17,6 +17,7 @@ type SearchableSelectProps<TOption extends SearchableOption> = {
   label: string;
   options: readonly TOption[];
   placeholder: string;
+  inlineLabel?: boolean;
   searchable?: boolean;
   isActive?: boolean;
   renderOption?: (option: TOption) => ReactNode;
@@ -41,6 +42,7 @@ export function SearchableSelect<TOption extends SearchableOption>(
     label,
     options,
     placeholder,
+    inlineLabel = false,
     searchable = true,
     isActive = false,
   } = props;
@@ -117,7 +119,11 @@ export function SearchableSelect<TOption extends SearchableOption>(
 
   return (
     <div className='flex min-w-0 flex-col gap-1'>
-      <Label id={`${id}-label`} htmlFor={`${id}-trigger`}>
+      <Label
+        id={`${id}-label`}
+        htmlFor={`${id}-trigger`}
+        className={inlineLabel ? 'sr-only' : undefined}
+      >
         {label}
       </Label>
       <Popover open={open} onOpenChange={handleOpenChange}>
@@ -133,10 +139,17 @@ export function SearchableSelect<TOption extends SearchableOption>(
               isActive && 'bg-primary/10'
             )}
           >
-            <span id={`${id}-summary`} className='truncate'>
-              {selectedOption && props.renderOption
-                ? props.renderOption(selectedOption)
-                : summary}
+            <span className='truncate'>
+              {inlineLabel && (
+                <span aria-hidden='true' className='text-muted-foreground'>
+                  {label} ·{' '}
+                </span>
+              )}
+              <span id={`${id}-summary`}>
+                {selectedOption && props.renderOption
+                  ? props.renderOption(selectedOption)
+                  : summary}
+              </span>
             </span>
             <ChevronsUpDown
               aria-hidden='true'

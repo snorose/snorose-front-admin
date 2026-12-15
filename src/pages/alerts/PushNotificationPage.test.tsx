@@ -174,12 +174,10 @@ describe('PushNotificationPage', () => {
   test('페이지가 정상적으로 렌더링된다', () => {
     renderPage();
 
-    expect(screen.getByText('푸시 알림 전송')).toBeInTheDocument();
+    expect(screen.getByText('푸시 알림 발송')).toBeInTheDocument();
     expect(
       screen.getByText('푸시 알림을 허용한 회원을 대상으로 전송할 수 있어요.')
     ).toBeInTheDocument();
-    expect(screen.getByText('필수 정보')).toBeInTheDocument();
-    expect(screen.getByText('발송 옵션')).toBeInTheDocument();
   });
 
   test('모든 입력 필드가 렌더링된다', () => {
@@ -496,7 +494,7 @@ describe('PushNotificationPage', () => {
         screen.getByLabelText(/알림 클릭 시 연결되는 주소/),
         '/board/notice/1'
       );
-      await user.type(screen.getByLabelText('광고 식별자 (선택)'), 'ad_test');
+      await user.type(screen.getByLabelText('광고 식별자'), 'ad_test');
       await user.click(screen.getByRole('radio', { name: /정보성/ }));
       if (targetType === 'ALL') {
         await user.click(screen.getByRole('radio', { name: /회원 전체에게/ }));
@@ -520,7 +518,7 @@ describe('PushNotificationPage', () => {
       expect(screen.getByLabelText(/알림 클릭 시 연결되는 주소/)).toHaveValue(
         preserved ? '/board/notice/1' : ''
       );
-      expect(screen.getByLabelText('광고 식별자 (선택)')).toHaveValue(
+      expect(screen.getByLabelText('광고 식별자')).toHaveValue(
         preserved ? 'ad_test' : ''
       );
       expect(screen.getByRole('radio', { name: /관리자에게만/ })).toBeChecked();

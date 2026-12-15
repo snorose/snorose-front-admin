@@ -110,7 +110,7 @@ export const SIDEBAR_MENUS: SidebarMenu[] = [
     icon: Settings,
     items: [
       {
-        title: '푸시 알림 전송',
+        title: '푸시 알림 발송',
         url: PATHS.PUSH_NOTIFICATIONS,
       },
       {
