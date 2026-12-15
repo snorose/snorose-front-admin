@@ -24,11 +24,11 @@ import {
 import { PushNotificationForm } from './PushNotificationForm';
 
 const COLUMNS = [
-  '이력 ID',
+  'id',
+  '상태',
   '알림명',
   '발송 대상',
-  '예약 일시',
-  '상태',
+  '발송 시점',
   '요청 관리자',
   '요청 일시',
   '관리',
@@ -181,6 +181,11 @@ export function PushNotificationHistorySection() {
                 return (
                   <Table.Row key={item.id}>
                     <Table.Cell className='tabular-nums'>{item.id}</Table.Cell>
+                    <Table.Cell>
+                      <StatusBadge tone={status?.tone ?? 'neutral'}>
+                        {status?.label ?? item.status}
+                      </StatusBadge>
+                    </Table.Cell>
                     <Table.Cell className='min-w-40 break-words whitespace-normal'>
                       {item.name}
                     </Table.Cell>
@@ -191,11 +196,6 @@ export function PushNotificationHistorySection() {
                       {item.scheduledAt === null
                         ? '즉시 발송'
                         : formatDateTimeToMinutes(item.scheduledAt)}
-                    </Table.Cell>
-                    <Table.Cell>
-                      <StatusBadge tone={status?.tone ?? 'neutral'}>
-                        {status?.label ?? item.status}
-                      </StatusBadge>
                     </Table.Cell>
                     <Table.Cell>{item.adminUserId}</Table.Cell>
                     <Table.Cell className='tabular-nums'>
