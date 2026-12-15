@@ -241,7 +241,11 @@ test('목록 조회 실패 후 다시 시도하면 일정 ID와 상태를 표시
     ]);
   const user = userEvent.setup();
   renderPage();
-  expect(await screen.findByText('목록 조회 실패')).toBeInTheDocument();
+  const table = screen.getByRole('table');
+  expect(table).toContainElement(await screen.findByText('목록 조회 실패'));
+  expect(table).toContainElement(
+    screen.getByRole('button', { name: '다시 시도' })
+  );
   expect(screen.queryByText('등록된 일정이 없습니다.')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: '다시 시도' }));
   expect(

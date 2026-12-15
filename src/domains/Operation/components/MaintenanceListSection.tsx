@@ -3,13 +3,17 @@ import {
   MoreHorizontalIcon,
   NotebookPen,
   Pencil,
-  RefreshCw,
   SquareCheck,
   Trash2,
 } from 'lucide-react';
 
-import { SectionTitle, StatusBadge } from '@/shared/components';
-import { Button, DropdownMenu, Skeleton, Table } from '@/shared/components/ui';
+import {
+  RefreshButton,
+  SectionTitle,
+  StatusBadge,
+  TableStateRow,
+} from '@/shared/components';
+import { Button, DropdownMenu, Table } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
 import type { ServerMaintenanceListItem } from '../types/maintenance';
@@ -57,37 +61,9 @@ export function MaintenanceListSection({
           서버 점검 일정 조회
         </SectionTitle>
         {onRefresh && (
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            disabled={isFetching}
-            onClick={onRefresh}
-          >
-            <RefreshCw aria-hidden='true' />
-            새로고침
-          </Button>
+          <RefreshButton isFetching={isFetching} onRefresh={onRefresh} />
         )}
       </div>
-      {errorMessage && (
-        <div
-          role='alert'
-          className='flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm'
-        >
-          <span>{errorMessage}</span>
-          {onRetry && (
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              disabled={isFetching}
-              onClick={onRetry}
-            >
-              다시 시도
-            </Button>
-          )}
-        </div>
-      )}
       <div className='overflow-x-auto rounded-lg border' aria-busy={isFetching}>
         <Table className='w-full'>
           <Table.Header>
@@ -109,15 +85,32 @@ export function MaintenanceListSection({
             </Table.Row>
           </Table.Header>
           <Table.Body>
+            {errorMessage && (
+              <TableStateRow
+                state='error'
+                colSpan={8}
+                message={errorMessage}
+                action={
+                  onRetry && (
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      disabled={isFetching}
+                      onClick={onRetry}
+                    >
+                      다시 시도
+                    </Button>
+                  )
+                }
+              />
+            )}
             {isLoading ? (
-              <Table.Row>
-                <Table.Cell colSpan={8}>
-                  <span role='status' className='sr-only'>
-                    서버 점검 일정을 불러오는 중입니다.
-                  </span>
-                  <Skeleton className='h-5 w-full' />
-                </Table.Cell>
-              </Table.Row>
+              <TableStateRow
+                state='loading'
+                colSpan={8}
+                message='서버 점검 일정을 불러오는 중입니다.'
+              />
             ) : items.length ? (
               items.map((item) => {
                 const status = STATUS_META[item.status];
@@ -208,14 +201,12 @@ export function MaintenanceListSection({
                   </Table.Row>
                 );
               })
-            ) : (
-              <Table.Row>
-                <Table.Cell colSpan={8} className='text-center'>
-                  {errorMessage
-                    ? '서버 점검 일정을 불러오지 못했습니다.'
-                    : '등록된 일정이 없습니다.'}
-                </Table.Cell>
-              </Table.Row>
+            ) : errorMessage ? null : (
+              <TableStateRow
+                state='empty'
+                colSpan={8}
+                message='등록된 일정이 없습니다.'
+              />
             )}
           </Table.Body>
         </Table>
