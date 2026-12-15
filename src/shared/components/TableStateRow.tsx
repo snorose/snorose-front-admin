@@ -11,6 +11,7 @@ interface TableStateRowProps {
   state: TableState;
   colSpan: number;
   message?: ReactNode;
+  action?: ReactNode;
 }
 
 const DEFAULT_MESSAGES: Record<TableState, string> = {
@@ -47,6 +48,7 @@ export function TableStateRow({
   state,
   colSpan,
   message = DEFAULT_MESSAGES[state],
+  action,
 }: TableStateRowProps) {
   return (
     <Table.Row className='hover:bg-transparent'>
@@ -62,6 +64,7 @@ export function TableStateRow({
           <TableStateIcon state={state} />
           <span>{message}</span>
         </div>
+        {action && <div className='mt-2'>{action}</div>}
       </Table.Cell>
     </Table.Row>
   );

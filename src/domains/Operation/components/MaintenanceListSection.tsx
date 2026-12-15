@@ -7,7 +7,12 @@ import {
   Trash2,
 } from 'lucide-react';
 
-import { RefreshButton, SectionTitle, StatusBadge } from '@/shared/components';
+import {
+  RefreshButton,
+  SectionTitle,
+  StatusBadge,
+  TableStateRow,
+} from '@/shared/components';
 import { Button, DropdownMenu, Skeleton, Table } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
@@ -59,25 +64,6 @@ export function MaintenanceListSection({
           <RefreshButton isFetching={isFetching} onRefresh={onRefresh} />
         )}
       </div>
-      {errorMessage && (
-        <div
-          role='alert'
-          className='flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm'
-        >
-          <span>{errorMessage}</span>
-          {onRetry && (
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              disabled={isFetching}
-              onClick={onRetry}
-            >
-              다시 시도
-            </Button>
-          )}
-        </div>
-      )}
       <div className='overflow-x-auto rounded-lg border' aria-busy={isFetching}>
         <Table className='w-full'>
           <Table.Header>
@@ -99,6 +85,26 @@ export function MaintenanceListSection({
             </Table.Row>
           </Table.Header>
           <Table.Body>
+            {errorMessage && (
+              <TableStateRow
+                state='error'
+                colSpan={8}
+                message={errorMessage}
+                action={
+                  onRetry && (
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      disabled={isFetching}
+                      onClick={onRetry}
+                    >
+                      다시 시도
+                    </Button>
+                  )
+                }
+              />
+            )}
             {isLoading ? (
               <Table.Row>
                 <Table.Cell colSpan={8}>
@@ -198,12 +204,10 @@ export function MaintenanceListSection({
                   </Table.Row>
                 );
               })
-            ) : (
+            ) : errorMessage ? null : (
               <Table.Row>
                 <Table.Cell colSpan={8} className='text-center'>
-                  {errorMessage
-                    ? '서버 점검 일정을 불러오지 못했습니다.'
-                    : '등록된 일정이 없습니다.'}
+                  등록된 일정이 없습니다.
                 </Table.Cell>
               </Table.Row>
             )}
