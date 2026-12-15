@@ -783,6 +783,30 @@ export function PushNotificationForm({
                 </div>
               </div>
             </div>
+            {(selectedTargetSummary || showRecipientCount) && (
+              <div className='bg-muted/60 flex flex-col gap-1 rounded-md px-3 py-2'>
+                {selectedTargetSummary && (
+                  <p className='text-sm'>
+                    <span className='text-muted-foreground mr-2 text-xs'>
+                      선택한 조건
+                    </span>
+                    <strong className='font-medium'>
+                      {selectedTargetSummary}
+                    </strong>
+                  </p>
+                )}
+                {showRecipientCount && (
+                  <PushNotificationRecipientCount
+                    params={{
+                      isMarketing: requestData.isMarketing,
+                      userRoleId: requestData.userRoleId,
+                      major: requestData.major,
+                      studentNumberPrefix: requestData.studentNumberPrefix,
+                    }}
+                  />
+                )}
+              </div>
+            )}
           </div>
         </article>
       </section>
@@ -799,53 +823,29 @@ export function PushNotificationForm({
         adId={requestData.adId ?? undefined}
       />
 
-      <div className='flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end'>
-        {(selectedTargetSummary || showRecipientCount) && (
-          <div className='flex flex-col gap-1'>
-            {selectedTargetSummary && (
-              <p className='text-sm'>
-                <span className='text-muted-foreground mr-2 text-xs'>
-                  선택한 조건
-                </span>
-                <strong className='font-medium'>{selectedTargetSummary}</strong>
-              </p>
-            )}
-            {showRecipientCount && (
-              <PushNotificationRecipientCount
-                params={{
-                  isMarketing: requestData.isMarketing,
-                  userRoleId: requestData.userRoleId,
-                  major: requestData.major,
-                  studentNumberPrefix: requestData.studentNumberPrefix,
-                }}
-              />
-            )}
-          </div>
-        )}
-        <div className='ml-auto flex flex-wrap justify-end gap-2'>
-          <Button
-            type='button'
-            variant='outline'
-            disabled={isLoading}
-            onClick={onClose ?? handleResetButtonClick}
-            className='min-w-24 shadow-none'
-          >
-            {reservation ? '목록으로' : '입력 초기화'}
-          </Button>
-          <Button
-            type='submit'
-            variant='default'
-            className='min-w-24 shadow-none'
-            disabled={isLoading}
-            onClick={handleApplyButtonClick}
-          >
-            {reservation
-              ? '수정 내용 확인'
-              : sendTiming === 'scheduled'
-                ? '예약 내용 확인'
-                : '발송 내용 확인'}
-          </Button>
-        </div>
+      <div className='flex flex-wrap justify-end gap-2'>
+        <Button
+          type='button'
+          variant='outline'
+          disabled={isLoading}
+          onClick={onClose ?? handleResetButtonClick}
+          className='min-w-24 shadow-none'
+        >
+          {reservation ? '목록으로' : '입력 초기화'}
+        </Button>
+        <Button
+          type='submit'
+          variant='default'
+          className='min-w-24 shadow-none'
+          disabled={isLoading}
+          onClick={handleApplyButtonClick}
+        >
+          {reservation
+            ? '수정 내용 확인'
+            : sendTiming === 'scheduled'
+              ? '예약 내용 확인'
+              : '발송 내용 확인'}
+        </Button>
       </div>
     </div>
   );
