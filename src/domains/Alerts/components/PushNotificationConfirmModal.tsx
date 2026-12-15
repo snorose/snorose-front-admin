@@ -6,6 +6,7 @@ import type { PushNotification } from '@/shared/types';
 
 interface PushNotificationConfirmModalProps {
   isOpen: boolean;
+  isEditing?: boolean;
   isLoading: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -17,6 +18,7 @@ interface PushNotificationConfirmModalProps {
 
 export function PushNotificationConfirmModal({
   isOpen,
+  isEditing,
   isLoading,
   onClose,
   onConfirm,
@@ -72,18 +74,28 @@ export function PushNotificationConfirmModal({
     <DescriptionListModal
       open={isOpen}
       onClose={onClose}
-      title='푸시 알림 전송 확인'
+      title={isEditing ? '알림 예약 수정 확인' : '푸시 알림 전송 확인'}
       description={
         scheduledAt
-          ? '아래 내용으로 푸시 알림 발송을 예약하시겠습니까?'
+          ? isEditing
+            ? '아래 내용으로 발송 예약을 수정하시겠습니까?'
+            : '아래 내용으로 푸시 알림 발송을 예약하시겠습니까?'
           : '아래 내용으로 푸시 알림을 전송하시겠습니까?'
       }
       items={CONFIRMATION_DATA}
       isPending={isLoading}
       action={{
-        label: scheduledAt ? '예약 발송' : '즉시 발송',
+        label: scheduledAt
+          ? isEditing
+            ? '예약 수정'
+            : '예약 발송'
+          : '즉시 발송',
         onClick: onConfirm,
-        pendingLabel: scheduledAt ? '예약 중...' : '발송 중...',
+        pendingLabel: scheduledAt
+          ? isEditing
+            ? '수정 중...'
+            : '예약 중...'
+          : '발송 중...',
       }}
     />
   );

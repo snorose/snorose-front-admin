@@ -1,2 +1,3 @@
 export { PushNotificationConfirmModal } from './PushNotificationConfirmModal';
-export { PushNotificationRecipientCountDialog } from './PushNotificationRecipientCountDialog';
+export { PushNotificationForm } from './PushNotificationForm';
+export { PushNotificationHistorySection } from './PushNotificationHistorySection';

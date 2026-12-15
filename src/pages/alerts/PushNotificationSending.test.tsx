@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   act,
   fireEvent,
@@ -11,11 +12,30 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import { postPushNotificationAPI } from '@/apis';
+import {
+  getPushNotificationHistoryAPI,
+  getPushNotificationRecipientCountAPI,
+  postPushNotificationAPI,
+} from '@/apis';
 
 import PushNotificationPage from './PushNotificationPage';
 
-vi.mock('@/apis', () => ({ postPushNotificationAPI: vi.fn() }));
+function renderPage() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <PushNotificationPage />
+    </QueryClientProvider>
+  );
+}
+
+vi.mock('@/apis', () => ({
+  getPushNotificationHistoryAPI: vi.fn().mockResolvedValue([]),
+  getPushNotificationRecipientCountAPI: vi.fn(),
+  postPushNotificationAPI: vi.fn(),
+}));
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
@@ -45,12 +65,15 @@ vi.mock('@/shared/components', async (importOriginal) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(postPushNotificationAPI).mockResolvedValue(undefined);
+  vi.mocked(getPushNotificationRecipientCountAPI).mockImplementation(
+    async ({ isMarketing, major }) => (major ? 0 : isMarketing ? 2007 : 2210)
+  );
 });
 afterEach(() => vi.useRealTimers());
 
 async function prepareScheduledNotification() {
   const user = userEvent.setup();
-  render(<PushNotificationPage />);
+  renderPage();
   await user.click(screen.getByRole('radio', { name: '일부 회원에게 발송' }));
   fireEvent.change(screen.getByLabelText(/알림명/), {
     target: { value: '예약 안내' },
@@ -80,6 +103,9 @@ test('예약 조건을 확인 모달에 표시하고 확인 후 API로 전송한
   await user.click(screen.getByRole('button', { name: '예약 발송' }));
   await waitFor(() =>
     expect(toast.success).toHaveBeenCalledWith('푸시 알림 예약이 완료되었어요.')
+  );
+  await waitFor(() =>
+    expect(getPushNotificationHistoryAPI).toHaveBeenCalledTimes(2)
   );
   expect(postPushNotificationAPI).toHaveBeenCalledExactlyOnceWith({
     name: '예약 안내',
@@ -183,4 +209,34 @@ test('전체 전공·전체 학번으로 되돌리면 조건이 해제되어 대
   expect(toast.info).toHaveBeenCalledWith(
     '발송 대상 조건을 하나 이상 입력해 주세요.'
   );
+});
+
+test('발송 대상과 메시지 유형을 바꾸면 그 조건의 예상 인원을 표시한다', async () => {
+  const user = userEvent.setup();
+  renderPage();
+
+  expect(getPushNotificationRecipientCountAPI).not.toHaveBeenCalled();
+  await user.click(
+    screen.getByRole('radio', { name: '푸시 알림 허용 회원 전체에게 발송' })
+  );
+  expect(await screen.findByText('예상 발송 대상 2,007명')).toBeInTheDocument();
+
+  await user.click(screen.getByRole('radio', { name: '정보성' }));
+  expect(await screen.findByText('예상 발송 대상 2,210명')).toBeInTheDocument();
+
+  await user.click(screen.getByRole('radio', { name: '일부 회원에게 발송' }));
+  expect(screen.queryByText(/예상 발송 대상/)).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '전공' }));
+  await user.type(screen.getByLabelText('전공 목록 검색'), '수학');
+  await user.click(screen.getByRole('button', { name: '수학' }));
+  expect(await screen.findByText('예상 발송 대상 0명')).toBeInTheDocument();
+  expect(getPushNotificationRecipientCountAPI).toHaveBeenLastCalledWith(
+    { isMarketing: false, major: '수학' },
+    expect.any(AbortSignal)
+  );
+
+  await user.click(
+    screen.getByRole('radio', { name: '관리자에게만 테스트 발송' })
+  );
+  expect(screen.queryByText(/예상 발송 대상/)).not.toBeInTheDocument();
 });

@@ -14,3 +14,25 @@ export interface PushNotification {
   scheduledAt?: string | null;
   isExternal: boolean;
 }
+
+export interface AlertHistoryItem {
+  id: number;
+  templateId: number;
+  name: string;
+  targetType: PushNotification['targetType'];
+  scheduledAt: string | null;
+  status:
+    | 'SCHEDULED'
+    | 'CANCELED'
+    | 'SENDING'
+    | 'SUCCEEDED'
+    | 'FAILED'
+    | 'PARTIAL_FAILED';
+  adminUserId: string;
+  createdAt: string;
+}
+
+export type PushNotificationRecipientCountParams = Pick<
+  PushNotification,
+  'isMarketing' | 'userRoleId' | 'major' | 'studentNumberPrefix'
+>;
