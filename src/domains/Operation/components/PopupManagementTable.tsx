@@ -3,7 +3,7 @@ import { Eye, MoreHorizontalIcon, Pencil, Trash2 } from 'lucide-react';
 import { Badge, Button, DropdownMenu, Table } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
-import type { PopupSummary } from '@/domains/Operation/types/popup';
+import type { PopupSummary } from '@/domains/Operation/types';
 
 type PopupManagementTableProps = {
   popups: PopupSummary[];
@@ -53,17 +53,21 @@ export function PopupManagementTable({
                     {getStatusLabel(popup)}
                   </Badge>
                 </Table.Cell>
-                <Table.Cell className='max-w-[280px]'>
-                  <button
+                <Table.Cell className='w-[280px] max-w-[280px]'>
+                  <Button
                     type='button'
-                    className='block max-w-full truncate text-left font-medium hover:underline focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50'
+                    variant='ghost'
+                    size='sm'
+                    className='h-auto w-full max-w-full min-w-0 justify-start overflow-hidden px-0 py-0 text-left font-medium hover:bg-transparent hover:underline'
                     disabled={disabled}
                     onClick={() => onDetail(popup)}
                     aria-haspopup='dialog'
                     title={popup.title || '제목 없는 팝업'}
                   >
-                    {popup.title || '제목 없는 팝업'}
-                  </button>
+                    <span className='block w-full min-w-0 truncate'>
+                      {popup.title || '제목 없는 팝업'}
+                    </span>
+                  </Button>
                 </Table.Cell>
                 <Table.Cell className='text-center'>
                   {popup.startDate} ~ {popup.endDate}

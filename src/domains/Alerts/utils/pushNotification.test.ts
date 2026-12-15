@@ -2,7 +2,11 @@ import { describe, expect, test } from 'vitest';
 
 import type { PushNotification } from '@/shared/types';
 
-import { toPushApiData } from './pushNotification';
+import {
+  isAllowedPushScheduleTime,
+  restorePushScheduleForEditing,
+  toPushApiData,
+} from './pushNotification';
 
 const baseData: PushNotification = {
   name: '발송 테스트',
@@ -25,6 +29,33 @@ const options = {
 };
 
 describe('알림 요청 데이터 변환', () => {
+  test.each([
+    ['2030-01-02T00:00', '2030-01-01', '24:00'],
+    ['2030-03-01T00:00', '2030-02-28', '24:00'],
+    ['2030-01-01T00:00', '2029-12-31', '24:00'],
+    ['2030-01-01T08:30', '2030-01-01', '08:30'],
+  ])(
+    '기존 예약 %s를 수정할 수 있는 날짜와 시각으로 복원한다',
+    (scheduledAt, date, time) => {
+      expect(restorePushScheduleForEditing(scheduledAt)).toEqual({
+        date,
+        time,
+      });
+    }
+  );
+
+  test.each([
+    ['07:59', false],
+    ['08:00', true],
+    ['23:59', true],
+    ['24:00', true],
+    ['24:01', false],
+    ['00:00', false],
+    ['08:60', false],
+  ])('예약 시각 %s의 허용 여부를 확인한다', (time, allowed) => {
+    expect(isAllowedPushScheduleTime(time)).toBe(allowed);
+  });
+
   test('일부 회원 조건의 등급은 숫자로 바꾸고 문자열 양끝 공백을 제거한다', () => {
     expect(
       toPushApiData(baseData, {
