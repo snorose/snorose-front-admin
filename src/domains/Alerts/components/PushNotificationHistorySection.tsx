@@ -115,7 +115,7 @@ export function PushNotificationHistorySection() {
   return (
     <section
       aria-labelledby='push-notification-history-title'
-      className='flex w-full min-w-0 flex-col gap-4 border-t pt-6'
+      className='flex w-full min-w-0 flex-col gap-1 border-t pt-6'
     >
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <SectionTitle id='push-notification-history-title'>
