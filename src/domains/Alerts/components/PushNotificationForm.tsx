@@ -9,6 +9,7 @@ import {
 } from '@/shared/components';
 import {
   Button,
+  Dialog,
   Input,
   Label,
   RadioGroup,
@@ -370,8 +371,14 @@ export function PushNotificationForm({
     }
   };
 
-  return (
-    <div className='flex w-full flex-col gap-4 rounded-lg border p-4 pb-5'>
+  const form = (
+    <div
+      className={
+        reservation
+          ? 'flex min-w-0 flex-col gap-4'
+          : 'flex w-full flex-col gap-4 rounded-lg border p-4 pb-5'
+      }
+    >
       <section className='flex flex-col gap-4 lg:flex-row'>
         <article className='flex min-w-0 flex-1 flex-col'>
           <div className='flex w-full flex-col gap-4'>
@@ -831,7 +838,7 @@ export function PushNotificationForm({
           onClick={onClose ?? handleResetButtonClick}
           className='min-w-24 shadow-none'
         >
-          {reservation ? '목록으로' : '입력 초기화'}
+          {reservation ? '닫기' : '입력 초기화'}
         </Button>
         <Button
           type='submit'
@@ -848,5 +855,30 @@ export function PushNotificationForm({
         </Button>
       </div>
     </div>
+  );
+
+  if (!reservation) return form;
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !isSubmittingRef.current) onClose?.();
+      }}
+    >
+      <Dialog.Content
+        className='max-h-[90dvh] min-w-0 overflow-y-auto sm:max-w-4xl'
+        showCloseButton={!isLoading}
+      >
+        <Dialog.Header className='pr-8'>
+          <Dialog.Title>푸시 알림 예약 수정</Dialog.Title>
+          <Dialog.Description>
+            목록에서 확인할 수 없는 제목, 본문, 링크, 메시지 유형과 대상 조건은
+            확인 후 다시 입력해 주세요.
+          </Dialog.Description>
+        </Dialog.Header>
+        {form}
+      </Dialog.Content>
+    </Dialog>
   );
 }

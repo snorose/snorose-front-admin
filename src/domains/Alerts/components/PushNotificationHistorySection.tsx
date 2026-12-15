@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { MoreHorizontalIcon, Pencil, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -11,7 +12,12 @@ import {
   type StatusBadgeTone,
   TableStateRow,
 } from '@/shared/components';
-import { Button, ConfirmModal, Table } from '@/shared/components/ui';
+import {
+  Button,
+  ConfirmModal,
+  DropdownMenu,
+  Table,
+} from '@/shared/components/ui';
 import type { AlertHistoryItem } from '@/shared/types';
 import { formatDateTimeToMinutes, getErrorMessage } from '@/shared/utils';
 
@@ -83,33 +89,6 @@ export function PushNotificationHistorySection() {
       cancelPending.current = false;
     },
   });
-
-  if (editing) {
-    return (
-      <section
-        aria-labelledby='push-notification-reservation-title'
-        className='flex w-full min-w-0 flex-col gap-4'
-      >
-        <div className='flex flex-col gap-1'>
-          <SectionTitle id='push-notification-reservation-title'>
-            푸시 알림 예약 수정
-          </SectionTitle>
-          <p className='text-muted-foreground text-sm'>
-            목록에서 확인할 수 없는 제목, 본문, 링크, 메시지 유형과 대상 조건은
-            확인 후 다시 입력해 주세요.
-          </p>
-        </div>
-        <PushNotificationForm
-          reservation={editing}
-          onClose={() => setEditing(undefined)}
-          onSaved={() => {
-            setEditing(undefined);
-            void refresh();
-          }}
-        />
-      </section>
-    );
-  }
 
   const items = history.data ?? [];
 
@@ -201,28 +180,36 @@ export function PushNotificationHistorySection() {
                   </Table.Cell>
                   <Table.Cell>
                     {item.status === 'SCHEDULED' ? (
-                      <div className='flex justify-center gap-2'>
-                        <Button
-                          type='button'
-                          size='sm'
-                          variant='outline'
-                          disabled={history.isFetching || history.isError}
-                          aria-label={`${item.name} 예약 수정`}
-                          onClick={() => setEditing(item)}
-                        >
-                          수정
-                        </Button>
-                        <Button
-                          type='button'
-                          size='sm'
-                          variant='outline'
-                          disabled={history.isFetching || history.isError}
-                          aria-label={`${item.name} 예약 취소`}
-                          onClick={() => setCanceling(item)}
-                        >
-                          취소
-                        </Button>
-                      </div>
+                      <DropdownMenu>
+                        <DropdownMenu.Trigger asChild>
+                          <Button
+                            type='button'
+                            variant='ghost'
+                            size='icon-sm'
+                            disabled={history.isFetching || history.isError}
+                            aria-label={`${item.name} 예약 관리 메뉴 열기`}
+                          >
+                            <MoreHorizontalIcon aria-hidden='true' />
+                          </Button>
+                        </DropdownMenu.Trigger>
+                        <DropdownMenu.Content align='end'>
+                          <DropdownMenu.Item
+                            disabled={history.isFetching || history.isError}
+                            onSelect={() => setEditing(item)}
+                          >
+                            <Pencil aria-hidden='true' />
+                            수정
+                          </DropdownMenu.Item>
+                          <DropdownMenu.Item
+                            disabled={history.isFetching || history.isError}
+                            variant='destructive'
+                            onSelect={() => setCanceling(item)}
+                          >
+                            <XCircle aria-hidden='true' />
+                            예약 취소
+                          </DropdownMenu.Item>
+                        </DropdownMenu.Content>
+                      </DropdownMenu>
                     ) : (
                       <span className='text-muted-foreground'>–</span>
                     )}
@@ -233,6 +220,17 @@ export function PushNotificationHistorySection() {
           </Table.Body>
         </Table>
       </div>
+      {editing && (
+        <PushNotificationForm
+          key={editing.id}
+          reservation={editing}
+          onClose={() => setEditing(undefined)}
+          onSaved={() => {
+            setEditing(undefined);
+            void refresh();
+          }}
+        />
+      )}
       <ConfirmModal
         isOpen={Boolean(canceling)}
         title='알림 예약 취소'
