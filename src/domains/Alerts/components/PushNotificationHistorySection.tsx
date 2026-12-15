@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import {
+  RefreshButton,
   ResultCount,
   SectionTitle,
   StatusBadge,
@@ -132,15 +133,10 @@ export function PushNotificationHistorySection() {
                   : 'ready'
             }
           />
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            disabled={history.isFetching}
-            onClick={() => void history.refetch()}
-          >
-            새로고침
-          </Button>
+          <RefreshButton
+            isFetching={history.isFetching}
+            onRefresh={() => void history.refetch()}
+          />
         </div>
       </div>
       <div className='overflow-hidden rounded-lg border'>

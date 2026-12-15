@@ -3,12 +3,11 @@ import {
   MoreHorizontalIcon,
   NotebookPen,
   Pencil,
-  RefreshCw,
   SquareCheck,
   Trash2,
 } from 'lucide-react';
 
-import { SectionTitle, StatusBadge } from '@/shared/components';
+import { RefreshButton, SectionTitle, StatusBadge } from '@/shared/components';
 import { Button, DropdownMenu, Skeleton, Table } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
@@ -57,16 +56,7 @@ export function MaintenanceListSection({
           서버 점검 일정 조회
         </SectionTitle>
         {onRefresh && (
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            disabled={isFetching}
-            onClick={onRefresh}
-          >
-            <RefreshCw aria-hidden='true' />
-            새로고침
-          </Button>
+          <RefreshButton isFetching={isFetching} onRefresh={onRefresh} />
         )}
       </div>
       {errorMessage && (
