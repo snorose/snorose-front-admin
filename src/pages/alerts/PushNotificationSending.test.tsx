@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   act,
   fireEvent,
@@ -11,11 +12,25 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import { postPushNotificationAPI } from '@/apis';
+import { getPushNotificationHistoryAPI, postPushNotificationAPI } from '@/apis';
 
 import PushNotificationPage from './PushNotificationPage';
 
-vi.mock('@/apis', () => ({ postPushNotificationAPI: vi.fn() }));
+function renderPage() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <PushNotificationPage />
+    </QueryClientProvider>
+  );
+}
+
+vi.mock('@/apis', () => ({
+  getPushNotificationHistoryAPI: vi.fn().mockResolvedValue([]),
+  postPushNotificationAPI: vi.fn(),
+}));
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
@@ -50,7 +65,7 @@ afterEach(() => vi.useRealTimers());
 
 async function prepareScheduledNotification() {
   const user = userEvent.setup();
-  render(<PushNotificationPage />);
+  renderPage();
   await user.click(screen.getByRole('radio', { name: '일부 회원에게 발송' }));
   fireEvent.change(screen.getByLabelText(/알림명/), {
     target: { value: '예약 안내' },
@@ -80,6 +95,9 @@ test('예약 조건을 확인 모달에 표시하고 확인 후 API로 전송한
   await user.click(screen.getByRole('button', { name: '예약 발송' }));
   await waitFor(() =>
     expect(toast.success).toHaveBeenCalledWith('푸시 알림 예약이 완료되었어요.')
+  );
+  await waitFor(() =>
+    expect(getPushNotificationHistoryAPI).toHaveBeenCalledTimes(2)
   );
   expect(postPushNotificationAPI).toHaveBeenCalledExactlyOnceWith({
     name: '예약 안내',
