@@ -777,8 +777,7 @@ export function PushNotificationForm({
                 id={`${inputId}-ad-id-help`}
                 className='text-muted-foreground text-xs'
               >
-                광고를 구분하기 위한 식별자예요. 전달받은 광고 식별자가 있을
-                때만 입력하고, 없으면 비워두세요.
+                전달받은 광고 식별자가 있을 때만 입력하고, 없으면 비워두세요.
               </p>
             </div>
           </div>
