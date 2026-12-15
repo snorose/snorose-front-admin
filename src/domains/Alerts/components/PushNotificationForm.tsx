@@ -29,6 +29,7 @@ import { USER_ROLES } from '@/domains/MemberInfo/constants';
 import { patchPushNotificationAPI, postPushNotificationAPI } from '@/apis';
 
 import { PushNotificationConfirmModal } from './PushNotificationConfirmModal';
+import { PushNotificationRecipientCount } from './PushNotificationRecipientCount';
 
 /** 알림 링크: 스노로즈 내부(경로만) vs 외부(전체 URL) */
 type UrlInputType = 'internal' | 'external';
@@ -628,7 +629,7 @@ export function PushNotificationForm({
               </div>
             </div>
             <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
-              <div className='flex flex-col gap-2'>
+              <div className='flex min-w-0 flex-1 flex-col gap-2'>
                 <Label id={`${inputId}-isMarketing-label`} required>
                   메시지 유형
                 </Label>
@@ -671,6 +672,18 @@ export function PushNotificationForm({
                     </Label>
                   </div>
                 </RadioGroup>
+                {hasSelectedMessageType &&
+                  (targetType === 'ALL' ||
+                    (targetType === 'FILTERED' && targetSummary)) && (
+                    <PushNotificationRecipientCount
+                      params={{
+                        isMarketing: requestData.isMarketing,
+                        userRoleId: requestData.userRoleId,
+                        major: requestData.major,
+                        studentNumberPrefix: requestData.studentNumberPrefix,
+                      }}
+                    />
+                  )}
               </div>
             </div>
             <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>

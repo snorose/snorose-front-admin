@@ -31,7 +31,7 @@ function renderPage() {
 
 vi.mock('@/apis', () => ({
   getPushNotificationHistoryAPI: vi.fn().mockResolvedValue([]),
-  getPushNotificationRecipientCountAPI: vi.fn(),
+  getPushNotificationRecipientCountAPI: vi.fn().mockResolvedValue(2007),
   postPushNotificationAPI: vi.fn(),
 }));
 

@@ -31,3 +31,8 @@ export interface AlertHistoryItem {
   adminUserId: string;
   createdAt: string;
 }
+
+export type PushNotificationRecipientCountParams = Pick<
+  PushNotification,
+  'isMarketing' | 'userRoleId' | 'major' | 'studentNumberPrefix'
+>;

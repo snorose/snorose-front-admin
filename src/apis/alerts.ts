@@ -3,17 +3,21 @@ import type {
   AlertHistoryItem,
   BaseResponse,
   PushNotification,
+  PushNotificationRecipientCountParams,
 } from '@/shared/types';
 
 export const getPushNotificationRecipientCountAPI = async (
-  isMarketing: boolean,
+  params: PushNotificationRecipientCountParams,
   signal?: AbortSignal
 ): Promise<number> => {
-  const response = await axiosInstance.get<BaseResponse<number>>(
+  const { data } = await axiosInstance.get<BaseResponse<number>>(
     '/v1/admin/alerts/count',
-    { params: { isMarketing }, signal }
+    { params, signal }
   );
-  return response.data.result;
+  if (!data.isSuccess) {
+    throw new Error(data.message || '발송 대상 인원을 조회하지 못했어요.');
+  }
+  return data.result;
 };
 
 export const postPushNotificationAPI = async (

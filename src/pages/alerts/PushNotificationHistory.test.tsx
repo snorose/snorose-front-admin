@@ -22,6 +22,7 @@ import PushNotificationPage from './PushNotificationPage';
 vi.mock('@/apis', () => ({
   cancelPushNotificationAPI: vi.fn(),
   getPushNotificationHistoryAPI: vi.fn(),
+  getPushNotificationRecipientCountAPI: vi.fn().mockResolvedValue(2007),
   patchPushNotificationAPI: vi.fn(),
 }));
 
