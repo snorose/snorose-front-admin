@@ -136,3 +136,28 @@ test('예약을 즉시 발송으로 수정할 때 확인 후 scheduledAt을 null
     });
   });
 });
+
+test('새로고침에 실패해도 직전에 조회한 이력을 표시하고 다시 조회할 수 있다', async () => {
+  vi.mocked(getPushNotificationHistoryAPI)
+    .mockResolvedValueOnce([reservation])
+    .mockRejectedValueOnce(new Error('목록 조회 실패'))
+    .mockResolvedValueOnce([{ ...reservation, status: 'CANCELED' }]);
+  const user = renderHistory();
+  const table = within(screen.getByRole('table'));
+
+  expect(
+    await table.findByRole('cell', { name: '예약 안내' })
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '새로고침' }));
+  expect(await table.findByRole('alert')).toHaveTextContent('목록 조회 실패');
+  expect(table.getByRole('cell', { name: '예약 안내' })).toBeInTheDocument();
+  expect(
+    table.getByRole('button', { name: '예약 안내 예약 취소' })
+  ).toBeDisabled();
+
+  await user.click(screen.getByRole('button', { name: '새로고침' }));
+  expect(
+    await table.findByText('예약 취소', { selector: '[data-slot=badge]' })
+  ).toBeInTheDocument();
+  expect(table.queryByRole('alert')).not.toBeInTheDocument();
+});

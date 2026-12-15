@@ -13,7 +13,7 @@ import {
   StatusBadge,
   TableStateRow,
 } from '@/shared/components';
-import { Button, DropdownMenu, Skeleton, Table } from '@/shared/components/ui';
+import { Button, DropdownMenu, Table } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
 import type { ServerMaintenanceListItem } from '../types/maintenance';
@@ -106,14 +106,11 @@ export function MaintenanceListSection({
               />
             )}
             {isLoading ? (
-              <Table.Row>
-                <Table.Cell colSpan={8}>
-                  <span role='status' className='sr-only'>
-                    서버 점검 일정을 불러오는 중입니다.
-                  </span>
-                  <Skeleton className='h-5 w-full' />
-                </Table.Cell>
-              </Table.Row>
+              <TableStateRow
+                state='loading'
+                colSpan={8}
+                message='서버 점검 일정을 불러오는 중입니다.'
+              />
             ) : items.length ? (
               items.map((item) => {
                 const status = STATUS_META[item.status];
@@ -205,11 +202,11 @@ export function MaintenanceListSection({
                 );
               })
             ) : errorMessage ? null : (
-              <Table.Row>
-                <Table.Cell colSpan={8} className='text-center'>
-                  등록된 일정이 없습니다.
-                </Table.Cell>
-              </Table.Row>
+              <TableStateRow
+                state='empty'
+                colSpan={8}
+                message='등록된 일정이 없습니다.'
+              />
             )}
           </Table.Body>
         </Table>

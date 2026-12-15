@@ -139,7 +139,10 @@ export function PushNotificationHistorySection() {
           />
         </div>
       </div>
-      <div className='overflow-hidden rounded-lg border'>
+      <div
+        className='overflow-hidden rounded-lg border'
+        aria-busy={history.isFetching}
+      >
         <Table className='[&_td]:text-center [&_th]:text-center'>
           <Table.Header>
             <Table.Row>
@@ -171,63 +174,62 @@ export function PushNotificationHistorySection() {
                 message='알림 발송 이력이 없어요.'
               />
             )}
-            {history.isSuccess &&
-              items.map((item) => {
-                const status = STATUS_LABELS[item.status];
-                return (
-                  <Table.Row key={item.id}>
-                    <Table.Cell className='tabular-nums'>{item.id}</Table.Cell>
-                    <Table.Cell>
-                      <StatusBadge tone={status?.tone ?? 'neutral'}>
-                        {status?.label ?? item.status}
-                      </StatusBadge>
-                    </Table.Cell>
-                    <Table.Cell className='min-w-40 break-words whitespace-normal'>
-                      {item.name}
-                    </Table.Cell>
-                    <Table.Cell>
-                      {TARGET_LABELS[item.targetType] ?? item.targetType}
-                    </Table.Cell>
-                    <Table.Cell className='tabular-nums'>
-                      {item.scheduledAt === null
-                        ? '즉시 발송'
-                        : formatDateTimeToMinutes(item.scheduledAt)}
-                    </Table.Cell>
-                    <Table.Cell>{item.adminUserId}</Table.Cell>
-                    <Table.Cell className='tabular-nums'>
-                      {formatDateTimeToMinutes(item.createdAt)}
-                    </Table.Cell>
-                    <Table.Cell>
-                      {item.status === 'SCHEDULED' ? (
-                        <div className='flex justify-center gap-2'>
-                          <Button
-                            type='button'
-                            size='sm'
-                            variant='outline'
-                            disabled={history.isFetching}
-                            aria-label={`${item.name} 예약 수정`}
-                            onClick={() => setEditing(item)}
-                          >
-                            수정
-                          </Button>
-                          <Button
-                            type='button'
-                            size='sm'
-                            variant='outline'
-                            disabled={history.isFetching}
-                            aria-label={`${item.name} 예약 취소`}
-                            onClick={() => setCanceling(item)}
-                          >
-                            취소
-                          </Button>
-                        </div>
-                      ) : (
-                        <span className='text-muted-foreground'>–</span>
-                      )}
-                    </Table.Cell>
-                  </Table.Row>
-                );
-              })}
+            {items.map((item) => {
+              const status = STATUS_LABELS[item.status];
+              return (
+                <Table.Row key={item.id}>
+                  <Table.Cell className='tabular-nums'>{item.id}</Table.Cell>
+                  <Table.Cell>
+                    <StatusBadge tone={status?.tone ?? 'neutral'}>
+                      {status?.label ?? item.status}
+                    </StatusBadge>
+                  </Table.Cell>
+                  <Table.Cell className='min-w-40 break-words whitespace-normal'>
+                    {item.name}
+                  </Table.Cell>
+                  <Table.Cell>
+                    {TARGET_LABELS[item.targetType] ?? item.targetType}
+                  </Table.Cell>
+                  <Table.Cell className='tabular-nums'>
+                    {item.scheduledAt === null
+                      ? '즉시 발송'
+                      : formatDateTimeToMinutes(item.scheduledAt)}
+                  </Table.Cell>
+                  <Table.Cell>{item.adminUserId}</Table.Cell>
+                  <Table.Cell className='tabular-nums'>
+                    {formatDateTimeToMinutes(item.createdAt)}
+                  </Table.Cell>
+                  <Table.Cell>
+                    {item.status === 'SCHEDULED' ? (
+                      <div className='flex justify-center gap-2'>
+                        <Button
+                          type='button'
+                          size='sm'
+                          variant='outline'
+                          disabled={history.isFetching || history.isError}
+                          aria-label={`${item.name} 예약 수정`}
+                          onClick={() => setEditing(item)}
+                        >
+                          수정
+                        </Button>
+                        <Button
+                          type='button'
+                          size='sm'
+                          variant='outline'
+                          disabled={history.isFetching || history.isError}
+                          aria-label={`${item.name} 예약 취소`}
+                          onClick={() => setCanceling(item)}
+                        >
+                          취소
+                        </Button>
+                      </div>
+                    ) : (
+                      <span className='text-muted-foreground'>–</span>
+                    )}
+                  </Table.Cell>
+                </Table.Row>
+              );
+            })}
           </Table.Body>
         </Table>
       </div>
