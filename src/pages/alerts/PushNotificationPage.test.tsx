@@ -178,8 +178,6 @@ describe('PushNotificationPage', () => {
     expect(
       screen.getByText('푸시 알림을 허용한 회원을 대상으로 전송할 수 있어요.')
     ).toBeInTheDocument();
-    expect(screen.getByText('필수 정보')).toBeInTheDocument();
-    expect(screen.getByText('발송 옵션')).toBeInTheDocument();
   });
 
   test('모든 입력 필드가 렌더링된다', () => {

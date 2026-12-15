@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import {
   DateTimePicker,
   SearchableSelect,
-  SectionTitle,
   StatusBadge,
 } from '@/shared/components';
 import {
@@ -366,11 +365,10 @@ export function PushNotificationForm({
   };
 
   return (
-    <div className='flex w-full flex-col gap-6'>
+    <div className='flex w-full flex-col gap-4 rounded-lg border p-4 pb-5'>
       <section className='flex flex-col gap-4 lg:flex-row'>
-        <article className='flex w-full flex-col gap-1'>
-          <SectionTitle>필수 정보</SectionTitle>
-          <div className='flex w-full flex-col gap-4 rounded-lg border p-4 pb-5'>
+        <article className='flex min-w-0 flex-1 flex-col'>
+          <div className='flex w-full flex-col gap-4'>
             <div className='flex flex-col gap-1'>
               <Label htmlFor={`${inputId}-name`} required>
                 알림명
@@ -508,8 +506,7 @@ export function PushNotificationForm({
           </div>
         </article>
 
-        <article className='flex w-full flex-col gap-1'>
-          <SectionTitle>발송 옵션</SectionTitle>
+        <article className='flex min-w-0 flex-1 flex-col'>
           <div className='flex flex-col gap-2'>
             <div className='flex items-center justify-between rounded-lg border bg-blue-50 p-4'>
               <div className='flex w-full flex-col gap-2'>
@@ -796,7 +793,7 @@ export function PushNotificationForm({
         adId={requestData.adId ?? undefined}
       />
 
-      <div className='flex justify-end gap-2'>
+      <div className='flex flex-wrap justify-end gap-2'>
         <Button
           type='button'
           variant='outline'
