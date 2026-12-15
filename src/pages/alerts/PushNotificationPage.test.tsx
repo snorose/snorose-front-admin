@@ -174,7 +174,7 @@ describe('PushNotificationPage', () => {
   test('페이지가 정상적으로 렌더링된다', () => {
     renderPage();
 
-    expect(screen.getByText('푸시 알림 전송')).toBeInTheDocument();
+    expect(screen.getByText('푸시 알림 발송')).toBeInTheDocument();
     expect(
       screen.getByText('푸시 알림을 허용한 회원을 대상으로 전송할 수 있어요.')
     ).toBeInTheDocument();

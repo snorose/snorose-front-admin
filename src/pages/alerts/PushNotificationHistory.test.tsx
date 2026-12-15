@@ -69,7 +69,7 @@ test('예약 행에서만 관리 버튼을 표시하고 확인 후 이력 ID로 
     name: '예약 안내 예약 취소',
   });
   expect(
-    screen.getByRole('heading', { name: '푸시 알림 전송' })
+    screen.getByRole('heading', { name: '푸시 알림 발송' })
   ).toBeInTheDocument();
   expect(
     screen.getByRole('region', { name: '푸시 알림 발송 이력' })
