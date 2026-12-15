@@ -26,7 +26,14 @@ export function PushNotificationRecipientCount({
         ) : count.isError || count.data === undefined ? (
           '발송 대상 인원을 조회하지 못했어요.'
         ) : (
-          <strong>예상 발송 대상 {count.data.toLocaleString('ko-KR')}명</strong>
+          <>
+            <strong>
+              예상 발송 대상 {count.data.toLocaleString('ko-KR')}명
+            </strong>
+            <span className='text-muted-foreground ml-2 text-xs'>
+              {params.isMarketing ? '광고성 기준' : '정보성 기준'}
+            </span>
+          </>
         )}
       </p>
       {count.isError && (

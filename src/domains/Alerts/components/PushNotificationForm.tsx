@@ -504,7 +504,7 @@ export function PushNotificationForm({
               </p>
             </div>
             <div className='flex flex-col gap-1'>
-              <Label htmlFor={`${inputId}-ad-id`}>광고 식별자 (선택)</Label>
+              <Label htmlFor={`${inputId}-ad-id`}>광고 식별자</Label>
               <Input
                 id={`${inputId}-ad-id`}
                 aria-describedby={`${inputId}-ad-id-help`}
@@ -760,18 +760,6 @@ export function PushNotificationForm({
                     </div>
                   </div>
                 )}
-                {hasSelectedMessageType &&
-                  (targetType === 'ALL' ||
-                    (targetType === 'FILTERED' && targetSummary)) && (
-                    <PushNotificationRecipientCount
-                      params={{
-                        isMarketing: requestData.isMarketing,
-                        userRoleId: requestData.userRoleId,
-                        major: requestData.major,
-                        studentNumberPrefix: requestData.studentNumberPrefix,
-                      }}
-                    />
-                  )}
               </div>
             </div>
           </div>
@@ -790,29 +778,43 @@ export function PushNotificationForm({
         adId={requestData.adId ?? undefined}
       />
 
-      <div className='flex flex-wrap justify-end gap-2'>
-        <Button
-          type='button'
-          variant='outline'
-          disabled={isLoading}
-          onClick={onClose ?? handleResetButtonClick}
-          className='min-w-24 shadow-none'
-        >
-          {reservation ? '목록으로' : '입력 초기화'}
-        </Button>
-        <Button
-          type='submit'
-          variant='default'
-          className='min-w-24 shadow-none'
-          disabled={isLoading}
-          onClick={handleApplyButtonClick}
-        >
-          {reservation
-            ? '수정 내용 확인'
-            : sendTiming === 'scheduled'
-              ? '예약 내용 확인'
-              : '발송 내용 확인'}
-        </Button>
+      <div className='flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end'>
+        {hasSelectedMessageType &&
+          (targetType === 'ALL' ||
+            (targetType === 'FILTERED' && targetSummary)) && (
+            <PushNotificationRecipientCount
+              params={{
+                isMarketing: requestData.isMarketing,
+                userRoleId: requestData.userRoleId,
+                major: requestData.major,
+                studentNumberPrefix: requestData.studentNumberPrefix,
+              }}
+            />
+          )}
+        <div className='ml-auto flex flex-wrap justify-end gap-2'>
+          <Button
+            type='button'
+            variant='outline'
+            disabled={isLoading}
+            onClick={onClose ?? handleResetButtonClick}
+            className='min-w-24 shadow-none'
+          >
+            {reservation ? '목록으로' : '입력 초기화'}
+          </Button>
+          <Button
+            type='submit'
+            variant='default'
+            className='min-w-24 shadow-none'
+            disabled={isLoading}
+            onClick={handleApplyButtonClick}
+          >
+            {reservation
+              ? '수정 내용 확인'
+              : sendTiming === 'scheduled'
+                ? '예약 내용 확인'
+                : '발송 내용 확인'}
+          </Button>
+        </div>
       </div>
     </div>
   );
