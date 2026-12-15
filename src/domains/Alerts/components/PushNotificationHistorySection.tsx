@@ -193,11 +193,15 @@ export function PushNotificationHistorySection() {
                           </Button>
                         </DropdownMenu.Trigger>
                         <DropdownMenu.Content align='end'>
-                          <DropdownMenu.Item onSelect={() => setEditing(item)}>
+                          <DropdownMenu.Item
+                            disabled={history.isFetching || history.isError}
+                            onSelect={() => setEditing(item)}
+                          >
                             <Pencil aria-hidden='true' />
                             수정
                           </DropdownMenu.Item>
                           <DropdownMenu.Item
+                            disabled={history.isFetching || history.isError}
                             variant='destructive'
                             onSelect={() => setCanceling(item)}
                           >

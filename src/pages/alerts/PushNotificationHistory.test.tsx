@@ -37,10 +37,11 @@ const reservation: AlertHistoryItem = {
   createdAt: '2026-12-15T10:00:00.000001',
 };
 
-function renderHistory() {
-  const queryClient = new QueryClient({
+function renderHistory(
+  queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
-  });
+  })
+) {
   render(
     <QueryClientProvider client={queryClient}>
       <PushNotificationPage />
@@ -163,4 +164,38 @@ test('새로고침에 실패해도 직전에 조회한 이력을 표시하고 �
     await table.findByText('예약 취소', { selector: '[data-slot=badge]' })
   ).toBeInTheDocument();
   expect(table.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('메뉴를 연 상태에서 재조회가 시작되면 수정과 취소를 선택할 수 없다', async () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  let finishRefresh!: (items: AlertHistoryItem[]) => void;
+  vi.mocked(getPushNotificationHistoryAPI)
+    .mockResolvedValueOnce([reservation])
+    .mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishRefresh = resolve;
+      })
+    );
+
+  const user = renderHistory(queryClient);
+  const menuButton = await screen.findByRole('button', {
+    name: '예약 안내 예약 관리 메뉴 열기',
+  });
+  await user.click(menuButton);
+  const menu = screen.getByRole('menu');
+  const editItem = within(menu).getByRole('menuitem', { name: '수정' });
+  const cancelItem = within(menu).getByRole('menuitem', { name: '예약 취소' });
+
+  expect(editItem).not.toHaveAttribute('data-disabled');
+  expect(cancelItem).not.toHaveAttribute('data-disabled');
+
+  const refresh = queryClient.refetchQueries();
+  await waitFor(() => {
+    expect(editItem).toHaveAttribute('data-disabled');
+    expect(cancelItem).toHaveAttribute('data-disabled');
+  });
+  finishRefresh([reservation]);
+  await refresh;
 });
