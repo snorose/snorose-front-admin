@@ -27,10 +27,10 @@ const COLUMNS = [
   '이력 ID',
   '알림명',
   '발송 대상',
-  '예약 일시 (KST)',
+  '예약 일시',
   '상태',
   '요청 관리자',
-  '등록 일시 (KST)',
+  '요청 일시',
   '관리',
 ];
 const TARGET_LABELS: Record<AlertHistoryItem['targetType'], string> = {
@@ -143,7 +143,7 @@ export function PushNotificationHistorySection() {
           </Button>
         </div>
       </div>
-      <div className='rounded-lg border'>
+      <div className='overflow-hidden rounded-lg border'>
         <Table className='[&_td]:text-center [&_th]:text-center'>
           <Table.Header>
             <Table.Row>
@@ -202,7 +202,7 @@ export function PushNotificationHistorySection() {
                       {formatDateTimeToMinutes(item.createdAt)}
                     </Table.Cell>
                     <Table.Cell>
-                      {item.status === 'SCHEDULED' && (
+                      {item.status === 'SCHEDULED' ? (
                         <div className='flex justify-center gap-2'>
                           <Button
                             type='button'
@@ -225,6 +225,8 @@ export function PushNotificationHistorySection() {
                             취소
                           </Button>
                         </div>
+                      ) : (
+                        <span className='text-muted-foreground'>–</span>
                       )}
                     </Table.Cell>
                   </Table.Row>
