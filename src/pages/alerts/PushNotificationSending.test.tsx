@@ -229,6 +229,7 @@ test('발송 대상과 메시지 유형을 바꾸면 그 조건의 예상 인원
 
   await user.click(screen.getByRole('radio', { name: '일부 회원에게 발송' }));
   expect(screen.queryByText(/예상 발송 대상/)).not.toBeInTheDocument();
+  expect(screen.getByText('전체', { selector: 'strong' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: '전공' }));
   await user.type(screen.getByLabelText('전공 목록 검색'), '수학');
   await user.click(screen.getByRole('button', { name: '수학' }));

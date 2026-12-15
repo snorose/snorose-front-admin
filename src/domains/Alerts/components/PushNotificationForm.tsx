@@ -161,10 +161,12 @@ export function PushNotificationForm({
     scheduledDate,
     scheduledTime,
   });
-  const selectedTargetSummary = targetType === 'FILTERED' ? targetSummary : '';
+  const selectedTargetSummary =
+    targetType === 'FILTERED' ? targetSummary || '전체' : '';
   const showRecipientCount =
     hasSelectedMessageType &&
-    (targetType === 'ALL' || Boolean(selectedTargetSummary));
+    (targetType === 'ALL' ||
+      (targetType === 'FILTERED' && Boolean(targetSummary)));
   const { scheduledAt } = requestData;
   const isSubmittingRef = useRef(false);
 
@@ -579,77 +581,79 @@ export function PushNotificationForm({
                 <Label id={`${inputId}-send-time-label`} required>
                   발송 시점
                 </Label>
-                <RadioGroup
-                  aria-labelledby={`${inputId}-send-time-label`}
-                  value={sendTiming}
-                  onValueChange={(value) =>
-                    setSendTiming(value as 'immediate' | 'scheduled')
-                  }
-                  className='flex flex-col gap-1 rounded-md border px-3 py-2'
-                >
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='immediate'
-                      id={`${inputId}-send-immediate`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-send-immediate`}
-                      className='cursor-pointer font-normal'
-                    >
-                      즉시 발송
-                    </Label>
-                  </div>
-                  <div className='flex items-center gap-3'>
-                    <RadioGroup.Item
-                      value='scheduled'
-                      id={`${inputId}-send-scheduled`}
-                    />
-                    <Label
-                      htmlFor={`${inputId}-send-scheduled`}
-                      className='cursor-pointer font-normal'
-                    >
-                      예약 발송
-                    </Label>
-                  </div>
-                </RadioGroup>
-                {sendTiming === 'scheduled' && (
-                  <>
-                    <DateTimePicker
-                      label='예약 발송 일시'
-                      hideLabel
-                      layout='horizontal'
-                      className='w-full max-w-lg'
-                      date={scheduledDate}
-                      time={scheduledTime}
-                      onDateSelect={(date) => {
-                        setScheduledDate(date);
-                        if (
-                          formatDateValue(date) === minimumDate &&
-                          scheduledTime < minimumTime
-                        ) {
-                          setScheduledTime(minimumTime);
+                <div className='flex flex-col gap-2 rounded-md border px-3 py-2'>
+                  <RadioGroup
+                    aria-labelledby={`${inputId}-send-time-label`}
+                    value={sendTiming}
+                    onValueChange={(value) =>
+                      setSendTiming(value as 'immediate' | 'scheduled')
+                    }
+                    className='flex flex-col gap-1'
+                  >
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='immediate'
+                        id={`${inputId}-send-immediate`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-send-immediate`}
+                        className='cursor-pointer font-normal'
+                      >
+                        즉시 발송
+                      </Label>
+                    </div>
+                    <div className='flex items-center gap-3'>
+                      <RadioGroup.Item
+                        value='scheduled'
+                        id={`${inputId}-send-scheduled`}
+                      />
+                      <Label
+                        htmlFor={`${inputId}-send-scheduled`}
+                        className='cursor-pointer font-normal'
+                      >
+                        예약 발송
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                  {sendTiming === 'scheduled' && (
+                    <div className='flex min-w-0 flex-col gap-1 sm:pl-7'>
+                      <DateTimePicker
+                        label='예약 발송 일시'
+                        hideLabel
+                        layout='horizontal'
+                        className='w-full max-w-lg'
+                        date={scheduledDate}
+                        time={scheduledTime}
+                        onDateSelect={(date) => {
+                          setScheduledDate(date);
+                          if (
+                            formatDateValue(date) === minimumDate &&
+                            scheduledTime < minimumTime
+                          ) {
+                            setScheduledTime(minimumTime);
+                          }
+                        }}
+                        onTimeChange={setScheduledTime}
+                        datePlaceholder='발송 날짜 선택'
+                        minuteStep={reservation ? 1 : 5}
+                        hourRange={
+                          reservation ? undefined : [SEND_START_HOUR, 24]
                         }
-                      }}
-                      onTimeChange={setScheduledTime}
-                      datePlaceholder='발송 날짜 선택'
-                      minuteStep={reservation ? 1 : 5}
-                      hourRange={
-                        reservation ? undefined : [SEND_START_HOUR, 24]
-                      }
-                      minDate={minimumDate}
-                      minTime={
-                        formatDateValue(scheduledDate) === minimumDate
-                          ? minimumTime
-                          : undefined
-                      }
-                    />
-                    <p className='text-muted-foreground text-xs'>
-                      {reservation
-                        ? '서울 시간(KST) 기준으로 입력해 주세요.'
-                        : '서울 시간(KST) 기준 08:00~24:00에 예약할 수 있어요.'}
-                    </p>
-                  </>
-                )}
+                        minDate={minimumDate}
+                        minTime={
+                          formatDateValue(scheduledDate) === minimumDate
+                            ? minimumTime
+                            : undefined
+                        }
+                      />
+                      <p className='text-muted-foreground text-xs'>
+                        {reservation
+                          ? '서울 시간(KST) 기준으로 입력해 주세요.'
+                          : '서울 시간(KST) 기준 08:00~24:00에 예약할 수 있어요.'}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
             <div className='flex'>
