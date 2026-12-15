@@ -799,19 +799,17 @@ export function PushNotificationForm({
       <div className='flex justify-end gap-2'>
         <Button
           type='button'
-          size='lg'
           variant='outline'
           disabled={isLoading}
           onClick={onClose ?? handleResetButtonClick}
-          className='w-32'
+          className='min-w-24 shadow-none'
         >
           {reservation ? '목록으로' : '입력 초기화'}
         </Button>
         <Button
           type='submit'
-          size='lg'
           variant='default'
-          className='w-32'
+          className='min-w-24 shadow-none'
           disabled={isLoading}
           onClick={handleApplyButtonClick}
         >
