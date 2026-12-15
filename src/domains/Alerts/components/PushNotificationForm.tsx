@@ -609,10 +609,10 @@ export function PushNotificationForm({
                       includeAllOption={false}
                     />
                     <div
-                      className='bg-muted/50 flex flex-col gap-1 rounded-md p-3'
+                      className='border-primary/25 bg-background flex flex-col gap-1 rounded-md border p-3'
                       role='status'
                     >
-                      <p className='text-muted-foreground text-xs'>
+                      <p className='text-foreground text-xs font-semibold'>
                         선택한 조건
                       </p>
                       <p className='text-sm font-medium'>
