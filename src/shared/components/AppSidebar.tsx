@@ -1,11 +1,14 @@
 import { NavLink, useLocation } from 'react-router-dom';
 
-import { NavUser } from '@/shared/components';
 import { Badge, Sidebar } from '@/shared/components/ui';
-import { SIDEBAR_MENUS } from '@/shared/constants';
+import { PATHS, SIDEBAR_MENUS } from '@/shared/constants';
 import { cn } from '@/shared/lib';
 
+import { RecentPendingInquiryBadge } from '@/domains/InquiryReport/components';
+
 import { snoroseLogo } from '@/assets';
+
+import { NavUser } from './NavUser';
 
 const sidebarMenuSubButtonClassName = cn(
   'hover:bg-blue-50 hover:!text-current',
@@ -60,6 +63,9 @@ export const AppSidebar = ({
                       >
                         <NavLink to={subItem.url}>
                           <span>{subItem.title}</span>
+                          {subItem.url === PATHS.INQUIRY_REPORT && (
+                            <RecentPendingInquiryBadge />
+                          )}
                           {subItem.beta && (
                             <Badge variant='outline'>Beta</Badge>
                           )}

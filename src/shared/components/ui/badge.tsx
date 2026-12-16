@@ -20,9 +20,14 @@ const badgeVariants = cva(
           'text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         unstyled: '',
       },
+      size: {
+        default: '',
+        count: 'size-5 p-0 text-[10px] leading-none tabular-nums',
+      },
     },
     defaultVariants: {
       variant: 'default',
+      size: 'default',
     },
   }
 );
@@ -30,6 +35,7 @@ const badgeVariants = cva(
 function Badge({
   className,
   variant,
+  size,
   asChild = false,
   ...props
 }: React.ComponentProps<'span'> &
@@ -39,7 +45,7 @@ function Badge({
   return (
     <Comp
       data-slot='badge'
-      className={cn(badgeVariants({ variant }), className)}
+      className={cn(badgeVariants({ variant, size }), className)}
       {...props}
     />
   );
