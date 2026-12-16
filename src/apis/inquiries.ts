@@ -1,5 +1,4 @@
 import { axiosInstance } from '@/shared/axios/instance';
-import type { BaseResponse } from '@/shared/types';
 import type {
   AdminInquiryCommentCreateRequest,
   AdminInquiryCommentCreateResult,
@@ -9,8 +8,10 @@ import type {
   AdminInquiryCommentUpdateResult,
   AdminInquiryDetailResult,
   AdminInquiryListResult,
+  AdminInquiryNewStatusResult,
   AdminInquiryStatusUpdateRequest,
   AdminInquiryStatusUpdateResult,
+  BaseResponse,
   InquiryGroup,
   InquiryStatus,
   InquirySubGroup,
@@ -54,6 +55,15 @@ export const getAdminInquiryDetailAPI = async (
   >(`/v1/admin/inquiries/${inquiryId}`);
   const result = response.data.result;
   return { ...result, group: normalizeGroup(result.group) };
+};
+
+export const getAdminInquiryNewStatusAPI = async (
+  signal?: AbortSignal
+): Promise<AdminInquiryNewStatusResult> => {
+  const response = await axiosInstance.get<
+    BaseResponse<AdminInquiryNewStatusResult>
+  >('/v1/admin/inquiries/new-status', signal ? { signal } : {});
+  return response.data.result;
 };
 
 export const updateAdminInquiryStatusAPI = async (

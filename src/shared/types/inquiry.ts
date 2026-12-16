@@ -141,6 +141,10 @@ export type AdminInquiryListResult = {
 
 export type AdminInquiryDetailResult = InquiryDetail;
 
+export type AdminInquiryNewStatusResult = {
+  newCount: number;
+};
+
 export type AdminInquiryStatusUpdateRequest = {
   status: InquiryStatus;
 };
