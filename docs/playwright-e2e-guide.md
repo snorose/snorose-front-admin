@@ -58,7 +58,7 @@ npm run test:e2e
 E2E_PORT=5173 npm run test:e2e
 ```
 
-`dev-auth` 로그인 후 모든 기능의 `*.read.spec.ts`, `*.write.spec.ts`를 실행합니다. 문의·신고 경로만 선택하면 로그인 준비 1개와 TC 29개(read 23개·write 6개), 총 30개를 수집합니다. 최신 검증 결과와 생략한 TC는 기능별 README를 확인합니다.
+`dev-auth` 로그인 후 모든 기능의 `*.read.spec.ts`, `*.write.spec.ts`를 실행합니다. 문의·신고 경로만 선택하면 로그인 준비 1개와 TC 31개(read 25개·write 6개), 총 32개를 수집합니다. 최신 검증 결과와 생략한 TC는 기능별 README를 확인합니다.
 
 ### 조회 테스트만 실행
 

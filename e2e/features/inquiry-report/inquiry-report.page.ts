@@ -41,7 +41,7 @@ export class InquiryReportPage {
   async enterFromSidebar() {
     await this.page.goto('/member/info');
     await this.page
-      .getByRole('link', { name: '문의 및 신고', exact: true })
+      .getByRole('link', { name: /^문의 및 신고(?:\s|$)/ })
       .click();
   }
 
