@@ -55,6 +55,28 @@ describe('getBannerStatus', () => {
     expect(getBannerStatus(banner, NOW)).toBe('ended');
   });
 
+  test('현재 시각이 종료일시와 같으면 종료다', () => {
+    const banner = createBanner({ endAt: '2026-12-18 12:00' });
+    expect(getBannerStatus(banner, new Date('2026-12-18T12:00:00'))).toBe(
+      'ended'
+    );
+  });
+
+  test('종료일시 1분 전이면 진행중이다', () => {
+    const banner = createBanner({ endAt: '2026-12-18 12:01' });
+    expect(getBannerStatus(banner, new Date('2026-12-18T12:00:00'))).toBe(
+      'active'
+    );
+  });
+
+  test('무기한 배너는 endAt이 과거여도 종료되지 않는다', () => {
+    const banner = createBanner({
+      endAt: '2025-01-01 00:00',
+      isIndefinite: true,
+    });
+    expect(getBannerStatus(banner, NOW)).toBe('active');
+  });
+
   test('미래 기간이어도 cancelledAt이 있으면 취소다', () => {
     const banner = createBanner({
       startAt: '2028-09-01 00:00',

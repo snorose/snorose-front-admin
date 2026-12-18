@@ -1,15 +1,16 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import BannerManagementPage from './BannerManagementPage';
 
-vi.mock('sonner', () => ({ toast: { info: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { info: vi.fn(), success: vi.fn() } }));
 
 beforeAll(() => {
   // 목 데이터의 진행중/예약/종료 판정이 실행 시점에 따라 바뀌지 않도록 기준 시각을 고정한다.
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date('2026-12-18T12:00:00'));
+  // 종료 처리 시각이 분 단위로 저장돼도 '현재 > 종료일시'가 되도록 초 단위를 둔다.
+  vi.setSystemTime(new Date('2026-12-18T12:00:30'));
 
   HTMLElement.prototype.hasPointerCapture = () => false;
   HTMLElement.prototype.setPointerCapture = () => undefined;
@@ -38,6 +39,46 @@ function getRowByTitle(section: HTMLElement, title: string) {
 
   return row;
 }
+
+function getActiveTitles() {
+  return within(getActiveSection())
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[3].textContent);
+}
+
+function getActiveOrderOf(title: string) {
+  return within(getRowByTitle(getActiveSection(), title)).getAllByRole(
+    'cell'
+  )[1];
+}
+
+/** 원본 행을 대상 행 위로 드래그한다. grab이 true면 그립 핸들을 먼저 누른다. */
+function dragRow(fromTitle: string, toTitle: string, { grab = true } = {}) {
+  const section = getActiveSection();
+  const fromRow = getRowByTitle(section, fromTitle);
+  const toRow = getRowByTitle(section, toTitle);
+
+  if (grab) {
+    fireEvent.mouseDown(
+      within(fromRow).getByRole('button', {
+        name: `${fromTitle} 순서 이동 핸들`,
+      })
+    );
+  }
+  fireEvent.dragStart(fromRow);
+  fireEvent.dragOver(toRow);
+  fireEvent.drop(toRow);
+  fireEvent.dragEnd(fromRow);
+}
+
+const INITIAL_ACTIVE_TITLES = [
+  '스노로즈 상시 안내 배너',
+  '2028 신학기 이벤트 배너',
+  '2026~2027 커뮤니티 가이드 배너',
+  '2028 여름 시험기간 응원 배너',
+];
+const ORDER_CHANGED_MESSAGE = '순서가 변경되었습니다. 저장하시겠습니까?';
 
 describe('BannerManagementPage', () => {
   test('헤더, 등록 버튼, 진행중·예약 및 종료·취소 그룹을 표시한다', () => {
@@ -118,5 +159,120 @@ describe('BannerManagementPage', () => {
     expect(
       within(section).getAllByRole('button', { name: '삭제' })
     ).toHaveLength(3);
+  });
+
+  test('그립 핸들을 잡지 않고 행만 드래그하면 순서가 바뀌지 않는다', () => {
+    render(<BannerManagementPage />);
+
+    dragRow('2026~2027 커뮤니티 가이드 배너', '스노로즈 상시 안내 배너', {
+      grab: false,
+    });
+
+    expect(screen.queryByText(ORDER_CHANGED_MESSAGE)).not.toBeInTheDocument();
+    expect(getActiveTitles()).toEqual(INITIAL_ACTIVE_TITLES);
+  });
+
+  test('그립 핸들로 순서를 바꾸면 확인 바가 나타나고, 취소하면 이전 순서로 되돌아간다', async () => {
+    const user = userEvent.setup();
+    render(<BannerManagementPage />);
+
+    dragRow('2026~2027 커뮤니티 가이드 배너', '스노로즈 상시 안내 배너');
+
+    expect(screen.getByText(ORDER_CHANGED_MESSAGE)).toBeInTheDocument();
+    expect(getActiveTitles()[0]).toBe('2026~2027 커뮤니티 가이드 배너');
+    expect(
+      getActiveOrderOf('2026~2027 커뮤니티 가이드 배너')
+    ).toHaveTextContent('1');
+
+    await user.click(
+      within(screen.getByRole('status')).getByRole('button', { name: '취소' })
+    );
+
+    expect(screen.queryByText(ORDER_CHANGED_MESSAGE)).not.toBeInTheDocument();
+    expect(getActiveTitles()).toEqual(INITIAL_ACTIVE_TITLES);
+  });
+
+  test('그립 핸들로 순서를 바꾸고 확인하면 변경된 순서와 노출 순서 번호가 유지된다', async () => {
+    const user = userEvent.setup();
+    render(<BannerManagementPage />);
+
+    dragRow('2026~2027 커뮤니티 가이드 배너', '스노로즈 상시 안내 배너');
+    await user.click(
+      within(screen.getByRole('status')).getByRole('button', { name: '확인' })
+    );
+
+    expect(screen.queryByText(ORDER_CHANGED_MESSAGE)).not.toBeInTheDocument();
+    expect(getActiveTitles()[0]).toBe('2026~2027 커뮤니티 가이드 배너');
+    expect(
+      getActiveOrderOf('2026~2027 커뮤니티 가이드 배너')
+    ).toHaveTextContent('1');
+    expect(getActiveOrderOf('스노로즈 상시 안내 배너')).toHaveTextContent('2');
+  });
+
+  test('진행중 배너를 종료하면 종료 · 취소 그룹으로 이동하고 상태가 종료로 바뀐다', async () => {
+    const user = userEvent.setup();
+    render(<BannerManagementPage />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: '스노로즈 상시 안내 배너 배너 메뉴 열기',
+      })
+    );
+    await user.click(await screen.findByRole('menuitem', { name: '종료' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('배너를 종료할까요?')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: '종료' }));
+
+    expect(screen.getByText('진행중 · 예약 (3)')).toBeInTheDocument();
+    expect(screen.getByText('종료 · 취소 (4)')).toBeInTheDocument();
+    const endedRow = getRowByTitle(
+      getClosedSection(),
+      '스노로즈 상시 안내 배너'
+    );
+    expect(within(endedRow).getByText('종료')).toBeInTheDocument();
+  });
+
+  test('예약 배너를 취소하면 게시 기간을 유지한 채 종료 · 취소 그룹으로 이동하고 상태가 취소로 바뀐다', async () => {
+    const user = userEvent.setup();
+    render(<BannerManagementPage />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: '2028 신학기 이벤트 배너 배너 메뉴 열기',
+      })
+    );
+    await user.click(await screen.findByRole('menuitem', { name: '취소' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByText('예약 배너를 취소할까요?')
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: '취소 처리' }));
+
+    expect(screen.getByText('진행중 · 예약 (3)')).toBeInTheDocument();
+    const cancelledRow = getRowByTitle(
+      getClosedSection(),
+      '2028 신학기 이벤트 배너'
+    );
+    expect(within(cancelledRow).getByText('취소')).toBeInTheDocument();
+    expect(
+      within(cancelledRow).getByText('2028-03-01 ~ 2028-03-31')
+    ).toBeInTheDocument();
+  });
+
+  test('종료·취소 배너를 삭제하면 목록에서 제거된다', async () => {
+    const user = userEvent.setup();
+    render(<BannerManagementPage />);
+
+    const endedRow = getRowByTitle(getClosedSection(), '2025 축제 안내 배너');
+    await user.click(within(endedRow).getByRole('button', { name: '삭제' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('배너를 삭제할까요?')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: '삭제' }));
+
+    expect(screen.getByText('종료 · 취소 (2)')).toBeInTheDocument();
+    expect(screen.queryByText('2025 축제 안내 배너')).not.toBeInTheDocument();
   });
 });
