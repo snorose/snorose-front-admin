@@ -7,12 +7,15 @@ import type { BannerItem, BannerStatus } from '@/domains/Banners/types';
 
 type BannerAction = (banner: BannerItem) => void;
 
-interface BannerActiveRowMenuProps {
-  banner: BannerItem;
-  status: BannerStatus;
+export interface BannerActiveRowMenuActions {
   onEdit?: BannerAction;
   onEnd?: BannerAction;
   onCancel?: BannerAction;
+}
+
+interface BannerActiveRowMenuProps extends BannerActiveRowMenuActions {
+  banner: BannerItem;
+  status: BannerStatus;
 }
 
 const { actions } = BANNER_TABLE_TEXT;

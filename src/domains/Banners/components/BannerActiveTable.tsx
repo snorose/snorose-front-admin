@@ -1,11 +1,11 @@
-import { GripVertical } from 'lucide-react';
-
-import { Button, Table } from '@/shared/components/ui';
+import { Table } from '@/shared/components/ui';
+import { cn } from '@/shared/lib';
 
 import {
   ACTIVE_BANNER_COLUMNS,
   BANNER_TABLE_TEXT,
 } from '@/domains/Banners/constants';
+import { useBannerReorder } from '@/domains/Banners/hooks';
 import type { BannerItem } from '@/domains/Banners/types';
 import {
   formatBannerDateTime,
@@ -14,30 +14,32 @@ import {
   getBannerStatus,
 } from '@/domains/Banners/utils';
 
-import { BannerActiveRowMenu } from './BannerActiveRowMenu';
+import {
+  BannerActiveRowMenu,
+  type BannerActiveRowMenuActions,
+} from './BannerActiveRowMenu';
 import { BannerDisplayOrderBadge } from './BannerDisplayOrderBadge';
+import { BannerDragHandle } from './BannerDragHandle';
+import { BannerOrderConfirmBar } from './BannerOrderConfirmBar';
 import { BannerStatusBadge } from './BannerStatusBadge';
 import { BannerTableSection } from './BannerTableSection';
 
-type BannerAction = (banner: BannerItem) => void;
-
-interface BannerActiveTableProps {
+interface BannerActiveTableProps extends BannerActiveRowMenuActions {
   banners: BannerItem[];
   now?: Date;
-  onEdit?: BannerAction;
-  onEnd?: BannerAction;
-  onCancel?: BannerAction;
+  onSaveOrder?: (orderedActiveIds: number[]) => void;
 }
 
-/** 진행중·예약 배너 목록. 노출 순서는 진행중 배너에만 연속 순번으로 표시합니다. */
+/** 진행중·예약 배너 목록. 그립 핸들로 순서를 바꾸고, 노출 순서는 진행중 배너에만 매깁니다. */
 export function BannerActiveTable({
   banners,
   now = new Date(),
-  onEdit,
-  onEnd,
-  onCancel,
+  onSaveOrder,
+  ...rowMenuActions
 }: BannerActiveTableProps) {
-  const displayOrderMap = getActiveDisplayOrderMap(banners, now);
+  const reorder = useBannerReorder(banners, onSaveOrder);
+  const { orderedBanners, draggingId, dragOverId } = reorder;
+  const displayOrderMap = getActiveDisplayOrderMap(orderedBanners, now);
 
   return (
     <BannerTableSection
@@ -49,26 +51,37 @@ export function BannerActiveTable({
           {BANNER_TABLE_TEXT.dragHint}
         </p>
       }
+      topBanner={
+        reorder.hasPendingOrderChange && (
+          <BannerOrderConfirmBar
+            onCancel={reorder.cancelOrder}
+            onConfirm={reorder.confirmOrder}
+          />
+        )
+      }
       columns={ACTIVE_BANNER_COLUMNS}
-      isEmpty={banners.length === 0}
+      isEmpty={orderedBanners.length === 0}
       emptyMessage={BANNER_TABLE_TEXT.activeEmptyMessage}
     >
-      {banners.map((banner) => {
+      {orderedBanners.map((banner) => {
         const status = getBannerStatus(banner, now);
 
         return (
-          <Table.Row key={banner.id}>
+          <Table.Row
+            key={banner.id}
+            {...reorder.getRowDragProps(banner.id)}
+            className={cn(
+              draggingId === banner.id && 'opacity-50',
+              dragOverId === banner.id &&
+                draggingId !== banner.id &&
+                'bg-muted/50 border-t-primary border-t-2'
+            )}
+          >
             <Table.Cell>
-              {/* TODO: 2단계에서 드래그 이벤트 연결 */}
-              <Button
-                type='button'
-                variant='ghost'
-                size='icon-sm'
-                className='text-muted-foreground cursor-grab'
-                aria-label={BANNER_TABLE_TEXT.dragHandleLabel}
-              >
-                <GripVertical aria-hidden='true' />
-              </Button>
+              <BannerDragHandle
+                bannerTitle={banner.title}
+                {...reorder.getHandleProps(banner.id)}
+              />
             </Table.Cell>
             <Table.Cell className='text-center'>
               <BannerDisplayOrderBadge order={displayOrderMap.get(banner.id)} />
@@ -86,9 +99,7 @@ export function BannerActiveTable({
               <BannerActiveRowMenu
                 banner={banner}
                 status={status}
-                onEdit={onEdit}
-                onEnd={onEnd}
-                onCancel={onCancel}
+                {...rowMenuActions}
               />
             </Table.Cell>
           </Table.Row>
