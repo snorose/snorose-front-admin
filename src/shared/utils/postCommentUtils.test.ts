@@ -55,6 +55,10 @@ describe('getPostStatusBadges', () => {
       [{ label: '어드민 비공개', tone: 'warning' }],
     ],
     [
+      { reportCount: 0, adminCommonStatuses: ['ADMIN_HIDDEN'] },
+      [{ label: '어드민 비공개', tone: 'warning' }],
+    ],
+    [
       { reportCount: 0, adminCommonStatuses: ['SANCTIONED'] },
       [{ label: '노출', tone: 'success' }],
     ],

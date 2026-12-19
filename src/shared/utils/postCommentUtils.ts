@@ -183,7 +183,7 @@ export function getPostStatusBadges(post: {
       label: '신고 다수',
       tone: 'warning',
     });
-  } else if (post.isVisible === false && statuses.includes('ADMIN_HIDDEN')) {
+  } else if (statuses.includes('ADMIN_HIDDEN')) {
     badges.push({
       label: '어드민 비공개',
       tone: 'warning',
