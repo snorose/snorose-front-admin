@@ -1,5 +1,3 @@
-import { ChevronRight } from 'lucide-react';
-
 import { cn } from '@/shared/lib';
 
 import type { BannerOrderOption } from '@/domains/Banners/types';
@@ -47,12 +45,6 @@ export function BannerOrderOptionCard({
           {option.description}
         </span>
       </span>
-      {selected && (
-        <ChevronRight
-          className='text-primary size-4 shrink-0'
-          aria-hidden='true'
-        />
-      )}
     </button>
   );
 }
