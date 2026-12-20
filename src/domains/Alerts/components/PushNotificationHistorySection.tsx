@@ -38,8 +38,8 @@ const COLUMNS = [
   '발송 시점',
   '요청 관리자',
   '요청 일시',
-  '관리',
 ];
+const COLUMN_COUNT = COLUMNS.length + 1;
 const TARGET_LABELS: Record<AlertHistoryItem['targetType'], string> = {
   ALL: '전체 회원',
   FILTERED: '일부 회원',
@@ -130,16 +130,19 @@ export function PushNotificationHistorySection() {
                   {label}
                 </Table.Head>
               ))}
+              <Table.Head scope='col' className='w-16'>
+                관리
+              </Table.Head>
             </Table.Row>
           </Table.Header>
           <Table.Body>
             {history.isPending && (
-              <TableStateRow state='loading' colSpan={COLUMNS.length} />
+              <TableStateRow state='loading' colSpan={COLUMN_COUNT} />
             )}
             {history.isError && (
               <TableStateRow
                 state='error'
-                colSpan={COLUMNS.length}
+                colSpan={COLUMN_COUNT}
                 message={getErrorMessage(
                   history.error,
                   '알림 발송 이력을 불러오지 못했어요.'
@@ -149,7 +152,7 @@ export function PushNotificationHistorySection() {
             {history.isSuccess && items.length === 0 && (
               <TableStateRow
                 state='empty'
-                colSpan={COLUMNS.length}
+                colSpan={COLUMN_COUNT}
                 message='알림 발송 이력이 없어요.'
               />
             )}
@@ -178,7 +181,7 @@ export function PushNotificationHistorySection() {
                   <Table.Cell className='tabular-nums'>
                     {formatDateTimeToMinutes(item.createdAt)}
                   </Table.Cell>
-                  <Table.Cell>
+                  <Table.Cell className='h-12 min-w-16'>
                     {item.status === 'SCHEDULED' && (
                       <DropdownMenu>
                         <DropdownMenu.Trigger asChild>
@@ -186,6 +189,7 @@ export function PushNotificationHistorySection() {
                             type='button'
                             variant='ghost'
                             size='icon-sm'
+                            className='align-middle'
                             disabled={history.isFetching || history.isError}
                             aria-label={`${item.name} 예약 관리 메뉴 열기`}
                           >
