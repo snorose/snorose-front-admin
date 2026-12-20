@@ -73,7 +73,14 @@ test.describe('FAQ 실제 API read QA', () => {
     await page.getByRole('link', { name: 'FAQ 관리', exact: true }).click();
     await expectSuccess(await response);
     const all = await faqApi.all();
-    for (const name of ['ID', '분류', '제목', '작성자', '작성일시', '수정일시'])
+    for (const name of [
+      'ID',
+      '분류',
+      '제목',
+      '작성자',
+      '작성 일시',
+      '수정 일시',
+    ])
       await expect(
         faqPage.table.getByRole('columnheader', { name, exact: true })
       ).toBeVisible();
