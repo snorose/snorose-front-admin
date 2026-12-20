@@ -257,9 +257,7 @@ describe('공지 조회와 작성 흐름', () => {
         { name: /더보기/ }
       )
     );
-    await user.click(
-      screen.getByRole('menuitem', { name: '수정', exact: true })
-    );
+    await user.click(screen.getByRole('menuitem', { name: '수정' }));
     assertFormatting();
   });
 
@@ -477,9 +475,7 @@ describe('공지 조회와 작성 흐름', () => {
         { name: /더보기/ }
       )
     );
-    await user.click(
-      screen.getByRole('menuitem', { name: '수정', exact: true })
-    );
+    await user.click(screen.getByRole('menuitem', { name: '수정' }));
     for (const button of within(
       screen.getByRole('group', { name: '카테고리' })
     ).getAllByRole('button'))
@@ -550,9 +546,7 @@ describe('공지 조회와 작성 흐름', () => {
       within(draft).getByRole('button', { name: '테스트리자' })
     ).toBeInTheDocument();
     await user.click(within(draft).getByRole('button', { name: /더보기/ }));
-    await user.click(
-      screen.getByRole('menuitem', { name: '수정', exact: true })
-    );
+    await user.click(screen.getByRole('menuitem', { name: '수정' }));
     expect(screen.getByRole('textbox', { name: /제목/ })).toHaveValue(
       '새로운 운영 공지'
     );
@@ -591,9 +585,7 @@ describe('공지 조회와 작성 흐름', () => {
       within(published).getByText('눈송이 여러분께 안내합니다.')
     ).toBeInTheDocument();
     await user.click(within(published).getByRole('button', { name: /더보기/ }));
-    await user.click(
-      screen.getByRole('menuitem', { name: '수정', exact: true })
-    );
+    await user.click(screen.getByRole('menuitem', { name: '수정' }));
     expect(
       screen.getByRole('textbox', { name: '내용' }).querySelector('strong')
     ).toHaveTextContent('눈송이 여러분께 안내합니다.');
@@ -789,9 +781,7 @@ describe('공지 조회와 작성 흐름', () => {
         (await screen.findByText('키보드 첨부 공지')).closest('tr')!
       ).getByRole('button', { name: /더보기/ })
     );
-    await user.click(
-      screen.getByRole('menuitem', { name: '수정', exact: true })
-    );
+    await user.click(screen.getByRole('menuitem', { name: '수정' }));
     expect(order()).toEqual(savedOrder);
     expect(within(list()).getAllByRole('listitem')[0]).toHaveTextContent(
       '썸네일'
@@ -886,9 +876,7 @@ describe('공지 조회와 작성 흐름', () => {
         name: /더보기/,
       })
     );
-    await user.click(
-      screen.getByRole('menuitem', { name: '수정', exact: true })
-    );
+    await user.click(screen.getByRole('menuitem', { name: '수정' }));
     expect(screen.getByRole('link', { name: '안내.mp4' })).toBeInTheDocument();
     expect(
       rows().map((row) => within(row).getByRole('link').textContent)
