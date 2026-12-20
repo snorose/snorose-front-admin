@@ -76,7 +76,7 @@ export default function PostTableRow({
           <div className='flex items-center gap-1.5'>
             {post.isNotice && <StatusBadge tone='info'>공지</StatusBadge>}
             <span
-              className='text-foreground block truncate font-bold'
+              className='text-foreground block truncate font-medium'
               title={post.title}
             >
               {post.title}

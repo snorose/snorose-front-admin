@@ -105,7 +105,7 @@ export default function CommentTableRow({
       >
         <div className='flex max-w-[380px] flex-col gap-1'>
           <span
-            className='text-foreground block truncate font-bold'
+            className='text-foreground block truncate font-medium'
             title={comment.postTitle || ''}
           >
             {comment.postTitle || '제목 없음'}
