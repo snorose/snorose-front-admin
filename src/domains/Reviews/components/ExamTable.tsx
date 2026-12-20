@@ -316,6 +316,7 @@ export default function ExamTable({
                             column.key !== 'id' &&
                               column.key !== 'processStatuses' &&
                               'overflow-hidden text-ellipsis',
+                            column.key === 'reviewTitle' && 'font-medium',
                             column.key === 'isDiscussed' && 'pl-6',
                             (column.key === 'id' ||
                               column.key === 'status' ||

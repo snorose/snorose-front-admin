@@ -109,11 +109,13 @@ export function ExamReviewPeriodListSection({
                       <Table.Cell className='text-center'>
                         <PeriodStatusBadge startAt={startAt} endAt={endAt} />
                       </Table.Cell>
-                      <Table.Cell className='text-center'>{title}</Table.Cell>
-                      <Table.Cell className='text-center tabular-nums'>
+                      <Table.Cell className='text-center font-medium'>
+                        {title}
+                      </Table.Cell>
+                      <Table.Cell className='text-center font-medium tabular-nums'>
                         {formatDateTimeToMinutes(startAt)}
                       </Table.Cell>
-                      <Table.Cell className='text-center tabular-nums'>
+                      <Table.Cell className='text-center font-medium tabular-nums'>
                         {formatDateTimeToMinutes(endAt)}
                       </Table.Cell>
                       <Table.Cell variant='date-time'>

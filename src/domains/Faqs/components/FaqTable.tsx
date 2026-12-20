@@ -124,7 +124,7 @@ export function FaqTable({
                         >
                           <span
                             className={cn(
-                              'min-w-0',
+                              'min-w-0 font-medium',
                               expanded
                                 ? 'break-words whitespace-normal'
                                 : 'truncate'

@@ -79,7 +79,10 @@ export default function NoticeTableRow({
         )}
       </Table.Cell>
       <Table.Cell className='px-1.5 py-2'>
-        <p className='text-foreground truncate font-bold' title={notice.title}>
+        <p
+          className='text-foreground truncate font-medium'
+          title={notice.title}
+        >
           {notice.title}
         </p>
         <p

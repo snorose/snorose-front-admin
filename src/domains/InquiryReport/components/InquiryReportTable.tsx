@@ -485,7 +485,7 @@ export default function InquiryReportTable({
                         />
                       </Table.Cell>
                       <Table.Cell
-                        className='text-foreground truncate px-2 font-semibold'
+                        className='text-foreground truncate px-2 font-medium'
                         title={inquiry.title}
                       >
                         {inquiry.title}

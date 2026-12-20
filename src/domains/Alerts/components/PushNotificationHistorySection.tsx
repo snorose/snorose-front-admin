@@ -166,7 +166,7 @@ export function PushNotificationHistorySection() {
                       {status?.label ?? item.status}
                     </StatusBadge>
                   </Table.Cell>
-                  <Table.Cell className='min-w-40 break-words whitespace-normal'>
+                  <Table.Cell className='min-w-40 font-medium break-words whitespace-normal'>
                     {item.name}
                   </Table.Cell>
                   <Table.Cell>
