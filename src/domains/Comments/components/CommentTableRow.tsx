@@ -56,13 +56,14 @@ export default function CommentTableRow({
       </Table.Cell>
 
       {/* 2. 댓글 ID */}
-      <Table.Cell className='px-3 font-mono text-xs text-gray-500'>
+      <Table.Cell variant='numeric-id' className='px-3'>
         {formatCommentId(comment.commentId)}
       </Table.Cell>
 
       {/* 3. 게시글 ID */}
       <Table.Cell
-        className='cursor-pointer px-3 font-mono text-xs font-bold text-gray-500 transition-colors hover:text-black'
+        variant='numeric-id'
+        className='cursor-pointer px-3 hover:underline'
         onDoubleClick={(e) => {
           e.stopPropagation();
           onFilterByPostId(comment.postId);
@@ -73,11 +74,10 @@ export default function CommentTableRow({
 
       {/* 4. 상위 댓글 ID */}
       <Table.Cell
+        variant='numeric-id'
         className={cn(
-          'px-3 font-mono text-xs text-gray-500 select-all',
-          comment.parentId != null
-            ? 'cursor-pointer font-bold transition-colors hover:text-black'
-            : 'text-center'
+          'px-3 select-all',
+          comment.parentId != null && 'cursor-pointer hover:underline'
         )}
         onDoubleClick={(e) => {
           e.stopPropagation();
@@ -132,7 +132,7 @@ export default function CommentTableRow({
       </Table.Cell>
 
       {/* 7. 게시판 */}
-      <Table.Cell className='px-3'>
+      <Table.Cell className='px-3 text-center'>
         {boardName ? (
           <StatusBadge tone='outline'>{boardName}</StatusBadge>
         ) : (
@@ -162,13 +162,13 @@ export default function CommentTableRow({
         </div>
       </Table.Cell>
 
-      {/* 9. 작성일 */}
-      <Table.Cell className='px-3 text-xs text-gray-600'>
+      {/* 9. 작성 일시 */}
+      <Table.Cell variant='date-time' className='px-3'>
         {formatDateTimeToMinutes(comment.createdAt)}
       </Table.Cell>
 
       {/* 10. 카테고리 */}
-      <Table.Cell className='px-3 text-xs text-gray-500'>
+      <Table.Cell className='px-3 text-center text-xs text-gray-500'>
         {comment.category ? (
           <StatusBadge tone='outline'>{comment.category}</StatusBadge>
         ) : (

@@ -292,7 +292,7 @@ describe('문의·신고 공통 복사 UI', () => {
     }
   );
 
-  test('담당자는 작성일 뒤에 표시하고 ID가 없는 이름과 미지정 상태는 텍스트로 표시한다', () => {
+  test('담당자는 작성 일시 뒤에 표시하고 ID가 없는 이름과 미지정 상태는 텍스트로 표시한다', () => {
     vi.mocked(useInquiryList).mockReturnValue({
       data: listPage([
         { ...item, manager: '관리송이' },
@@ -314,13 +314,13 @@ describe('문의·신고 공통 복사 UI', () => {
     expect(
       screen.getAllByRole('columnheader').map((head) => head.textContent)
     ).toEqual([
-      'postId',
+      '게시글 ID',
       '유형',
       '카테고리',
       '작성자 아이디',
       '답변여부',
       '제목',
-      '작성일',
+      '작성 일시',
       '담당자',
     ]);
     const rows = screen.getAllByRole('row').slice(1);

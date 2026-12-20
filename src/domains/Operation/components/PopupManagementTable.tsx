@@ -33,8 +33,8 @@ export function PopupManagementTable({
             <Table.Head className='text-center'>상태</Table.Head>
             <Table.Head className='text-center'>팝업 제목</Table.Head>
             <Table.Head className='text-center'>게시일</Table.Head>
-            <Table.Head className='text-center'>생성일시</Table.Head>
-            <Table.Head className='text-center'>수정일시</Table.Head>
+            <Table.Head className='text-center'>생성 일시</Table.Head>
+            <Table.Head className='text-center'>수정 일시</Table.Head>
             <Table.Head className='text-center'>관리</Table.Head>
           </Table.Row>
         </Table.Header>
@@ -72,10 +72,10 @@ export function PopupManagementTable({
                 <Table.Cell className='text-center'>
                   {popup.startDate} ~ {popup.endDate}
                 </Table.Cell>
-                <Table.Cell className='text-center'>
+                <Table.Cell variant='date-time'>
                   {formatDateTimeToMinutes(popup.createdAt)}
                 </Table.Cell>
-                <Table.Cell className='text-center'>
+                <Table.Cell variant='date-time'>
                   {formatDateTimeToMinutes(popup.updatedAt)}
                 </Table.Cell>
                 <Table.Cell className='text-center'>

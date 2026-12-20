@@ -95,7 +95,7 @@ export function FaqTable({
                       onClick={() => select(faq.faqId)}
                     >
                       <Table.Cell
-                        className='text-center'
+                        variant='numeric-id'
                         title={String(faq.faqId)}
                       >
                         {faq.faqId}
@@ -152,10 +152,10 @@ export function FaqTable({
                           writer
                         )}
                       </Table.Cell>
-                      <Table.Cell className='text-center text-gray-600'>
+                      <Table.Cell variant='date-time'>
                         {formatDateTimeToMinutes(faq.createdAt)}
                       </Table.Cell>
-                      <Table.Cell className='text-center text-gray-600'>
+                      <Table.Cell variant='date-time'>
                         {formatDateTimeToMinutes(faq.updatedAt)}
                       </Table.Cell>
                       <Table.Cell

@@ -69,7 +69,7 @@ export function MaintenanceListSection({
           <Table.Header>
             <Table.Row className='text-center'>
               {[
-                'id',
+                'ID',
                 '상태',
                 '사용자 안내 제목',
                 '시작 일시',
@@ -116,7 +116,7 @@ export function MaintenanceListSection({
                 const status = STATUS_META[item.status];
                 return (
                   <Table.Row key={item.id}>
-                    <Table.Cell className='text-center'>{item.id}</Table.Cell>
+                    <Table.Cell variant='numeric-id'>{item.id}</Table.Cell>
                     <Table.Cell className='text-center'>
                       <div className='flex items-center justify-center'>
                         <StatusBadge tone={status?.tone ?? 'neutral'}>
@@ -143,10 +143,7 @@ export function MaintenanceListSection({
                       item.createdAt,
                       item.updatedAt === item.createdAt ? '' : item.updatedAt,
                     ].map((date, index) => (
-                      <Table.Cell
-                        key={index}
-                        className='text-center whitespace-nowrap'
-                      >
+                      <Table.Cell key={index} variant='date-time'>
                         {formatDateTimeToMinutes(date)}
                       </Table.Cell>
                     ))}

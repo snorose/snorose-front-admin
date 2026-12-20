@@ -55,7 +55,8 @@ export default function NoticeTableRow({
       }
     >
       <Table.Cell
-        className='px-1.5 text-center tabular-nums'
+        variant='numeric-id'
+        className='px-1.5'
         title={String(notice.id)}
       >
         {notice.id}
@@ -150,7 +151,7 @@ export default function NoticeTableRow({
           </StatusBadge>
         )}
       </Table.Cell>
-      <Table.Cell className='px-1.5 text-center text-gray-600'>
+      <Table.Cell variant='date-time' className='px-1.5'>
         <time dateTime={notice.updatedAt}>{updatedAtLabel}</time>
       </Table.Cell>
       <Table.Cell className='px-1.5 text-center'>

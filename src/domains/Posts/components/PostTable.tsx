@@ -111,7 +111,10 @@ export default function PostTable({
                     />
                   </label>
                 </Table.Head>
-                <Table.Head style={{ width: '80px' }} className='px-3'>
+                <Table.Head
+                  style={{ width: '80px' }}
+                  className='px-3 text-center'
+                >
                   게시글 ID
                 </Table.Head>
                 <Table.Head style={{ width: '400px' }} className='px-3'>
@@ -120,7 +123,10 @@ export default function PostTable({
                 <Table.Head style={{ width: '120px' }} className='px-3'>
                   작성자(닉네임)
                 </Table.Head>
-                <Table.Head style={{ width: '150px' }} className='px-3'>
+                <Table.Head
+                  style={{ width: '150px' }}
+                  className='px-3 text-center'
+                >
                   게시판
                 </Table.Head>
                 <Table.Head
@@ -129,10 +135,16 @@ export default function PostTable({
                 >
                   상태
                 </Table.Head>
-                <Table.Head style={{ width: '160px' }} className='px-3'>
-                  작성일
+                <Table.Head
+                  style={{ width: '160px' }}
+                  className='px-3 text-center'
+                >
+                  작성 일시
                 </Table.Head>
-                <Table.Head style={{ width: '90px' }} className='px-3'>
+                <Table.Head
+                  style={{ width: '90px' }}
+                  className='px-3 text-center'
+                >
                   카테고리
                 </Table.Head>
                 <Table.Head

@@ -20,7 +20,7 @@ test.describe('포인트 미지급 일정 read QA', () => {
     const schedules = await freezeApi.list();
     const table = freezePage.page.getByRole('table');
     for (const name of [
-      'Id',
+      'ID',
       '상태',
       '일정 제목',
       '시작 일시',

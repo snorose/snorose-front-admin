@@ -75,7 +75,7 @@ const renderProcessStatusBadge = (review: ExamReview) => {
 };
 
 const EXAM_REVIEW_TABLE_COLUMNS: ExamReviewTableColumn[] = [
-  { key: 'id', label: 'postId', width: '80px' },
+  { key: 'id', label: '게시글 ID', width: '80px' },
   {
     key: 'status',
     label: '확인여부',
@@ -119,11 +119,8 @@ const EXAM_REVIEW_TABLE_COLUMNS: ExamReviewTableColumn[] = [
   },
   {
     key: 'uploadTime',
-    label: '작성일',
+    label: '작성 일시',
     width: '150px',
-    render: (review: ExamReview) => (
-      <span className='text-sm text-gray-600'>{review.uploadTime}</span>
-    ),
   },
 ];
 
@@ -260,7 +257,9 @@ export default function ExamTable({
                   className={cn(
                     'relative cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap',
                     column.key === 'isDiscussed' && 'pl-6',
-                    (column.key === 'id' || column.key === 'status') &&
+                    (column.key === 'id' ||
+                      column.key === 'status' ||
+                      column.key === 'uploadTime') &&
                       'text-center'
                   )}
                 >
@@ -301,6 +300,13 @@ export default function ExamTable({
                       {EXAM_REVIEW_TABLE_COLUMNS.map((column) => (
                         <Table.Cell
                           key={column.key}
+                          variant={
+                            column.key === 'id'
+                              ? 'numeric-id'
+                              : column.key === 'uploadTime'
+                                ? 'date-time'
+                                : undefined
+                          }
                           title={
                             column.key === 'id' ? String(review.id) : undefined
                           }
@@ -311,7 +317,9 @@ export default function ExamTable({
                               column.key !== 'processStatuses' &&
                               'overflow-hidden text-ellipsis',
                             column.key === 'isDiscussed' && 'pl-6',
-                            (column.key === 'id' || column.key === 'status') &&
+                            (column.key === 'id' ||
+                              column.key === 'status' ||
+                              column.key === 'uploadTime') &&
                               'text-center',
                             column.key === 'processStatuses' &&
                               'min-w-[120px] overflow-visible whitespace-normal'

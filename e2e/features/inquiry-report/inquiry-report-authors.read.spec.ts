@@ -206,7 +206,7 @@ test('[TC-ADM-IR-027] 목록 작성자의 공통 메뉴에서 암호화 ID로 �
   );
 });
 
-test('[TC-ADM-IR-028] 담당자를 작성일 다음에 표시하고 일반 화면과 상세 선택 상태에서 표가 가로로 넘치지 않는다', async ({
+test('[TC-ADM-IR-028] 담당자를 작성 일시 다음에 표시하고 일반 화면과 상세 선택 상태에서 표가 가로로 넘치지 않는다', async ({
   page,
   inquiryReport,
   inquiryReportApi,
@@ -221,17 +221,39 @@ test('[TC-ADM-IR-028] 담당자를 작성일 다음에 표시하고 일반 화�
     await inquiryReport.goto();
     const table = inquiryReport.table;
     await expect(table.getByRole('columnheader')).toHaveText([
-      'postId',
+      '게시글 ID',
       '유형',
       '카테고리',
       '작성자 아이디',
       '답변여부',
       '제목',
-      '작성일',
+      '작성 일시',
       '담당자',
     ]);
     const rows = inquiryReport.dataRows;
     await expect(rows).toHaveCount(Math.min(inquiries.length, 10));
+    const numericId = rows
+      .first()
+      .getByRole('cell')
+      .first()
+      .getByText(String(inquiries[0].postId), { exact: true });
+    await expect(numericId).toHaveCSS('font-size', '12px');
+    await expect(numericId).toHaveCSS('font-weight', '400');
+    await expect(numericId).toHaveCSS('font-variant-numeric', 'tabular-nums');
+    const createdAt = rows.first().locator('time');
+    await expect(createdAt).toHaveCSS('font-size', '12px');
+    await expect(createdAt).toHaveCSS('font-weight', '400');
+    await expect(createdAt).toHaveCSS('font-variant-numeric', 'tabular-nums');
+    await expect(createdAt).toHaveCSS(
+      'color',
+      await numericId.evaluate((element) => getComputedStyle(element).color)
+    );
+    await expect(createdAt).toHaveCSS(
+      'font-family',
+      await numericId.evaluate(
+        (element) => getComputedStyle(element).fontFamily
+      )
+    );
     for (const [index, item] of inquiries.slice(0, 10).entries()) {
       const manager = rows.nth(index).getByRole('cell').nth(7);
       await expect(manager).toHaveText(

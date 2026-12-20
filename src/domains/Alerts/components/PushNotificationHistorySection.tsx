@@ -31,7 +31,7 @@ import {
 import { PushNotificationForm } from './PushNotificationForm';
 
 const COLUMNS = [
-  'id',
+  'ID',
   '상태',
   '알림명',
   '발송 대상',
@@ -160,7 +160,7 @@ export function PushNotificationHistorySection() {
               const status = STATUS_LABELS[item.status];
               return (
                 <Table.Row key={item.id}>
-                  <Table.Cell className='tabular-nums'>{item.id}</Table.Cell>
+                  <Table.Cell variant='numeric-id'>{item.id}</Table.Cell>
                   <Table.Cell>
                     <StatusBadge tone={status?.tone ?? 'neutral'}>
                       {status?.label ?? item.status}
@@ -172,13 +172,13 @@ export function PushNotificationHistorySection() {
                   <Table.Cell>
                     {TARGET_LABELS[item.targetType] ?? item.targetType}
                   </Table.Cell>
-                  <Table.Cell className='tabular-nums'>
+                  <Table.Cell variant='date-time'>
                     {item.scheduledAt === null
                       ? '즉시 발송'
                       : formatDateTimeToMinutes(item.scheduledAt)}
                   </Table.Cell>
                   <Table.Cell>{item.adminUserId}</Table.Cell>
-                  <Table.Cell className='tabular-nums'>
+                  <Table.Cell variant='date-time'>
                     {formatDateTimeToMinutes(item.createdAt)}
                   </Table.Cell>
                   <Table.Cell className='h-12 min-w-16'>

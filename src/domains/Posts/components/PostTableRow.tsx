@@ -60,7 +60,7 @@ export default function PostTableRow({
       </Table.Cell>
 
       {/* 1. 게시글 ID */}
-      <Table.Cell className='px-3 font-mono text-xs text-gray-500'>
+      <Table.Cell variant='numeric-id' className='px-3'>
         {formatPostId(post.postId)}
       </Table.Cell>
 
@@ -101,7 +101,7 @@ export default function PostTableRow({
       </Table.Cell>
 
       {/* 4. 게시판 */}
-      <Table.Cell className='px-3'>
+      <Table.Cell className='px-3 text-center'>
         <StatusBadge tone='outline'>{post.boardName}</StatusBadge>
       </Table.Cell>
 
@@ -118,13 +118,13 @@ export default function PostTableRow({
         </div>
       </Table.Cell>
 
-      {/* 6. 작성일 */}
-      <Table.Cell className='px-3 text-xs text-gray-600'>
+      {/* 6. 작성 일시 */}
+      <Table.Cell variant='date-time' className='px-3'>
         {formatDateTimeToMinutes(post.createdAt)}
       </Table.Cell>
 
       {/* 7. 카테고리 */}
-      <Table.Cell className='px-3 text-xs text-gray-500'>
+      <Table.Cell className='px-3 text-center text-xs text-gray-500'>
         {post.category ? (
           <StatusBadge tone='outline'>{post.category}</StatusBadge>
         ) : (
