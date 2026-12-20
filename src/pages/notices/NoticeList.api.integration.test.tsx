@@ -376,7 +376,12 @@ describe('실제 목록 조회 경로', () => {
       });
       await screen.findByText('서버 공지 1', { selector: 'tbody p' });
       serverItems[0] = { ...serverItems[0], status: latestStatus };
-      await user.click(screen.getByRole('link', { name: '서버 공지 1 수정' }));
+      await user.click(
+        screen.getByRole('button', { name: '서버 공지 1 더보기' })
+      );
+      await user.click(
+        screen.getByRole('menuitem', { name: '수정', exact: true })
+      );
       await screen.findByRole('heading', { name: '공지사항 수정' });
       expect(
         screen.getByRole('button', { name: expectedAction })
@@ -414,7 +419,12 @@ describe('실제 목록 조회 경로', () => {
       moved,
       ...serverItems.filter((item) => item.postId !== moved.postId),
     ];
-    await user.click(screen.getByRole('link', { name: '서버 공지 21 수정' }));
+    await user.click(
+      screen.getByRole('button', { name: '서버 공지 21 더보기' })
+    );
+    await user.click(
+      screen.getByRole('menuitem', { name: '수정', exact: true })
+    );
     await screen.findByRole('heading', { name: '공지사항 수정' });
     expect(screen.getByRole('button', { name: '공개' })).toBeInTheDocument();
     expect(
@@ -983,7 +993,13 @@ describe('실제 목록 조회 경로', () => {
           ([, config]) => (config?.params as { page: number } | undefined)?.page
         )
     ).toEqual([0, 4]);
-    await user.click(screen.getByRole('link', { name: '목록 공지 41 수정' }));
+    await user.click(
+      screen.getByRole('button', { name: '목록 공지 41 더보기' })
+    );
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+    await user.click(
+      screen.getByRole('menuitem', { name: '수정', exact: true })
+    );
     await screen.findByRole('heading', { name: '공지사항 수정' });
     expect(
       vi
@@ -1056,10 +1072,9 @@ describe('실제 목록 조회 경로', () => {
       screen.queryByRole('menuitem', { name: '회원 정보' })
     ).not.toBeInTheDocument();
     for (const row of screen.getAllByRole('row').slice(1)) {
-      expect(within(row).getByRole('link', { name: / 수정$/ })).toHaveAttribute(
-        'href',
-        expect.stringMatching(/\/edit$/)
-      );
+      expect(
+        within(row).getByRole('button', { name: / 더보기$/ })
+      ).toBeEnabled();
       expect(
         within(row).getByRole('button', { name: '운영리자' })
       ).toBeInTheDocument();

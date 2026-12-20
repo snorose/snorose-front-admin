@@ -253,11 +253,12 @@ describe('공지 조회와 작성 흐름', () => {
     );
     await user.click(
       within((await screen.findByText('꾸민 공지')).closest('tr')!).getByRole(
-        'link',
-        {
-          name: /수정/,
-        }
+        'button',
+        { name: /더보기/ }
       )
+    );
+    await user.click(
+      screen.getByRole('menuitem', { name: '수정', exact: true })
     );
     assertFormatting();
   });
@@ -472,9 +473,12 @@ describe('공지 조회와 작성 흐름', () => {
     await screen.findByRole('heading', { name: '일반 공지 관리' });
     await user.click(
       within(screen.getByText('반려동물 미선택 공지').closest('tr')!).getByRole(
-        'link',
-        { name: /수정/ }
+        'button',
+        { name: /더보기/ }
       )
+    );
+    await user.click(
+      screen.getByRole('menuitem', { name: '수정', exact: true })
     );
     for (const button of within(
       screen.getByRole('group', { name: '카테고리' })
@@ -545,7 +549,10 @@ describe('공지 조회와 작성 흐름', () => {
     expect(
       within(draft).getByRole('button', { name: '테스트리자' })
     ).toBeInTheDocument();
-    await user.click(within(draft).getByRole('link', { name: /수정/ }));
+    await user.click(within(draft).getByRole('button', { name: /더보기/ }));
+    await user.click(
+      screen.getByRole('menuitem', { name: '수정', exact: true })
+    );
     expect(screen.getByRole('textbox', { name: /제목/ })).toHaveValue(
       '새로운 운영 공지'
     );
@@ -583,7 +590,10 @@ describe('공지 조회와 작성 흐름', () => {
     expect(
       within(published).getByText('눈송이 여러분께 안내합니다.')
     ).toBeInTheDocument();
-    await user.click(within(published).getByRole('link', { name: /수정/ }));
+    await user.click(within(published).getByRole('button', { name: /더보기/ }));
+    await user.click(
+      screen.getByRole('menuitem', { name: '수정', exact: true })
+    );
     expect(
       screen.getByRole('textbox', { name: '내용' }).querySelector('strong')
     ).toHaveTextContent('눈송이 여러분께 안내합니다.');
@@ -777,7 +787,10 @@ describe('공지 조회와 작성 흐름', () => {
     await user.click(
       within(
         (await screen.findByText('키보드 첨부 공지')).closest('tr')!
-      ).getByRole('link', { name: /수정/ })
+      ).getByRole('button', { name: /더보기/ })
+    );
+    await user.click(
+      screen.getByRole('menuitem', { name: '수정', exact: true })
     );
     expect(order()).toEqual(savedOrder);
     expect(within(list()).getAllByRole('listitem')[0]).toHaveTextContent(
@@ -869,9 +882,12 @@ describe('공지 조회와 작성 흐름', () => {
     );
     expect(await screen.findByText('첨부 공지')).toBeInTheDocument();
     await user.click(
-      within(screen.getByText('첨부 공지').closest('tr')!).getByRole('link', {
-        name: /수정/,
+      within(screen.getByText('첨부 공지').closest('tr')!).getByRole('button', {
+        name: /더보기/,
       })
+    );
+    await user.click(
+      screen.getByRole('menuitem', { name: '수정', exact: true })
     );
     expect(screen.getByRole('link', { name: '안내.mp4' })).toBeInTheDocument();
     expect(

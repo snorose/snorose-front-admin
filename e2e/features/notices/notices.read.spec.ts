@@ -235,8 +235,8 @@ test('TC-ADM-NOTICE-001 실제 API의 목록·개수·페이지 순서를 화면
     await expect(row).toContainText(item.boardName);
     if (item.adminNickname) await expect(row).toContainText(item.adminNickname);
     await expect(
-      row.getByRole('link', { name: `${item.title} 수정`, exact: true })
-    ).toHaveAttribute('href', `/notices/general/${item.postId}/edit`);
+      row.getByRole('button', { name: `${item.title} 더보기`, exact: true })
+    ).toBeEnabled();
   }
   const totalPages = Math.max(1, Math.ceil(expected.length / 10));
   if (totalPages > 1) {
