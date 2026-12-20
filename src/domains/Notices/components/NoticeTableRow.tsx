@@ -92,7 +92,7 @@ export default function NoticeTableRow({
           {noticeContentToText(notice.content) || '작성된 본문이 없습니다.'}
         </p>
       </Table.Cell>
-      <Table.Cell className='relative px-1.5 font-bold text-gray-900'>
+      <Table.Cell className='relative px-1.5'>
         {notice.author ? (
           <MemberInfoPopover
             key={`${notice.authorId}:${notice.author}`}

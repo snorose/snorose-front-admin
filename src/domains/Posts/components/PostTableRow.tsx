@@ -92,7 +92,7 @@ export default function PostTableRow({
       </Table.Cell>
 
       {/* 3. 작성자(닉네임) */}
-      <Table.Cell className='relative cursor-pointer px-3 font-bold text-gray-900'>
+      <Table.Cell className='relative cursor-pointer px-3'>
         <MemberInfoPopover
           key={post.encryptedUserId}
           encryptedUserId={post.encryptedUserId}

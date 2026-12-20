@@ -123,7 +123,7 @@ export default function CommentTableRow({
       </Table.Cell>
 
       {/* 6. 작성자(닉네임) */}
-      <Table.Cell className='relative cursor-pointer px-3 font-bold text-gray-900 select-none'>
+      <Table.Cell className='relative cursor-pointer px-3 select-none'>
         <MemberInfoPopover
           key={comment.encryptedUserId}
           encryptedUserId={comment.encryptedUserId}
