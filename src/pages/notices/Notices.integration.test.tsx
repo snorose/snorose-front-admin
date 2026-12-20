@@ -203,7 +203,7 @@ describe('공지 조회와 작성 흐름', () => {
       if (status === 'scheduled')
         expect(dialog).toHaveTextContent('예약 게시를 취소');
       await user.click(within(dialog).getByRole('button', { name: '저장' }));
-      await screen.findByRole('heading', { name: '일반 공지 관리' });
+      await screen.findByRole('heading', { name: '공지 관리' });
       const row = screen.getByText(notice.title).closest('tr')!;
       expect(
         within(row).getByText(status === 'private' ? '게시' : '비공개', {
@@ -315,7 +315,7 @@ describe('공지 조회와 작성 흐름', () => {
     });
     await user.click(within(dialog()).getByRole('button', { name: '나가기' }));
     expect(
-      await screen.findByRole('heading', { name: '일반 공지 관리' })
+      await screen.findByRole('heading', { name: '공지 관리' })
     ).toBeInTheDocument();
   });
 
@@ -349,7 +349,7 @@ describe('공지 조회와 작성 흐름', () => {
       within(screen.getByRole('dialog')).getByRole('button', { name: '나가기' })
     );
     expect(
-      await screen.findByRole('heading', { name: '일반 공지 관리' })
+      await screen.findByRole('heading', { name: '공지 관리' })
     ).toBeInTheDocument();
   });
 
@@ -468,7 +468,7 @@ describe('공지 조회와 작성 흐름', () => {
         name: '임시저장',
       })
     );
-    await screen.findByRole('heading', { name: '일반 공지 관리' });
+    await screen.findByRole('heading', { name: '공지 관리' });
     await user.click(
       within(screen.getByText('반려동물 미선택 공지').closest('tr')!).getByRole(
         'button',
@@ -539,7 +539,7 @@ describe('공지 조회와 작성 흐름', () => {
         name: '임시저장',
       })
     );
-    await screen.findByRole('heading', { name: '일반 공지 관리' });
+    await screen.findByRole('heading', { name: '공지 관리' });
     const draft = screen.getByText('새로운 운영 공지').closest('tr')!;
     expect(within(draft).getByText('임시저장')).toBeInTheDocument();
     expect(
@@ -570,7 +570,7 @@ describe('공지 조회와 작성 흐름', () => {
         name: '저장',
       })
     );
-    await screen.findByRole('heading', { name: '일반 공지 관리' });
+    await screen.findByRole('heading', { name: '공지 관리' });
     expect(
       within(screen.getAllByRole('row')[1]).getByText('새로운 운영 공지')
     ).toBeInTheDocument();
@@ -605,7 +605,7 @@ describe('공지 조회와 작성 흐름', () => {
         name: '저장',
       })
     );
-    await screen.findByRole('heading', { name: '일반 공지 관리' });
+    await screen.findByRole('heading', { name: '공지 관리' });
     expect(
       within(screen.getAllByRole('row')[1]).getByText(
         '스노로즈 서비스 점검 안내'
@@ -849,7 +849,7 @@ describe('공지 조회와 작성 흐름', () => {
         name: '임시저장',
       })
     );
-    await screen.findByRole('heading', { name: '일반 공지 관리' });
+    await screen.findByRole('heading', { name: '공지 관리' });
     const savedRow = screen.getByText('첨부 공지').closest('tr')!;
     await user.click(
       within(savedRow).getByRole('button', { name: '테스트리자' })

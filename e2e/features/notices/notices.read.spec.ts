@@ -211,9 +211,7 @@ test('TC-ADM-NOTICE-001 실제 API의 목록·개수·페이지 순서를 화면
     else writes.push(request.method());
   });
   await page.goto('/notices/general');
-  await expect(
-    page.getByRole('heading', { name: '일반 공지 관리' })
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: '공지 관리' })).toBeVisible();
   await expect(page.getByText('조회 중…')).toHaveCount(0);
   const table = page.getByRole('table');
   await expect(table.locator('tbody tr')).toHaveCount(

@@ -94,7 +94,7 @@ export default function CommentTable({
       />
 
       <div className='overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'>
-        <div className='w-full overflow-x-auto'>
+        <div className='@container w-full overflow-x-auto'>
           <Table className='w-full min-w-[1550px] table-fixed text-[13px]'>
             <Table.Header className='h-[42px] border-b border-gray-200'>
               <Table.Row>
@@ -179,6 +179,7 @@ export default function CommentTable({
               {isLoading ? (
                 <TableStateRow
                   state='loading'
+                  alignToViewport
                   colSpan={12}
                   message='댓글 데이터를 불러오는 중입니다.'
                 />

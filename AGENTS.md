@@ -41,7 +41,7 @@
 
 - `src/index.css`에 정의된 색상·테마 토큰을 우선 사용한다.
 - 목록 테이블의 ID, 카테고리, 분류 열은 헤더와 본문 셀 모두 가운데 정렬한다. 숫자 ID 셀에는 공통 `Table.Cell`의 `numeric-id` variant를 사용한다. 열 이름은 `ID`로 표기하고, 대상 구분이 필요하면 `게시글 ID`, `댓글 ID`처럼 대상을 앞에 표시한다.
-- 게시판처럼 짧은 분류 값을 표시하는 열은 내용에 맞게 너비를 잡고, 긴 이름은 한 줄 말줄임표로 표시해도 전체 이름을 확인할 수 있게 한다. [일반 공지 관리](src/domains/Notices/components/NoticeTable.tsx) (`/notices/general`)를 참고한다.
+- 게시판처럼 짧은 분류 값을 표시하는 열은 내용에 맞게 너비를 잡고, 긴 이름은 한 줄 말줄임표로 표시해도 전체 이름을 확인할 수 있게 한다. [공지 관리](src/domains/Notices/components/NoticeTable.tsx) (`/notices/general`)를 참고한다.
 - 목록 테이블에서 행별 작업을 제공할 때는 맨 오른쪽 열의 헤더를 `관리`로 표시하고 헤더와 본문 셀을 가운데 정렬한다. 행별 수정·삭제를 메뉴로 제공할 때는 공통 `DropdownMenu`를 사용한다. 수정은 일반 메뉴 항목, 삭제는 `destructive` 항목으로 표시하고 삭제 확인 모달을 연다. 행 클릭으로 상세를 펼치는 목록에서는 메뉴 조작과 행 선택을 독립적으로 처리한다.
   - 근거 이슈는 [#705](https://github.com/snorose/snorose-front-admin/issues/705)다.
   - 참고 화면
@@ -50,7 +50,7 @@
     - [포인트 미지급 일정 관리](src/domains/Points/components/PointFreezeListSection.tsx) (`/point/freeze`)
     - [시험후기 작성 기간 설정](src/domains/Reviews/components/ExamReviewPeriodListSection.tsx) (`/reviews/exam-period`)
     - [서버 점검 일정 조회](src/domains/Operation/components/MaintenanceListSection.tsx) (`/operation/server-maintenance`)
-    - [일반 공지 관리](src/domains/Notices/components/NoticeTable.tsx) (`/notices/general`)
+    - [공지 관리](src/domains/Notices/components/NoticeTable.tsx) (`/notices/general`)
 - 목록 테이블에 작성자 닉네임을 표시할 때는 게시글·댓글 관리와 동일하게 작성자 열의 너비를 `120px`로 지정하고, 넘치는 이름은 한 줄 말줄임표로 표시한다. 말줄임 처리를 적용해도 전체 이름을 확인할 수 있게 한다.
 - 목록 테이블에서 날짜와 시간을 함께 표시하는 열은 `작성 일시`, `생성 일시`, `수정 일시`처럼 표기하고 헤더와 본문 셀을 가운데 정렬한다. 본문은 공통 `formatDateTimeToMinutes`로 `YYYY-MM-DD HH:mm` 형식의 24시간제 일시를 한 줄에 표시한다. 기존 화면의 기준 시간대로 변환이 필요한 값은 변환한 뒤 포맷한다.
   - 회원 상세의 포인트 이력과 시험후기 다운로드 이력은 기존 ID 및 일시 표시 형식을 유지한다.

@@ -17,8 +17,8 @@ export default function GeneralNoticePage() {
   return (
     <div className='flex w-full min-w-0 flex-col gap-6'>
       <PageHeader
-        title='일반 공지 관리'
-        description='전체 게시판의 공지사항을 관리할 수 있습니다.'
+        title='공지 관리'
+        description='모든 게시판의 공지를 조회하고 관리합니다.'
       />
       <NoticeFilterPanel
         key={JSON.stringify([
