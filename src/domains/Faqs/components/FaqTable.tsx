@@ -52,12 +52,12 @@ export function FaqTable({
     <div className='w-full overflow-x-auto rounded-lg border'>
       <Table className='w-full min-w-[1020px] table-fixed bg-white shadow'>
         <colgroup>
-          <col style={{ width: '7%' }} />
-          <col style={{ width: '13%' }} />
+          <col className='w-16' />
+          <col className='w-[120px]' />
           <col />
           <col className='w-[120px]' />
           <col style={{ width: '16%' }} />
-          <col style={{ width: '16%' }} />
+          <col className='w-36' />
           <col className='w-16' />
         </colgroup>
         <Table.Header className='h-[40px] shadow-sm [&_tr]:border-b'>
