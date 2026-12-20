@@ -40,13 +40,15 @@ export const AppSidebar = ({
       <Sidebar.Content className='gap-0'>
         <div className='flex items-center justify-start gap-2 px-4 pt-4 pb-2'>
           <img src={snoroseLogo} alt='logo' className='box-content h-5' />
-          <Badge
-            variant='outline'
-            className='border-sidebar-border text-muted-foreground group-data-[state=collapsed]:hidden'
-          >
-            <span className='sr-only'>버전 </span>
-            {__RELEASE_VERSION__}
-          </Badge>
+          {__RELEASE_VERSION__ && (
+            <Badge
+              variant='outline'
+              className='border-sidebar-border text-muted-foreground group-data-[state=collapsed]:hidden'
+            >
+              <span className='sr-only'>버전 </span>
+              {__RELEASE_VERSION__}
+            </Badge>
+          )}
         </div>
 
         <Sidebar.Group>

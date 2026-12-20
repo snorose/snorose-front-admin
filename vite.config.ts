@@ -41,7 +41,7 @@ const releaseTag =
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   define: {
-    __RELEASE_VERSION__: JSON.stringify(releaseTag?.slice(1) ?? '알 수 없음'),
+    __RELEASE_VERSION__: JSON.stringify(releaseTag?.slice(1) ?? null),
   },
   test: {
     exclude: [...configDefaults.exclude, 'e2e/**'],
