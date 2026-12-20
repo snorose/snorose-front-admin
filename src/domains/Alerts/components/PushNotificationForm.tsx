@@ -672,7 +672,7 @@ export function PushNotificationForm({
                         }}
                         onTimeChange={setScheduledTime}
                         datePlaceholder='발송 날짜 선택'
-                        minuteStep={reservation ? 1 : 5}
+                        minuteStep={5}
                         hourRange={[SEND_START_HOUR, 24]}
                         minDate={minimumDate}
                         minTime={
