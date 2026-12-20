@@ -75,9 +75,8 @@ test('예약 행에서만 관리 버튼을 표시하고 확인 후 이력 ID로 
   expect(
     screen.getByRole('region', { name: '푸시 알림 발송 이력' })
   ).toContainElement(screen.getByRole('table'));
-  expect(
-    screen.queryByRole('button', { name: '발송 완료 안내 예약 관리 메뉴 열기' })
-  ).not.toBeInTheDocument();
+  const sentRow = screen.getByRole('row', { name: /발송 완료 안내/ });
+  expect(within(sentRow).getAllByRole('cell').at(-1)).toBeEmptyDOMElement();
   await user.click(menuButton);
   await user.click(await screen.findByRole('menuitem', { name: '예약 취소' }));
   expect(cancelPushNotificationAPI).not.toHaveBeenCalled();
@@ -92,9 +91,8 @@ test('예약 행에서만 관리 버튼을 표시하고 확인 후 이력 ID로 
   expect(
     await screen.findByText('예약 취소', { selector: '[data-slot=badge]' })
   ).toBeInTheDocument();
-  expect(
-    screen.queryByRole('button', { name: '예약 안내 예약 관리 메뉴 열기' })
-  ).not.toBeInTheDocument();
+  const canceledRow = screen.getByRole('row', { name: /예약 취소.*예약 안내/ });
+  expect(within(canceledRow).getAllByRole('cell').at(-1)).toBeEmptyDOMElement();
 });
 
 test('예약을 즉시 발송으로 수정할 때 확인 후 scheduledAt을 null로 전달한다', async () => {
