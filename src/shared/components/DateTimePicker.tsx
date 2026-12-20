@@ -72,6 +72,10 @@ export function DateTimePicker({
     String(i * step).padStart(2, '0')
   );
   const minutes = hour === '24' ? ['00'] : minuteOptions;
+  const savedMinuteLabel =
+    step > 1 && !minutes.includes(minute) && /^[0-5]\d$/.test(minute)
+      ? `${minute}분`
+      : undefined;
 
   const toHour = (value: string) =>
     hour12
@@ -206,7 +210,7 @@ export function DateTimePicker({
                 className='bg-background min-w-0 flex-1'
                 size='default'
               >
-                <Select.Value placeholder='분' />
+                <Select.Value placeholder='분'>{savedMinuteLabel}</Select.Value>
               </Select.Trigger>
               <Select.Content className='max-h-[200px] overflow-y-auto'>
                 {minutes.map((minute) => (

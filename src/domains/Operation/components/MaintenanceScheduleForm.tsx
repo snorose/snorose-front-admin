@@ -145,6 +145,7 @@ export function MaintenanceScheduleForm({ initial, onSave, onCancel }: Props) {
           <div className='grid gap-4 sm:grid-cols-2'>
             <DateTimePicker
               label='시작 일시'
+              minuteStep={5}
               date={start.date}
               time={start.time}
               onDateSelect={start.onDateSelect}
@@ -156,6 +157,7 @@ export function MaintenanceScheduleForm({ initial, onSave, onCancel }: Props) {
             />
             <DateTimePicker
               label='종료 일시'
+              minuteStep={5}
               date={end.date}
               time={end.time}
               onDateSelect={end.onDateSelect}

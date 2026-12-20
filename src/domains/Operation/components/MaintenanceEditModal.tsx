@@ -256,6 +256,7 @@ function MaintenanceEditForm({
             </div>
             <DateTimePicker
               label='시작 일시'
+              minuteStep={5}
               required
               date={start.date}
               time={start.time}
@@ -264,6 +265,7 @@ function MaintenanceEditForm({
             />
             <DateTimePicker
               label='종료 일시'
+              minuteStep={5}
               required
               date={end.date}
               time={end.time}
