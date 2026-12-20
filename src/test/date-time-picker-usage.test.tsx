@@ -80,12 +80,14 @@ async function chooseDate(
 
 async function chooseTime(
   user: ReturnType<typeof userEvent.setup>,
-  label: string
+  label: string,
+  minute: '55' | '59'
 ) {
   await user.click(screen.getByRole('combobox', { name: `${label} 시` }));
   await user.click(screen.getByRole('option', { name: '23시' }));
   await user.click(screen.getByRole('combobox', { name: `${label} 분` }));
-  await user.click(screen.getByRole('option', { name: '59분' }));
+  expect(screen.getAllByRole('option')).toHaveLength(minute === '55' ? 12 : 60);
+  await user.click(screen.getByRole('option', { name: `${minute}분` }));
 }
 
 const initialItem: PointFreeze & ExamReviewPeriod = {
@@ -124,7 +126,8 @@ describe('DateTimePicker 일정 사용처', () => {
       );
       await chooseDate(user, '시작 일시', 9);
       await chooseDate(user, '종료 일시', 17);
-      await chooseTime(user, '종료 일시');
+      const minute = isFreeze ? '55' : '59';
+      await chooseTime(user, '종료 일시', minute);
       await user.click(screen.getByRole('button', { name: '종료 일시' }));
       await user.click(screen.getByRole('button', { name: '날짜 선택 해제' }));
       await user.click(screen.getByRole('button', { name: '생성' }));
@@ -139,7 +142,7 @@ describe('DateTimePicker 일정 사용처', () => {
         title: '달력 일정',
         ...(!isFreeze && { type: 'WRITE' }),
         startAt: `2026-10-09${separator}00:00:00`,
-        endAt: `2026-10-17${separator}23:59:00`,
+        endAt: `2026-10-17${separator}23:${minute}:00`,
       };
       expect(mutate).toHaveBeenCalledExactlyOnceWith(
         isFreeze ? request : [request]
@@ -206,13 +209,17 @@ describe('DateTimePicker 일정 사용처', () => {
         screen.getByRole('combobox', { name: '시작 일시 분' })
       ).toHaveTextContent('15분');
       await chooseDate(user, '시작 일시', 15);
-      await chooseTime(user, '시작 일시');
+      expect(
+        screen.getByRole('combobox', { name: '종료 일시 분' })
+      ).toHaveTextContent('59분');
+      const minute = isFreeze ? '55' : '59';
+      await chooseTime(user, '시작 일시', minute);
       await user.click(screen.getByRole('button', { name: '수정' }));
       const separator = isFreeze ? ' ' : 'T';
       const request = {
         title: '다음 일정',
         ...(!isFreeze && { type: 'WRITE' }),
-        startAt: `2026-10-15${separator}23:59:00`,
+        startAt: `2026-10-15${separator}23:${minute}:00`,
         endAt: `2026-10-17${separator}23:59:00`,
       };
       if (isFreeze)

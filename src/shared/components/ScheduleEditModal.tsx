@@ -18,6 +18,7 @@ interface ScheduleEditModalProps {
   onTitleChange: (value: string) => void;
   startDateTime: DateTimeField;
   endDateTime: DateTimeField;
+  minuteStep?: number;
   isPending?: boolean;
 }
 
@@ -32,6 +33,7 @@ export function ScheduleEditModal({
   onTitleChange,
   startDateTime,
   endDateTime,
+  minuteStep,
   isPending = false,
 }: ScheduleEditModalProps) {
   const titleId = useId();
@@ -59,6 +61,7 @@ export function ScheduleEditModal({
           </div>
           <DateTimePicker
             label='시작 일시'
+            minuteStep={minuteStep}
             date={startDateTime.date}
             time={startDateTime.time}
             onDateSelect={startDateTime.onDateSelect}
@@ -67,6 +70,7 @@ export function ScheduleEditModal({
           />
           <DateTimePicker
             label='종료 일시'
+            minuteStep={minuteStep}
             date={endDateTime.date}
             time={endDateTime.time}
             onDateSelect={endDateTime.onDateSelect}

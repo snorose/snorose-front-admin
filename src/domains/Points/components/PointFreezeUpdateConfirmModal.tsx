@@ -83,6 +83,7 @@ export function PointFreezeUpdateConfirmModal({
       onTitleChange={setTitle}
       startDateTime={startDateTime}
       endDateTime={endDateTime}
+      minuteStep={5}
       isPending={isPending}
     />
   );
