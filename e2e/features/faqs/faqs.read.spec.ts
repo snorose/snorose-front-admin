@@ -73,7 +73,14 @@ test.describe('FAQ 실제 API read QA', () => {
     await page.getByRole('link', { name: 'FAQ 관리', exact: true }).click();
     await expectSuccess(await response);
     const all = await faqApi.all();
-    for (const name of ['ID', '분류', '제목', '작성자', '작성일시', '수정일시'])
+    for (const name of [
+      'ID',
+      '분류',
+      '제목',
+      '작성자',
+      '작성 일시',
+      '수정 일시',
+    ])
       await expect(
         faqPage.table.getByRole('columnheader', { name, exact: true })
       ).toBeVisible();
@@ -282,12 +289,12 @@ test.describe('FAQ 실제 API read QA', () => {
         page.getByRole('dialog', { name: '회원 정보', exact: true })
       ).toBeVisible();
       await expect(
-        row.getByRole('button', { name: 'FAQ 수정', exact: true })
+        page.getByRole('menuitem', { name: '수정', exact: true })
       ).toHaveCount(0);
     }
   });
 
-  test('[TC-ADM-FAQ-011] 행 바로 아래에 내용을 펼치고 수정 버튼을 표시하며 다시 누르면 접힌다', async ({
+  test('[TC-ADM-FAQ-011] 더보기 메뉴와 별도로 행 바로 아래에 내용을 펼치고 접는다', async ({
     page,
     faqPage,
     faqApi,
@@ -295,10 +302,16 @@ test.describe('FAQ 실제 API read QA', () => {
     await expectSuccess(await faqPage.goto());
     const first = (await faqApi.all())[0]?.faq;
     test.skip(!first, 'FAQ가 1건 이상 필요합니다.');
+    const row = faqPage.row(first!.faqId);
+    await row
+      .getByRole('button', { name: `${first!.question} 더보기`, exact: true })
+      .click();
+    await expect(page.getByRole('menuitem', { name: '수정' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: '삭제' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(faqPage.detail).toHaveCount(0);
     await faqPage.select(first!);
     await expect(faqPage.detail).toBeVisible();
-    const row = faqPage.row(first!.faqId);
     await expect(
       row
         .locator('xpath=following-sibling::tr[1]')
@@ -307,9 +320,6 @@ test.describe('FAQ 실제 API read QA', () => {
     await expect(
       faqPage.detail.getByRole('region', { name: '내용', exact: true })
     ).toHaveText(first!.answer);
-    await expect(
-      faqPage.detail.getByRole('button', { name: 'FAQ 수정', exact: true })
-    ).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await row
       .getByRole('button', { name: first!.question, exact: true })

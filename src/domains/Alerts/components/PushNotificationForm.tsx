@@ -16,6 +16,7 @@ import {
   Select,
   Textarea,
 } from '@/shared/components/ui';
+import { cn } from '@/shared/lib';
 import type { AlertHistoryItem, PushNotification } from '@/shared/types';
 import { formatDateValue, getErrorMessage } from '@/shared/utils';
 
@@ -671,7 +672,7 @@ export function PushNotificationForm({
                         }}
                         onTimeChange={setScheduledTime}
                         datePlaceholder='발송 날짜 선택'
-                        minuteStep={reservation ? 1 : 5}
+                        minuteStep={5}
                         hourRange={[SEND_START_HOUR, 24]}
                         minDate={minimumDate}
                         minTime={
@@ -855,20 +856,20 @@ export function PushNotificationForm({
         adId={requestData.adId ?? undefined}
       />
 
-      <div className='flex flex-wrap justify-between gap-2'>
+      <div className='flex flex-wrap justify-end gap-2'>
         <Button
           type='button'
           variant='outline'
           disabled={isLoading}
           onClick={onClose ?? handleResetButtonClick}
-          className='min-w-24 shadow-none'
+          className={cn('min-w-24 shadow-none', reservation && 'mr-auto')}
         >
           {reservation ? '닫기' : '입력 초기화'}
         </Button>
         <Button
           type='submit'
           variant='default'
-          className='ml-auto min-w-24 shadow-none'
+          className='min-w-24 shadow-none'
           disabled={isLoading}
           onClick={handleApplyButtonClick}
         >

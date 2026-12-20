@@ -47,21 +47,27 @@ export class FaqManagementPage {
   }
 
   async openEdit(faq: Pick<Faq, 'faqId' | 'question'>) {
-    await this.select(faq);
-    await this.detail
-      .getByRole('button', { name: 'FAQ 수정', exact: true })
-      .click();
+    await this.chooseAction(faq, '수정');
   }
 
   async openDelete(faq: Pick<Faq, 'faqId' | 'question'>) {
-    await this.select(faq);
-    await this.detail
-      .getByRole('button', { name: 'FAQ 삭제', exact: true })
-      .click();
+    await this.chooseAction(faq, '삭제');
     return this.page.getByRole('dialog', {
       name: 'FAQ를 삭제하시겠습니까?',
       exact: true,
     });
+  }
+
+  private async chooseAction(
+    faq: Pick<Faq, 'faqId' | 'question'>,
+    action: '수정' | '삭제'
+  ) {
+    await this.row(faq.faqId)
+      .getByRole('button', { name: `${faq.question} 더보기`, exact: true })
+      .click();
+    await this.page
+      .getByRole('menuitem', { name: action, exact: true })
+      .click();
   }
 
   async fill(input: FaqInput) {

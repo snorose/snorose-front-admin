@@ -121,6 +121,7 @@ function PeriodForm({
       >
         <DateTimePicker
           label='시작 일시'
+          minuteStep={5}
           date={startDateTime.date}
           time={startDateTime.time}
           onDateSelect={startDateTime.onDateSelect}
@@ -130,6 +131,7 @@ function PeriodForm({
         />
         <DateTimePicker
           label='종료 일시'
+          minuteStep={5}
           date={endDateTime.date}
           time={endDateTime.time}
           onDateSelect={endDateTime.onDateSelect}

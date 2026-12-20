@@ -784,6 +784,14 @@ test.describe('문의 및 신고 실제 API read QA', () => {
       .toBe(true);
     const wide = await bounds();
     expect(wide.table.width).toBeGreaterThan(wide.panel.width);
+    const searchForm = page.getByRole('form', { name: '문의 및 신고 검색' });
+    await expect
+      .poll(async () => {
+        const { panel } = await bounds();
+        const search = await searchForm.boundingBox();
+        return search ? Math.abs(panel.y - search.y) : Infinity;
+      })
+      .toBeLessThan(1);
 
     for (const width of [1440, 1000]) {
       await page.setViewportSize({ width, height: 900 });

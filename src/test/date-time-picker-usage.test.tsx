@@ -85,7 +85,8 @@ async function chooseTime(
   await user.click(screen.getByRole('combobox', { name: `${label} 시` }));
   await user.click(screen.getByRole('option', { name: '23시' }));
   await user.click(screen.getByRole('combobox', { name: `${label} 분` }));
-  await user.click(screen.getByRole('option', { name: '59분' }));
+  expect(screen.getAllByRole('option')).toHaveLength(12);
+  await user.click(screen.getByRole('option', { name: '55분' }));
 }
 
 const initialItem: PointFreeze & ExamReviewPeriod = {
@@ -139,7 +140,7 @@ describe('DateTimePicker 일정 사용처', () => {
         title: '달력 일정',
         ...(!isFreeze && { type: 'WRITE' }),
         startAt: `2026-10-09${separator}00:00:00`,
-        endAt: `2026-10-17${separator}23:59:00`,
+        endAt: `2026-10-17${separator}23:55:00`,
       };
       expect(mutate).toHaveBeenCalledExactlyOnceWith(
         isFreeze ? request : [request]
@@ -206,13 +207,16 @@ describe('DateTimePicker 일정 사용처', () => {
         screen.getByRole('combobox', { name: '시작 일시 분' })
       ).toHaveTextContent('15분');
       await chooseDate(user, '시작 일시', 15);
+      expect(
+        screen.getByRole('combobox', { name: '종료 일시 분' })
+      ).toHaveTextContent('59분');
       await chooseTime(user, '시작 일시');
       await user.click(screen.getByRole('button', { name: '수정' }));
       const separator = isFreeze ? ' ' : 'T';
       const request = {
         title: '다음 일정',
         ...(!isFreeze && { type: 'WRITE' }),
-        startAt: `2026-10-15${separator}23:59:00`,
+        startAt: `2026-10-15${separator}23:55:00`,
         endAt: `2026-10-17${separator}23:59:00`,
       };
       if (isFreeze)

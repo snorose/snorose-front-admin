@@ -375,9 +375,9 @@ export default function InquiryReportTable({
             </colgroup>
             <Table.Header className='h-[42px] border-b border-gray-200'>
               <Table.Row>
-                <Table.Head className='px-2 text-left'>postId</Table.Head>
+                <Table.Head className='px-2 text-center'>postId</Table.Head>
                 <Table.Head className='px-2 text-center'>유형</Table.Head>
-                <Table.Head className='px-2'>카테고리</Table.Head>
+                <Table.Head className='px-2 text-center'>카테고리</Table.Head>
                 <Table.Head className='px-2'>작성자 아이디</Table.Head>
                 <Table.Head className='px-2 text-center'>답변여부</Table.Head>
                 <Table.Head className='px-2'>제목</Table.Head>
@@ -444,7 +444,7 @@ export default function InquiryReportTable({
                           : 'bg-white hover:bg-gray-50'
                       }`}
                     >
-                      <Table.Cell className='px-2 text-left text-sm text-gray-600'>
+                      <Table.Cell className='px-2 text-center text-sm text-gray-600'>
                         <CopyableValue
                           value={inquiry.postId}
                           label='게시글 ID'
@@ -455,7 +455,7 @@ export default function InquiryReportTable({
                           <InquiryGroupBadge group={inquiry.group} />
                         </div>
                       </Table.Cell>
-                      <Table.Cell className='px-2'>
+                      <Table.Cell className='px-2 text-center'>
                         <InquirySubGroupBadge subGroup={inquiry.subGroup} />
                       </Table.Cell>
                       <Table.Cell className='truncate px-2 text-gray-900'>

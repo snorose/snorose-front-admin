@@ -105,6 +105,7 @@ export function ExamReviewPeriodScheduleForm({
               <DateTimePicker
                 key={index}
                 label={field.label}
+                minuteStep={5}
                 date={field.date}
                 time={field.time}
                 onDateSelect={field.onDateSelect}

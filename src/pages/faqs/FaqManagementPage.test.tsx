@@ -194,9 +194,17 @@ test('2페이지에서 신규 저장 성공 시 이탈 확인 없이 1페이지�
 async function selectFaq(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: faq.question }));
 }
+async function chooseFaqAction(
+  user: ReturnType<typeof userEvent.setup>,
+  action: '수정' | '삭제'
+) {
+  await user.click(
+    await screen.findByRole('button', { name: `${faq.question} 더보기` })
+  );
+  await user.click(screen.getByRole('menuitem', { name: action }));
+}
 async function openEdit(user: ReturnType<typeof userEvent.setup>) {
-  await selectFaq(user);
-  await user.click(within(detail()).getByRole('button', { name: 'FAQ 수정' }));
+  await chooseFaqAction(user, '수정');
 }
 beforeAll(() => {
   HTMLElement.prototype.hasPointerCapture = () => false;
@@ -214,27 +222,30 @@ beforeEach(() => {
   vi.mocked(deleteAdminFaq).mockResolvedValue({ faqId: 23 });
 });
 
-test('제목 또는 행 바로 아래에 내용과 수정·삭제가 펼쳐지고 다시 선택하면 접힌다', async () => {
+test('더보기 메뉴를 열어도 행이 펼쳐지지 않고 제목이나 행으로 내용을 펼치고 접는다', async () => {
   const user = userEvent.setup();
   renderPage();
   await screen.findByRole('button', { name: faq.question });
   expect(
     screen.getByRole('columnheader', { name: '제목' })
   ).toBeInTheDocument();
+  expect(screen.getAllByRole('columnheader').at(-1)).toHaveTextContent(
+    '더보기'
+  );
+  await user.click(
+    screen.getByRole('button', { name: `${faq.question} 더보기` })
+  );
+  expect(screen.getByRole('menuitem', { name: '수정' })).toBeVisible();
+  expect(screen.getByRole('menuitem', { name: '삭제' })).toBeVisible();
+  await user.keyboard('{Escape}');
   expect(
-    screen.queryByRole('columnheader', { name: '관리' })
-  ).not.toBeInTheDocument();
-  expect(
-    screen.queryByRole('button', { name: 'FAQ 수정' })
+    screen.queryByRole('region', { name: 'FAQ 내용' })
   ).not.toBeInTheDocument();
   await selectFaq(user);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(
     within(detail()).getByRole('region', { name: '내용' }).textContent
   ).toBe(faq.answer);
-  expect(
-    within(detail()).getByRole('button', { name: 'FAQ 수정' })
-  ).toBeInTheDocument();
   expect(screen.getByRole('button', { name: faq.question })).toHaveAttribute(
     'aria-expanded',
     'true'
@@ -535,7 +546,7 @@ test('전체 개수를 표시하고 10개씩 번호형 페이지를 이동하며
     screen.queryByRole('button', { name: '제목 1' })
   ).not.toBeInTheDocument();
   expect(
-    screen.queryByRole('button', { name: 'FAQ 수정' })
+    screen.queryByRole('region', { name: 'FAQ 내용' })
   ).not.toBeInTheDocument();
   await user.click(screen.getByRole('link', { name: '3' }));
   expect(
@@ -569,12 +580,13 @@ test('작성한 분류·제목·내용을 기존 API 필드로 보내고 목록�
   expect(getAdminFaqs).toHaveBeenCalledTimes(2);
 });
 
-test('하단 수정에서 저장 실패 후 입력을 유지하고 재시도 성공 후 상세에 최신 내용을 반영한다', async () => {
+test('더보기에서 수정할 때 저장 실패 후 입력을 유지하고 재시도 성공 후 열린 상세를 갱신한다', async () => {
   const user = userEvent.setup();
   vi.mocked(updateAdminFaq).mockRejectedValueOnce(
     new Error('수정 권한이 없습니다.')
   );
   renderPage();
+  await selectFaq(user);
   await openEdit(user);
   expect(screen.getByRole('combobox', { name: /분류/ })).toHaveTextContent(
     '계정'
@@ -648,7 +660,7 @@ test('저장 성공 후 조회 실패는 저장 실패와 구분하고 오래된
     '데이터를 불러오지 못했습니다.'
   );
   expect(
-    screen.queryByRole('button', { name: 'FAQ 수정' })
+    screen.queryByRole('button', { name: `${faq.question} 더보기` })
   ).not.toBeInTheDocument();
 });
 
@@ -686,13 +698,12 @@ test('삭제 취소는 요청하지 않고 마지막 페이지 항목 삭제 후
     faqPageResult([...firstPage, faq], params)
   );
   renderPage('/report/faq?page=2');
-  await selectFaq(user);
-  await user.click(within(detail()).getByRole('button', { name: 'FAQ 삭제' }));
+  await chooseFaqAction(user, '삭제');
   await user.click(
     within(screen.getByRole('dialog')).getByRole('button', { name: '취소' })
   );
   expect(deleteAdminFaq).not.toHaveBeenCalled();
-  await user.click(within(detail()).getByRole('button', { name: 'FAQ 삭제' }));
+  await chooseFaqAction(user, '삭제');
   vi.mocked(getAdminFaqs).mockImplementation(async (params) =>
     faqPageResult(firstPage, params)
   );
@@ -704,7 +715,7 @@ test('삭제 취소는 요청하지 않고 마지막 페이지 항목 삭제 후
   );
   expect(deleteAdminFaq).toHaveBeenCalledExactlyOnceWith(23);
   expect(
-    screen.queryByRole('button', { name: 'FAQ 수정' })
+    screen.queryByRole('button', { name: `${faq.question} 더보기` })
   ).not.toBeInTheDocument();
 });
 
@@ -712,8 +723,7 @@ test('삭제 실패 시 확인창과 오류를 유지한다', async () => {
   const user = userEvent.setup();
   vi.mocked(deleteAdminFaq).mockRejectedValue(new Error('삭제할 수 없습니다.'));
   renderPage();
-  await selectFaq(user);
-  await user.click(within(detail()).getByRole('button', { name: 'FAQ 삭제' }));
+  await chooseFaqAction(user, '삭제');
   await user.click(
     within(screen.getByRole('dialog')).getByRole('button', { name: '삭제' })
   );
