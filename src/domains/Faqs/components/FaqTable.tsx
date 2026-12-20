@@ -65,8 +65,8 @@ export function FaqTable({
             <Table.Head>분류</Table.Head>
             <Table.Head>제목</Table.Head>
             <Table.Head>작성자</Table.Head>
-            <Table.Head>작성일시</Table.Head>
-            <Table.Head>수정일시</Table.Head>
+            <Table.Head className='text-center'>작성일시</Table.Head>
+            <Table.Head className='text-center'>수정일시</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
@@ -151,10 +151,10 @@ export function FaqTable({
                           '-'
                         )}
                       </Table.Cell>
-                      <Table.Cell className='text-gray-600'>
+                      <Table.Cell className='text-center text-gray-600'>
                         {formatDateTimeToMinutes(faq.createdAt)}
                       </Table.Cell>
-                      <Table.Cell className='text-gray-600'>
+                      <Table.Cell className='text-center text-gray-600'>
                         {formatDateTimeToMinutes(faq.updatedAt)}
                       </Table.Cell>
                     </Table.Row>
