@@ -1,13 +1,13 @@
 import { Fragment } from 'react';
 
-import { ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { ChevronDown, MoreHorizontalIcon, Pencil, Trash2 } from 'lucide-react';
 
 import {
   MemberInfoPopover,
   StatusBadge,
   TableStateRow,
 } from '@/shared/components';
-import { Button, Table } from '@/shared/components/ui';
+import { Button, DropdownMenu, Table } from '@/shared/components/ui';
 import { cn } from '@/shared/lib';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
@@ -58,6 +58,7 @@ export function FaqTable({
           <col className='w-[120px]' />
           <col style={{ width: '16%' }} />
           <col style={{ width: '16%' }} />
+          <col className='w-16' />
         </colgroup>
         <Table.Header className='h-[40px] shadow-sm [&_tr]:border-b'>
           <Table.Row>
@@ -67,13 +68,14 @@ export function FaqTable({
             <Table.Head>작성자</Table.Head>
             <Table.Head className='text-center'>작성일시</Table.Head>
             <Table.Head className='text-center'>수정일시</Table.Head>
+            <Table.Head className='text-center'>더보기</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
           {state ? (
             <TableStateRow
               state={state}
-              colSpan={6}
+              colSpan={7}
               message={state === 'empty' ? emptyMessage : undefined}
             />
           ) : (
@@ -156,6 +158,38 @@ export function FaqTable({
                       <Table.Cell className='text-center text-gray-600'>
                         {formatDateTimeToMinutes(faq.updatedAt)}
                       </Table.Cell>
+                      <Table.Cell
+                        className='text-center'
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <DropdownMenu>
+                          <DropdownMenu.Trigger asChild>
+                            <Button
+                              type='button'
+                              variant='ghost'
+                              size='icon-sm'
+                              disabled={disabled}
+                              aria-label={`${faq.question} 더보기`}
+                            >
+                              <MoreHorizontalIcon aria-hidden='true' />
+                            </Button>
+                          </DropdownMenu.Trigger>
+                          <DropdownMenu.Content align='end'>
+                            <DropdownMenu.Item onSelect={() => onEdit(faq)}>
+                              <Pencil aria-hidden='true' />
+                              수정
+                            </DropdownMenu.Item>
+                            <DropdownMenu.Separator />
+                            <DropdownMenu.Item
+                              variant='destructive'
+                              onSelect={() => onDelete(faq)}
+                            >
+                              <Trash2 aria-hidden='true' />
+                              삭제
+                            </DropdownMenu.Item>
+                          </DropdownMenu.Content>
+                        </DropdownMenu>
+                      </Table.Cell>
                     </Table.Row>
                     {expanded && (
                       <Table.Row className='bg-gray-50 hover:bg-gray-50'>
@@ -168,7 +202,7 @@ export function FaqTable({
                             id={`faq-content-${faq.faqId}`}
                             role='region'
                             aria-label='FAQ 내용'
-                            className='space-y-4 px-2 py-4'
+                            className='px-2 py-4'
                           >
                             <section
                               aria-label='내용'
@@ -176,34 +210,9 @@ export function FaqTable({
                             >
                               {faq.answer}
                             </section>
-                            <div className='flex justify-end gap-2'>
-                              <Button
-                                type='button'
-                                variant='secondary'
-                                className='hover:bg-gray-200 hover:text-gray-950 hover:ring-1 hover:ring-gray-300'
-                                size='sm'
-                                disabled={disabled}
-                                onClick={() => onEdit(faq)}
-                                aria-label='FAQ 수정'
-                              >
-                                <Pencil aria-hidden='true' />
-                                수정
-                              </Button>
-                              <Button
-                                type='button'
-                                variant='destructive-outline'
-                                size='sm'
-                                disabled={disabled}
-                                onClick={() => onDelete(faq)}
-                                aria-label='FAQ 삭제'
-                              >
-                                <Trash2 aria-hidden='true' />
-                                삭제
-                              </Button>
-                            </div>
                           </div>
                         </Table.Cell>
-                        <Table.Cell colSpan={2} aria-hidden='true' />
+                        <Table.Cell colSpan={3} aria-hidden='true' />
                       </Table.Row>
                     )}
                   </Fragment>
@@ -217,7 +226,7 @@ export function FaqTable({
                     aria-hidden='true'
                     className='[&_td]:h-[24px]'
                   >
-                    <Table.Cell colSpan={6}>&nbsp;</Table.Cell>
+                    <Table.Cell colSpan={7}>&nbsp;</Table.Cell>
                   </Table.Row>
                 )
               )}
