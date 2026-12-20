@@ -1,5 +1,6 @@
 import { Eye, MoreHorizontalIcon, Pencil, Trash2 } from 'lucide-react';
 
+import { PeriodRange } from '@/shared/components';
 import { Badge, Button, DropdownMenu, Table } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
@@ -26,16 +27,16 @@ export function PopupManagementTable({
 }: PopupManagementTableProps) {
   return (
     <div className='overflow-x-auto rounded-lg border'>
-      <Table>
+      <Table className='text-[13px]'>
         <Table.Header>
           <Table.Row>
             <Table.Head className='text-center'>노출 순번</Table.Head>
             <Table.Head className='text-center'>상태</Table.Head>
             <Table.Head className='text-center'>팝업 제목</Table.Head>
-            <Table.Head className='text-center'>게시일</Table.Head>
-            <Table.Head className='text-center'>생성일시</Table.Head>
-            <Table.Head className='text-center'>수정일시</Table.Head>
-            <Table.Head className='text-center'>더보기</Table.Head>
+            <Table.Head className='text-center'>게시 기간</Table.Head>
+            <Table.Head className='text-center'>생성 일시</Table.Head>
+            <Table.Head className='text-center'>수정 일시</Table.Head>
+            <Table.Head className='text-center'>관리</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
@@ -58,7 +59,7 @@ export function PopupManagementTable({
                     type='button'
                     variant='ghost'
                     size='sm'
-                    className='h-auto w-full max-w-full min-w-0 justify-start overflow-hidden px-0 py-0 text-left font-medium hover:bg-transparent hover:underline'
+                    className='h-auto w-full max-w-full min-w-0 justify-start overflow-hidden px-0 py-0 text-left text-[13px] font-medium hover:bg-transparent hover:underline'
                     disabled={disabled}
                     onClick={() => onDetail(popup)}
                     aria-haspopup='dialog'
@@ -69,13 +70,13 @@ export function PopupManagementTable({
                     </span>
                   </Button>
                 </Table.Cell>
-                <Table.Cell className='text-center'>
-                  {popup.startDate} ~ {popup.endDate}
+                <Table.Cell className='text-center font-medium'>
+                  <PeriodRange start={popup.startDate} end={popup.endDate} />
                 </Table.Cell>
-                <Table.Cell className='text-center'>
+                <Table.Cell variant='date-time'>
                   {formatDateTimeToMinutes(popup.createdAt)}
                 </Table.Cell>
-                <Table.Cell className='text-center'>
+                <Table.Cell variant='date-time'>
                   {formatDateTimeToMinutes(popup.updatedAt)}
                 </Table.Cell>
                 <Table.Cell className='text-center'>

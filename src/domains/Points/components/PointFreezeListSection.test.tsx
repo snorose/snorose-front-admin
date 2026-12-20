@@ -51,6 +51,14 @@ describe('PointFreezeListSection', () => {
 
     const inProgressRow = screen.getByText('진행중 일정').closest('tr')!;
     expect(within(inProgressRow).getByText('진행중')).toBeInTheDocument();
+    expect(
+      screen.getByRole('columnheader', { name: '미지급 기간' })
+    ).toBeInTheDocument();
+    expect(
+      within(inProgressRow).getByRole('cell', {
+        name: '2026-01-15 00:00 ~ 2026-01-16 00:00',
+      })
+    ).toBeInTheDocument();
 
     const scheduledRow = screen.getByText('예정된 일정').closest('tr')!;
     expect(within(scheduledRow).getByText('예정')).toBeInTheDocument();

@@ -60,7 +60,7 @@ export default function PostTableRow({
       </Table.Cell>
 
       {/* 1. 게시글 ID */}
-      <Table.Cell className='px-3 font-mono text-xs text-gray-500'>
+      <Table.Cell variant='numeric-id' className='px-3'>
         {formatPostId(post.postId)}
       </Table.Cell>
 
@@ -76,23 +76,20 @@ export default function PostTableRow({
           <div className='flex items-center gap-1.5'>
             {post.isNotice && <StatusBadge tone='info'>공지</StatusBadge>}
             <span
-              className='block truncate font-bold text-gray-900'
+              className='text-foreground block truncate font-medium'
               title={post.title}
             >
               {post.title}
             </span>
           </div>
-          <span
-            className='block truncate text-xs text-gray-500'
-            title={post.content || '-'}
-          >
+          <span className='block truncate' title={post.content || '-'}>
             {stripHtmlTags(post.content)}
           </span>
         </div>
       </Table.Cell>
 
       {/* 3. 작성자(닉네임) */}
-      <Table.Cell className='relative cursor-pointer px-3 font-bold text-gray-900'>
+      <Table.Cell className='relative cursor-pointer px-3'>
         <MemberInfoPopover
           key={post.encryptedUserId}
           encryptedUserId={post.encryptedUserId}
@@ -101,7 +98,7 @@ export default function PostTableRow({
       </Table.Cell>
 
       {/* 4. 게시판 */}
-      <Table.Cell className='px-3'>
+      <Table.Cell className='px-3 text-center'>
         <StatusBadge tone='outline'>{post.boardName}</StatusBadge>
       </Table.Cell>
 
@@ -118,13 +115,13 @@ export default function PostTableRow({
         </div>
       </Table.Cell>
 
-      {/* 6. 작성일 */}
-      <Table.Cell className='px-3 text-xs text-gray-600'>
+      {/* 6. 작성 일시 */}
+      <Table.Cell variant='date-time' className='px-3'>
         {formatDateTimeToMinutes(post.createdAt)}
       </Table.Cell>
 
       {/* 7. 카테고리 */}
-      <Table.Cell className='px-3 text-xs text-gray-500'>
+      <Table.Cell className='px-3 text-center text-xs'>
         {post.category ? (
           <StatusBadge tone='outline'>{post.category}</StatusBadge>
         ) : (
@@ -134,7 +131,7 @@ export default function PostTableRow({
 
       {/* 8. 통계 */}
       <Table.Cell className='px-3 py-1.5 text-center'>
-        <div className='mx-auto grid max-w-[110px] grid-cols-3 justify-items-start gap-x-2 gap-y-1 pl-1 font-mono text-[11px] text-gray-500'>
+        <div className='mx-auto grid max-w-[110px] grid-cols-3 justify-items-start gap-x-2 gap-y-1 pl-1 font-mono text-[11px]'>
           <span className='flex items-center gap-0.5' title='조회수'>
             <Eye className='h-3.5 w-3.5 text-gray-400' />
             {post.viewCount}

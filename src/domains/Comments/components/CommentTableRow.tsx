@@ -36,7 +36,7 @@ export default function CommentTableRow({
   const boardName = BOARD_NAMES[comment.boardId];
 
   return (
-    <Table.Row className='border-b border-gray-100 bg-white text-gray-800 last:border-0 hover:bg-gray-50/50 [&_td]:h-[54px]'>
+    <Table.Row className='border-b border-gray-100 bg-white last:border-0 hover:bg-gray-50/50 [&_td]:h-[54px]'>
       {/* 1. 체크박스 */}
       <Table.Cell
         className='px-3 text-center'
@@ -56,13 +56,14 @@ export default function CommentTableRow({
       </Table.Cell>
 
       {/* 2. 댓글 ID */}
-      <Table.Cell className='px-3 font-mono text-xs text-gray-500'>
+      <Table.Cell variant='numeric-id' className='px-3'>
         {formatCommentId(comment.commentId)}
       </Table.Cell>
 
       {/* 3. 게시글 ID */}
       <Table.Cell
-        className='cursor-pointer px-3 font-mono text-xs font-bold text-gray-500 transition-colors hover:text-black'
+        variant='numeric-id'
+        className='cursor-pointer px-3 hover:underline'
         onDoubleClick={(e) => {
           e.stopPropagation();
           onFilterByPostId(comment.postId);
@@ -73,11 +74,10 @@ export default function CommentTableRow({
 
       {/* 4. 상위 댓글 ID */}
       <Table.Cell
+        variant='numeric-id'
         className={cn(
-          'px-3 font-mono text-xs text-gray-500 select-all',
-          comment.parentId != null
-            ? 'cursor-pointer font-bold transition-colors hover:text-black'
-            : 'text-center'
+          'px-3 select-all',
+          comment.parentId != null && 'cursor-pointer hover:underline'
         )}
         onDoubleClick={(e) => {
           e.stopPropagation();
@@ -105,15 +105,12 @@ export default function CommentTableRow({
       >
         <div className='flex max-w-[380px] flex-col gap-1'>
           <span
-            className='block truncate font-bold text-gray-900'
+            className='text-foreground block truncate font-medium'
             title={comment.postTitle || ''}
           >
             {comment.postTitle || '제목 없음'}
           </span>
-          <span
-            className='block truncate text-xs text-gray-500'
-            title={comment.content}
-          >
+          <span className='block truncate' title={comment.content}>
             {comment.parentId != null && (
               <span className='mr-1 text-gray-400'>↳</span>
             )}
@@ -123,7 +120,7 @@ export default function CommentTableRow({
       </Table.Cell>
 
       {/* 6. 작성자(닉네임) */}
-      <Table.Cell className='relative cursor-pointer px-3 font-bold text-gray-900 select-none'>
+      <Table.Cell className='relative cursor-pointer px-3 select-none'>
         <MemberInfoPopover
           key={comment.encryptedUserId}
           encryptedUserId={comment.encryptedUserId}
@@ -132,7 +129,7 @@ export default function CommentTableRow({
       </Table.Cell>
 
       {/* 7. 게시판 */}
-      <Table.Cell className='px-3'>
+      <Table.Cell className='px-3 text-center'>
         {boardName ? (
           <StatusBadge tone='outline'>{boardName}</StatusBadge>
         ) : (
@@ -162,13 +159,13 @@ export default function CommentTableRow({
         </div>
       </Table.Cell>
 
-      {/* 9. 작성일 */}
-      <Table.Cell className='px-3 text-xs text-gray-600'>
+      {/* 9. 작성 일시 */}
+      <Table.Cell variant='date-time' className='px-3'>
         {formatDateTimeToMinutes(comment.createdAt)}
       </Table.Cell>
 
       {/* 10. 카테고리 */}
-      <Table.Cell className='px-3 text-xs text-gray-500'>
+      <Table.Cell className='px-3 text-center text-xs'>
         {comment.category ? (
           <StatusBadge tone='outline'>{comment.category}</StatusBadge>
         ) : (
@@ -178,7 +175,7 @@ export default function CommentTableRow({
 
       {/* 11. 통계 */}
       <Table.Cell className='px-3 py-1.5 text-center'>
-        <div className='mx-auto grid max-w-[110px] grid-cols-2 justify-items-start gap-x-2 gap-y-1 pl-1 font-mono text-[11px] text-gray-500'>
+        <div className='mx-auto grid max-w-[110px] grid-cols-2 justify-items-start gap-x-2 gap-y-1 pl-1 font-mono text-[11px]'>
           <span className='flex items-center gap-0.5' title='조회수'>
             <Eye className='h-3.5 w-3.5 text-gray-400' />
             {comment.viewCount ?? 0}

@@ -12,6 +12,7 @@ interface TableStateRowProps {
   colSpan: number;
   message?: ReactNode;
   action?: ReactNode;
+  alignToViewport?: boolean;
 }
 
 const DEFAULT_MESSAGES: Record<TableState, string> = {
@@ -49,16 +50,21 @@ export function TableStateRow({
   colSpan,
   message = DEFAULT_MESSAGES[state],
   action,
+  alignToViewport = false,
 }: TableStateRowProps) {
   return (
     <Table.Row className='hover:bg-transparent'>
-      <Table.Cell colSpan={colSpan} className='h-48 text-center'>
+      <Table.Cell
+        colSpan={colSpan}
+        className={cn('h-48 text-center', alignToViewport && 'px-0')}
+      >
         <div
           role={state === 'error' ? 'alert' : 'status'}
           aria-busy={state === 'loading' ? 'true' : undefined}
           className={cn(
             'flex items-center justify-center gap-2 text-sm',
-            STATE_CLASS_NAMES[state]
+            STATE_CLASS_NAMES[state],
+            alignToViewport && 'sticky left-0 w-[100cqw] max-w-full'
           )}
         >
           <TableStateIcon state={state} />

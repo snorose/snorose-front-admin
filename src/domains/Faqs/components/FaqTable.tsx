@@ -50,7 +50,7 @@ export function FaqTable({
   };
   return (
     <div className='w-full overflow-x-auto rounded-lg border'>
-      <Table className='w-full min-w-[1020px] table-fixed bg-white shadow'>
+      <Table className='w-full min-w-[1020px] table-fixed bg-white text-[13px] shadow'>
         <colgroup>
           <col className='w-16' />
           <col className='w-[120px]' />
@@ -68,7 +68,7 @@ export function FaqTable({
             <Table.Head>작성자</Table.Head>
             <Table.Head className='text-center'>작성 일시</Table.Head>
             <Table.Head className='text-center'>수정 일시</Table.Head>
-            <Table.Head className='text-center'>더보기</Table.Head>
+            <Table.Head className='text-center'>관리</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
@@ -95,7 +95,7 @@ export function FaqTable({
                       onClick={() => select(faq.faqId)}
                     >
                       <Table.Cell
-                        className='text-center'
+                        variant='numeric-id'
                         title={String(faq.faqId)}
                       >
                         {faq.faqId}
@@ -124,7 +124,7 @@ export function FaqTable({
                         >
                           <span
                             className={cn(
-                              'min-w-0',
+                              'min-w-0 font-medium',
                               expanded
                                 ? 'break-words whitespace-normal'
                                 : 'truncate'
@@ -152,10 +152,10 @@ export function FaqTable({
                           writer
                         )}
                       </Table.Cell>
-                      <Table.Cell className='text-center text-gray-600'>
+                      <Table.Cell variant='date-time'>
                         {formatDateTimeToMinutes(faq.createdAt)}
                       </Table.Cell>
-                      <Table.Cell className='text-center text-gray-600'>
+                      <Table.Cell variant='date-time'>
                         {formatDateTimeToMinutes(faq.updatedAt)}
                       </Table.Cell>
                       <Table.Cell

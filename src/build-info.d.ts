@@ -1,1 +1,1 @@
-declare const __RELEASE_VERSION__: string | null;
+declare const __PRODUCTION_COMMIT_SHA__: string | null;

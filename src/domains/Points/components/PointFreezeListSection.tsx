@@ -2,7 +2,11 @@ import { useState } from 'react';
 
 import { MoreHorizontalIcon, Pencil, Trash2 } from 'lucide-react';
 
-import { PeriodStatusBadge, SectionTitle } from '@/shared/components';
+import {
+  PeriodRange,
+  PeriodStatusBadge,
+  SectionTitle,
+} from '@/shared/components';
 import { Button, DropdownMenu, Skeleton, Table } from '@/shared/components/ui';
 import type { PointFreeze } from '@/shared/types';
 import { formatDateTimeToMinutes } from '@/shared/utils';
@@ -73,23 +77,22 @@ export function PointFreezeListSection({
           className='overflow-x-auto rounded-lg border'
           aria-busy={isFetching}
         >
-          <Table className='w-full'>
+          <Table className='w-full text-[13px]'>
             <Table.Header>
               <Table.Row className='text-center'>
-                <Table.Head className='text-center'>Id</Table.Head>
+                <Table.Head className='text-center'>ID</Table.Head>
                 <Table.Head className='text-center'>상태</Table.Head>
                 <Table.Head className='text-center'>일정 제목</Table.Head>
-                <Table.Head className='text-center'>시작 일시</Table.Head>
-                <Table.Head className='text-center'>종료 일시</Table.Head>
+                <Table.Head className='text-center'>미지급 기간</Table.Head>
                 <Table.Head className='text-center'>생성 일시</Table.Head>
                 <Table.Head className='text-center'>수정 일시</Table.Head>
-                <Table.Head className='text-center'>더보기</Table.Head>
+                <Table.Head className='text-center'>관리</Table.Head>
               </Table.Row>
             </Table.Header>
             <Table.Body>
               {isLoading ? (
                 <Table.Row>
-                  <Table.Cell colSpan={8}>
+                  <Table.Cell colSpan={7}>
                     <span role='status' className='sr-only'>
                       미지급 일정을 불러오는 중입니다.
                     </span>
@@ -100,21 +103,23 @@ export function PointFreezeListSection({
                 pointFreezes.map(
                   ({ id, title, startAt, endAt, createdAt, updatedAt }) => (
                     <Table.Row key={id}>
-                      <Table.Cell className='text-center'>{id}</Table.Cell>
+                      <Table.Cell variant='numeric-id'>{id}</Table.Cell>
                       <Table.Cell className='text-center'>
                         <PeriodStatusBadge startAt={startAt} endAt={endAt} />
                       </Table.Cell>
-                      <Table.Cell className='text-center'>{title}</Table.Cell>
-                      <Table.Cell className='text-center'>
-                        {formatDateTimeToMinutes(startAt)}
+                      <Table.Cell className='text-center font-medium'>
+                        {title}
                       </Table.Cell>
-                      <Table.Cell className='text-center'>
-                        {formatDateTimeToMinutes(endAt)}
+                      <Table.Cell className='text-center font-medium'>
+                        <PeriodRange
+                          start={formatDateTimeToMinutes(startAt)}
+                          end={formatDateTimeToMinutes(endAt)}
+                        />
                       </Table.Cell>
-                      <Table.Cell className='text-center'>
+                      <Table.Cell variant='date-time'>
                         {formatDateTimeToMinutes(createdAt)}
                       </Table.Cell>
-                      <Table.Cell className='text-center'>
+                      <Table.Cell variant='date-time'>
                         {formatDateTimeToMinutes(updatedAt)}
                       </Table.Cell>
                       <Table.Cell className='text-center'>
@@ -154,7 +159,7 @@ export function PointFreezeListSection({
                 )
               ) : (
                 <Table.Row>
-                  <Table.Cell className='text-center' colSpan={8}>
+                  <Table.Cell className='text-center' colSpan={7}>
                     {errorMessage
                       ? '미지급 일정을 불러오지 못했습니다.'
                       : '등록된 일정이 없습니다.'}

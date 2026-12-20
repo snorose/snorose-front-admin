@@ -94,7 +94,7 @@ export default function CommentTable({
       />
 
       <div className='overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'>
-        <div className='w-full overflow-x-auto'>
+        <div className='@container w-full overflow-x-auto'>
           <Table className='w-full min-w-[1550px] table-fixed text-[13px]'>
             <Table.Header className='h-[42px] border-b border-gray-200'>
               <Table.Row>
@@ -112,13 +112,22 @@ export default function CommentTable({
                     />
                   </label>
                 </Table.Head>
-                <Table.Head style={{ width: '80px' }} className='px-3'>
+                <Table.Head
+                  style={{ width: '80px' }}
+                  className='px-3 text-center'
+                >
                   댓글 ID
                 </Table.Head>
-                <Table.Head style={{ width: '85px' }} className='px-3'>
+                <Table.Head
+                  style={{ width: '85px' }}
+                  className='px-3 text-center'
+                >
                   게시글 ID
                 </Table.Head>
-                <Table.Head style={{ width: '95px' }} className='px-3'>
+                <Table.Head
+                  style={{ width: '95px' }}
+                  className='px-3 text-center'
+                >
                   상위 댓글 ID
                 </Table.Head>
                 <Table.Head style={{ width: '400px' }} className='px-3'>
@@ -127,7 +136,10 @@ export default function CommentTable({
                 <Table.Head style={{ width: '120px' }} className='px-3'>
                   작성자(닉네임)
                 </Table.Head>
-                <Table.Head style={{ width: '150px' }} className='px-3'>
+                <Table.Head
+                  style={{ width: '150px' }}
+                  className='px-3 text-center'
+                >
                   게시판
                 </Table.Head>
                 <Table.Head
@@ -136,10 +148,16 @@ export default function CommentTable({
                 >
                   상태
                 </Table.Head>
-                <Table.Head style={{ width: '180px' }} className='px-3'>
-                  작성일
+                <Table.Head
+                  style={{ width: '180px' }}
+                  className='px-3 text-center'
+                >
+                  작성 일시
                 </Table.Head>
-                <Table.Head style={{ width: '90px' }} className='px-3'>
+                <Table.Head
+                  style={{ width: '90px' }}
+                  className='px-3 text-center'
+                >
                   카테고리
                 </Table.Head>
                 <Table.Head
@@ -161,6 +179,7 @@ export default function CommentTable({
               {isLoading ? (
                 <TableStateRow
                   state='loading'
+                  alignToViewport
                   colSpan={12}
                   message='댓글 데이터를 불러오는 중입니다.'
                 />

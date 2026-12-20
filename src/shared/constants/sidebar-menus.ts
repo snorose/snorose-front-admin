@@ -42,16 +42,16 @@ export const SIDEBAR_MENUS: SidebarMenu[] = [
     icon: FileText,
     items: [
       {
+        title: '공지 관리',
+        url: PATHS.NOTICE_GENERAL,
+      },
+      {
         title: '게시글 관리',
         url: PATHS.POST_MANAGE,
       },
       {
         title: '댓글 관리',
         url: PATHS.POST_COMMENTS,
-      },
-      {
-        title: '일반 공지',
-        url: PATHS.NOTICE_GENERAL,
       },
     ],
   },

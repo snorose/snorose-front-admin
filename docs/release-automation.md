@@ -18,6 +18,10 @@ main·dev에 버전 변경 커밋을 직접 푸시하지 않으며, 브랜치 �
 - 태그가 없으면 GitHub Release API가 배포된 커밋에 태그를 함께 생성한다. Tags와 Releases 양쪽에 반영된다.
 - `package.json`과 `package-lock.json`은 수정하지 않는다. 운영 릴리스 버전은 GitHub 태그로 관리한다.
 
+## 사이드바 버전 배지
+
+Cloudflare Pages의 main 빌드는 `CF_PAGES_COMMIT_SHA`를 포함한다. 운영 어드민을 열면 공개 GitHub 태그에서 이 SHA에 해당하는 정식 버전을 조회한다. 태그가 아직 발행되지 않았다면 배지를 숨기고, 열린 페이지에서 2분 간격으로 최대 19회 다시 조회한다.
+
 ## 배포 확인과 중복 방지
 
 - 해당 SHA의 `Cloudflare Pages` 검사 중 `cloudflare-workers-and-pages` 앱이 만든 가장 최근 결과만 확인한다.

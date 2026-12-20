@@ -322,7 +322,7 @@ describe('실제 목록 조회 경로', () => {
       expect(axiosInstance.patch).not.toHaveBeenCalled();
       expect(axiosInstance.post).not.toHaveBeenCalled();
       await user.click(screen.getByRole('button', { name: '목록으로' }));
-      await screen.findByRole('heading', { name: '일반 공지 관리' });
+      await screen.findByRole('heading', { name: '공지 관리' });
       expect(router.state.location.pathname).toBe('/notices/general');
     }
   );
@@ -376,7 +376,10 @@ describe('실제 목록 조회 경로', () => {
       });
       await screen.findByText('서버 공지 1', { selector: 'tbody p' });
       serverItems[0] = { ...serverItems[0], status: latestStatus };
-      await user.click(screen.getByRole('link', { name: '서버 공지 1 수정' }));
+      await user.click(
+        screen.getByRole('button', { name: '서버 공지 1 더보기' })
+      );
+      await user.click(screen.getByRole('menuitem', { name: '수정' }));
       await screen.findByRole('heading', { name: '공지사항 수정' });
       expect(
         screen.getByRole('button', { name: expectedAction })
@@ -397,7 +400,7 @@ describe('실제 목록 조회 경로', () => {
       await user.click(
         within(screen.getByRole('dialog')).getByRole('button', { name: '저장' })
       );
-      await screen.findByRole('heading', { name: '일반 공지 관리' });
+      await screen.findByRole('heading', { name: '공지 관리' });
       expect(axiosInstance.patch).toHaveBeenCalledExactlyOnceWith(
         '/v1/admin/notices/5000',
         { isVisible: latestStatus === 'PRIVATE' }
@@ -414,7 +417,10 @@ describe('실제 목록 조회 경로', () => {
       moved,
       ...serverItems.filter((item) => item.postId !== moved.postId),
     ];
-    await user.click(screen.getByRole('link', { name: '서버 공지 21 수정' }));
+    await user.click(
+      screen.getByRole('button', { name: '서버 공지 21 더보기' })
+    );
+    await user.click(screen.getByRole('menuitem', { name: '수정' }));
     await screen.findByRole('heading', { name: '공지사항 수정' });
     expect(screen.getByRole('button', { name: '공개' })).toBeInTheDocument();
     expect(
@@ -446,7 +452,7 @@ describe('실제 목록 조회 경로', () => {
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: '저장' })
     );
-    await screen.findByRole('heading', { name: '일반 공지 관리' });
+    await screen.findByRole('heading', { name: '공지 관리' });
     expect(axiosInstance.patch).toHaveBeenCalledExactlyOnceWith(
       '/v1/admin/notices/5000',
       { title: '홍보게시판 공지 수정' }
@@ -479,7 +485,7 @@ describe('실제 목록 조회 경로', () => {
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: '저장' })
     );
-    await screen.findByRole('heading', { name: '일반 공지 관리' });
+    await screen.findByRole('heading', { name: '공지 관리' });
     expect(router.state.location.pathname).toBe('/notices/general');
     expect(await screen.findByText('실제 수정 제목')).toBeInTheDocument();
     expect(axiosInstance.patch).toHaveBeenCalledExactlyOnceWith(
@@ -520,7 +526,7 @@ describe('실제 목록 조회 경로', () => {
           name: status === 'DRAFT' ? '임시저장' : '저장',
         })
       );
-      await screen.findByRole('heading', { name: '일반 공지 관리' });
+      await screen.findByRole('heading', { name: '공지 관리' });
       expect(axiosInstance.patch).toHaveBeenCalledExactlyOnceWith(
         '/v1/admin/notices/5000',
         { title: '서버 공지 1 수정' }
@@ -544,7 +550,7 @@ describe('실제 목록 조회 경로', () => {
       await user.click(
         within(screen.getByRole('dialog')).getByRole('button', { name: '저장' })
       );
-      await screen.findByRole('heading', { name: '일반 공지 관리' });
+      await screen.findByRole('heading', { name: '공지 관리' });
       expect(axiosInstance.patch).toHaveBeenCalledExactlyOnceWith(
         '/v1/admin/notices/5000',
         { isVisible: status === 'PRIVATE' }
@@ -567,7 +573,7 @@ describe('실제 목록 조회 경로', () => {
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: '저장' })
     );
-    await screen.findByRole('heading', { name: '일반 공지 관리' });
+    await screen.findByRole('heading', { name: '공지 관리' });
     expect(axiosInstance.patch).toHaveBeenCalledExactlyOnceWith(
       '/v1/admin/notices/5000',
       { title: '서버 공지 1 수정' }
@@ -962,11 +968,20 @@ describe('실제 목록 조회 경로', () => {
     serverItems = Array.from({ length: 48 }, (_, index) => ({
       ...items[index % items.length],
       postId: 6000 - index,
+      updatedAt: '2026-09-29T00:13:45Z',
       title: `목록 공지 ${index + 1}`,
     }));
     const user = userEvent.setup();
     renderPage();
     await screen.findByText('목록 공지 1', { exact: true });
+    expect(
+      screen.getByRole('columnheader', { name: '수정 일시' })
+    ).toBeVisible();
+    expect(
+      within(
+        screen.getByText('목록 공지 1', { exact: true }).closest('tr')!
+      ).getByRole('cell', { name: '2026-09-29 09:13' })
+    ).toBeVisible();
     expect(screen.getByText('48', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(11);
     expect(axiosInstance.get).toHaveBeenCalledExactlyOnceWith(
@@ -983,7 +998,11 @@ describe('실제 목록 조회 경로', () => {
           ([, config]) => (config?.params as { page: number } | undefined)?.page
         )
     ).toEqual([0, 4]);
-    await user.click(screen.getByRole('link', { name: '목록 공지 41 수정' }));
+    await user.click(
+      screen.getByRole('button', { name: '목록 공지 41 더보기' })
+    );
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+    await user.click(screen.getByRole('menuitem', { name: '수정' }));
     await screen.findByRole('heading', { name: '공지사항 수정' });
     expect(
       vi
@@ -1056,10 +1075,9 @@ describe('실제 목록 조회 경로', () => {
       screen.queryByRole('menuitem', { name: '회원 정보' })
     ).not.toBeInTheDocument();
     for (const row of screen.getAllByRole('row').slice(1)) {
-      expect(within(row).getByRole('link', { name: / 수정$/ })).toHaveAttribute(
-        'href',
-        expect.stringMatching(/\/edit$/)
-      );
+      expect(
+        within(row).getByRole('button', { name: / 더보기$/ })
+      ).toBeEnabled();
       expect(
         within(row).getByRole('button', { name: '운영리자' })
       ).toBeInTheDocument();
@@ -1161,7 +1179,7 @@ describe('실제 목록 조회 경로', () => {
           name: status === 'draft' ? '임시저장' : '저장',
         })
       );
-      await screen.findByRole('heading', { name: '일반 공지 관리' });
+      await screen.findByRole('heading', { name: '공지 관리' });
       await screen.findByText('작성 API 연결 확인');
       expect(axiosInstance.post).toHaveBeenCalledExactlyOnceWith(
         '/v1/admin/notices',
@@ -1287,7 +1305,7 @@ describe('실제 목록 조회 경로', () => {
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: '나가기' })
     );
-    await screen.findByRole('heading', { name: '일반 공지 관리' });
+    await screen.findByRole('heading', { name: '공지 관리' });
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(2);
     expect(URL.revokeObjectURL).toHaveBeenLastCalledWith('blob:preview-2');
   });
