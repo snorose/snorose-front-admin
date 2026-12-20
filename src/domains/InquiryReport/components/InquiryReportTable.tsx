@@ -377,7 +377,7 @@ export default function InquiryReportTable({
               <Table.Row>
                 <Table.Head className='px-2 text-center'>postId</Table.Head>
                 <Table.Head className='px-2 text-center'>유형</Table.Head>
-                <Table.Head className='px-2'>카테고리</Table.Head>
+                <Table.Head className='px-2 text-center'>카테고리</Table.Head>
                 <Table.Head className='px-2'>작성자 아이디</Table.Head>
                 <Table.Head className='px-2 text-center'>답변여부</Table.Head>
                 <Table.Head className='px-2'>제목</Table.Head>
@@ -455,7 +455,7 @@ export default function InquiryReportTable({
                           <InquiryGroupBadge group={inquiry.group} />
                         </div>
                       </Table.Cell>
-                      <Table.Cell className='px-2'>
+                      <Table.Cell className='px-2 text-center'>
                         <InquirySubGroupBadge subGroup={inquiry.subGroup} />
                       </Table.Cell>
                       <Table.Cell className='truncate px-2 text-gray-900'>
