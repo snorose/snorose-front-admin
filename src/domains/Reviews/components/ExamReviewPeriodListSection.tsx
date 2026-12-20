@@ -110,10 +110,10 @@ export function ExamReviewPeriodListSection({
                         <PeriodStatusBadge startAt={startAt} endAt={endAt} />
                       </Table.Cell>
                       <Table.Cell className='text-center'>{title}</Table.Cell>
-                      <Table.Cell variant='date-time'>
+                      <Table.Cell className='text-center tabular-nums'>
                         {formatDateTimeToMinutes(startAt)}
                       </Table.Cell>
-                      <Table.Cell variant='date-time'>
+                      <Table.Cell className='text-center tabular-nums'>
                         {formatDateTimeToMinutes(endAt)}
                       </Table.Cell>
                       <Table.Cell variant='date-time'>

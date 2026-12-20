@@ -137,16 +137,20 @@ export function MaintenanceListSection({
                         {item.title}
                       </button>
                     </Table.Cell>
-                    {[
-                      item.startAt,
-                      item.endAt,
-                      item.createdAt,
-                      item.updatedAt === item.createdAt ? '' : item.updatedAt,
-                    ].map((date, index) => (
-                      <Table.Cell key={index} variant='date-time'>
-                        {formatDateTimeToMinutes(date)}
-                      </Table.Cell>
-                    ))}
+                    <Table.Cell className='text-center font-medium tabular-nums'>
+                      {formatDateTimeToMinutes(item.startAt)}
+                    </Table.Cell>
+                    <Table.Cell className='text-center font-medium tabular-nums'>
+                      {formatDateTimeToMinutes(item.endAt)}
+                    </Table.Cell>
+                    <Table.Cell variant='date-time'>
+                      {formatDateTimeToMinutes(item.createdAt)}
+                    </Table.Cell>
+                    <Table.Cell variant='date-time'>
+                      {formatDateTimeToMinutes(
+                        item.updatedAt === item.createdAt ? '' : item.updatedAt
+                      )}
+                    </Table.Cell>
                     <Table.Cell className='text-center'>
                       <DropdownMenu>
                         <DropdownMenu.Trigger asChild>
