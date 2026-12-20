@@ -11,6 +11,12 @@ import {
 
 import { MemberInfoPopover, StatusBadge } from '@/shared/components';
 import { Button, DropdownMenu, Table } from '@/shared/components/ui';
+import { formatDateTimeToMinutes } from '@/shared/utils';
+
+import {
+  noticeContentToText,
+  toNoticeLocalDateTime,
+} from '@/domains/Notices/utils';
 
 import { getNoticeAuthorId } from '@/apis/notices';
 
@@ -20,8 +26,6 @@ import {
   NOTICE_STATUS_TONES,
 } from '../constants';
 import type { Notice } from '../types';
-import { noticeContentToText } from '../utils/content';
-import { formatNoticeDate } from '../utils/notice';
 
 interface NoticeTableRowProps {
   notice: Notice;
@@ -35,9 +39,11 @@ export default function NoticeTableRow({
   onViewNotices,
 }: NoticeTableRowProps) {
   const isNew = notice.status === 'published' && notice.isNew;
-  const updatedAtLabel = formatNoticeDate(notice.updatedAt);
-  const [updatedDate, period, updatedTime] =
-    updatedAtLabel.split(/\s(오전|오후)\s/);
+  const updatedAtLabel = formatDateTimeToMinutes(
+    Number.isFinite(Date.parse(notice.updatedAt))
+      ? toNoticeLocalDateTime(notice.updatedAt)
+      : undefined
+  );
   return (
     <Table.Row
       className={
@@ -48,11 +54,16 @@ export default function NoticeTableRow({
             : NOTICE_ROW_TONES[notice.status]
       }
     >
-      <Table.Cell className='px-1.5 font-mono text-[11px] text-gray-500'>
+      <Table.Cell
+        className='px-1.5 text-center tabular-nums'
+        title={String(notice.id)}
+      >
         {notice.id}
       </Table.Cell>
-      <Table.Cell className='px-1.5' title={notice.board}>
-        <StatusBadge tone='outline'>{notice.board}</StatusBadge>
+      <Table.Cell className='px-1.5 text-center' title={notice.board}>
+        <StatusBadge tone='outline'>
+          <span className='truncate'>{notice.board}</span>
+        </StatusBadge>
       </Table.Cell>
       <Table.Cell className='px-1.5 text-center'>
         {isNew ? (
@@ -139,19 +150,8 @@ export default function NoticeTableRow({
           </StatusBadge>
         )}
       </Table.Cell>
-      <Table.Cell className='px-1.5 text-xs !whitespace-normal text-gray-600'>
-        <time
-          dateTime={notice.updatedAt}
-          className='block'
-          title={updatedAtLabel}
-        >
-          <span className='block whitespace-nowrap'>{updatedDate}</span>
-          {period && (
-            <span className='block whitespace-nowrap'>
-              {period} {updatedTime}
-            </span>
-          )}
-        </time>
+      <Table.Cell className='px-1.5 text-center text-gray-600'>
+        <time dateTime={notice.updatedAt}>{updatedAtLabel}</time>
       </Table.Cell>
       <Table.Cell className='px-1.5 text-center'>
         <DropdownMenu>

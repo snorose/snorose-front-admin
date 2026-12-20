@@ -87,21 +87,23 @@ export default function NoticeTable({
         <Table className='w-full min-w-[720px] table-fixed text-xs'>
           <Table.Header className='h-[42px] border-b border-gray-200'>
             <Table.Row>
-              <Table.Head className='w-[8%] px-1.5'>ID</Table.Head>
-              <Table.Head className='w-[12%] px-1.5'>게시판</Table.Head>
+              <Table.Head className='w-[8%] px-1.5 text-center'>ID</Table.Head>
+              <Table.Head className='w-[80px] px-1.5 text-center'>
+                게시판
+              </Table.Head>
               <Table.Head className='w-[10%] px-1.5 text-center'>
                 구분
               </Table.Head>
-              <Table.Head className='w-[21%] px-1.5'>제목 / 내용</Table.Head>
-              <Table.Head className='w-[11%] px-1.5'>작성자</Table.Head>
+              <Table.Head className='px-1.5'>제목 / 내용</Table.Head>
+              <Table.Head className='w-[120px] px-1.5'>작성자</Table.Head>
               <Table.Head className='w-[8%] px-1.5 text-center'>
                 통계
               </Table.Head>
               <Table.Head className='w-[10%] px-1.5 text-center'>
                 상태
               </Table.Head>
-              <Table.Head className='w-[14%] px-1.5 !whitespace-normal'>
-                마지막 수정일
+              <Table.Head className='w-[132px] px-1.5 text-center'>
+                수정 일시
               </Table.Head>
               <Table.Head className='w-[6%] px-1.5 text-center'>
                 관리

@@ -968,11 +968,20 @@ describe('실제 목록 조회 경로', () => {
     serverItems = Array.from({ length: 48 }, (_, index) => ({
       ...items[index % items.length],
       postId: 6000 - index,
+      updatedAt: '2026-09-29T00:13:45Z',
       title: `목록 공지 ${index + 1}`,
     }));
     const user = userEvent.setup();
     renderPage();
     await screen.findByText('목록 공지 1', { exact: true });
+    expect(
+      screen.getByRole('columnheader', { name: '수정 일시' })
+    ).toBeVisible();
+    expect(
+      within(
+        screen.getByText('목록 공지 1', { exact: true }).closest('tr')!
+      ).getByRole('cell', { name: '2026-09-29 09:13' })
+    ).toBeVisible();
     expect(screen.getByText('48', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(11);
     expect(axiosInstance.get).toHaveBeenCalledExactlyOnceWith(
