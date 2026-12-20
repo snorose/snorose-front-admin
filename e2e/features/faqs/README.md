@@ -27,7 +27,7 @@ E2E_SLOW_MO=300 npm run test:e2e:headed -- e2e/features/faqs/faqs.read.spec.ts
 | TC-ADM-FAQ-008 | 잘못된 페이지 보정·새로고침                                    |
 | TC-ADM-FAQ-009 | 작성·수정·삭제와 취소, 줄바꿈·이모지·URL 보존                  |
 | TC-ADM-FAQ-010 | 작성자 정보에 따른 회원 메뉴 또는 이름 표시                    |
-| TC-ADM-FAQ-011 | 행 아래 내용 펼침·접기와 수정 버튼                             |
+| TC-ADM-FAQ-011 | 행 아래 내용 펼침·접기와 더보기의 수정·삭제 메뉴               |
 | TC-ADM-FAQ-012 | QA FAQ 11개로 2페이지 이동·내용 표시·펼침 해제                 |
 | TC-ADM-FAQ-013 | 작성 중 뒤로 가기 확인·계속 작성 시 입력 유지                  |
 | TC-ADM-FAQ-015 | 작성·수정에서 기존 카테고리 선택, 신규 카테고리 추가 UI 미노출 |
