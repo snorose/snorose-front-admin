@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
   PageHeader,
   PaginationBar,
+  RefreshButton,
   ResultCount,
   SectionTitle,
   StatusBadge,
@@ -139,22 +140,23 @@ export default function FaqManagementPage() {
         </div>
       </section>
       <section aria-label='FAQ 목록' className='flex min-w-0 flex-col gap-3'>
-        <div className='flex flex-col gap-2'>
-          <div className='flex flex-wrap items-center justify-between gap-3'>
-            <div className='flex min-w-0 flex-wrap items-center gap-3'>
-              <SectionTitle id='faq-list-title'>FAQ 목록</SectionTitle>
-              <Button
-                variant='outline'
-                size='sm'
-                disabled={disabled}
-                onClick={() => {
-                  void listQuery.refetch();
-                }}
-              >
-                <RefreshCw aria-hidden='true' />
-                새로고침
-              </Button>
-            </div>
+        <div className='flex flex-wrap items-center justify-between gap-2'>
+          <SectionTitle id='faq-list-title'>FAQ 목록</SectionTitle>
+          <div className='ml-auto flex flex-wrap items-center justify-end gap-2'>
+            <ResultCount
+              totalCount={listQuery.data?.totalCount}
+              status={
+                listQuery.isPending
+                  ? 'loading'
+                  : listQuery.isError
+                    ? 'error'
+                    : 'ready'
+              }
+            />
+            <RefreshButton
+              isFetching={disabled}
+              onRefresh={() => void listQuery.refetch()}
+            />
             <Button
               size='sm'
               disabled={isMutating}
@@ -164,16 +166,6 @@ export default function FaqManagementPage() {
               FAQ 작성하기
             </Button>
           </div>
-          <ResultCount
-            totalCount={listQuery.data?.totalCount}
-            status={
-              listQuery.isPending
-                ? 'loading'
-                : listQuery.isError
-                  ? 'error'
-                  : 'ready'
-            }
-          />
         </div>
         <FaqTable
           faqs={faqs}

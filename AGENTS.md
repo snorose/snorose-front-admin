@@ -31,6 +31,7 @@
 - 페이지 제목과 설명은 `PageHeader`를 사용한다.
 - 섹션 제목은 `SectionTitle` 또는 `SectionTitleWithCount`를 사용한다.
 - 결과 개수는 `ResultCount`, 페이지 이동은 `PaginationBar`를 사용한다.
+- 목록 헤더에 조회 건수나 새로고침을 표시할 때는 섹션 제목을 왼쪽에, 조회 건수와 공통 `RefreshButton`을 오른쪽에 배치한다. 두 항목을 함께 표시할 때는 조회 건수, 새로고침 순으로 배치한다.
 - 버튼, 입력창, 테이블 등은 `src/shared/components/ui`의 컴포넌트를 사용한다.
 - 단순 확인 모달은 `ConfirmModal`을 우선 검토한다.
 - 새 모달은 공통 `Dialog`를 기반으로 구현한다.
