@@ -1,10 +1,23 @@
 import { describe, expect, test } from 'vitest';
 
 import {
+  BOARD_OPTIONS,
   getBoardKey,
   getBoardKeyByName,
   getPostStatusBadges,
 } from './postCommentUtils';
+
+test.each([
+  [44, '소모임', 'small-group'],
+  [51, '채용', 'recruiting'],
+  [52, '취업·진로·인턴', 'job-seeking'],
+  [53, '시험·전문직 준비', 'exam-prep'],
+  [58, '퀸송이 커리어 라운지', 'alumini-career'],
+])('게시판 ID %i를 필터와 원문 링크에 사용한다', (id, name, key) => {
+  expect(BOARD_OPTIONS).toContainEqual({ value: id, label: name });
+  expect(getBoardKey(id)).toBe(key);
+  expect(getBoardKeyByName(name)).toBe(key);
+});
 
 describe('getBoardKey', () => {
   test.each([
