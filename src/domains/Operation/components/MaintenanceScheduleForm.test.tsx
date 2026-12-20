@@ -26,6 +26,31 @@ const INITIAL: ServerMaintenance = {
 };
 
 describe('서버 점검 날짜·시간 입력', () => {
+  test.each(['시작 일시', '종료 일시'])(
+    '%s의 분을 5분 간격으로 선택한다',
+    async (label) => {
+      const user = userEvent.setup();
+      render(<MaintenanceScheduleForm onSave={vi.fn()} />);
+      await user.click(screen.getByRole('combobox', { name: `${label} 분` }));
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent)
+      ).toEqual([
+        '00분',
+        '05분',
+        '10분',
+        '15분',
+        '20분',
+        '25분',
+        '30분',
+        '35분',
+        '40분',
+        '45분',
+        '50분',
+        '55분',
+      ]);
+    }
+  );
+
   test('날짜 없이 시간만 선택해도 필수값 토스트로 저장을 막는다', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
