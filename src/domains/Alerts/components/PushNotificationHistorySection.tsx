@@ -179,7 +179,7 @@ export function PushNotificationHistorySection() {
                     {formatDateTimeToMinutes(item.createdAt)}
                   </Table.Cell>
                   <Table.Cell>
-                    {item.status === 'SCHEDULED' ? (
+                    {item.status === 'SCHEDULED' && (
                       <DropdownMenu>
                         <DropdownMenu.Trigger asChild>
                           <Button
@@ -210,8 +210,6 @@ export function PushNotificationHistorySection() {
                           </DropdownMenu.Item>
                         </DropdownMenu.Content>
                       </DropdownMenu>
-                    ) : (
-                      <span className='text-muted-foreground'>–</span>
                     )}
                   </Table.Cell>
                 </Table.Row>
