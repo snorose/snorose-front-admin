@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-import { PageHeader } from '@/shared/components';
+import { PageHeader, SectionTitle } from '@/shared/components';
 import { cn } from '@/shared/lib';
 import type { InquiryStatus } from '@/shared/types';
 import { parseOneBasedPage } from '@/shared/utils';
@@ -9,7 +9,7 @@ import { parseOneBasedPage } from '@/shared/utils';
 import {
   InquiryReportDetailPanel,
   InquiryReportTable,
-} from '@/domains/InquiryReport';
+} from '@/domains/InquiryReport/components';
 import { useUpdateInquiryStatus } from '@/domains/InquiryReport/hooks';
 import { parseInquiryPostId } from '@/domains/InquiryReport/utils/inquiryReportUrls';
 
@@ -86,7 +86,8 @@ export default function InquiryReportPage() {
             />
           </div>
           {selectedPostId !== null && (
-            <div className='w-full min-w-0 @min-[1440px]:sticky @min-[1440px]:top-4 @min-[1440px]:mt-[48px]'>
+            <div className='flex min-w-0 flex-col gap-1 @min-[1440px]:sticky @min-[1440px]:top-4'>
+              <SectionTitle>문의 상세</SectionTitle>
               <InquiryReportDetailPanel
                 postId={selectedPostId}
                 onClose={() => handleRowSelect(null)}
