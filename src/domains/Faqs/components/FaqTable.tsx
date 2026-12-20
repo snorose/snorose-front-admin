@@ -68,7 +68,7 @@ export function FaqTable({
             <Table.Head>작성자</Table.Head>
             <Table.Head className='text-center'>작성 일시</Table.Head>
             <Table.Head className='text-center'>수정 일시</Table.Head>
-            <Table.Head className='text-center'>더보기</Table.Head>
+            <Table.Head className='text-center'>관리</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>

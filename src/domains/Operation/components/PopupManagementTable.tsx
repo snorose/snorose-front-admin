@@ -35,7 +35,7 @@ export function PopupManagementTable({
             <Table.Head className='text-center'>게시일</Table.Head>
             <Table.Head className='text-center'>생성일시</Table.Head>
             <Table.Head className='text-center'>수정일시</Table.Head>
-            <Table.Head className='text-center'>더보기</Table.Head>
+            <Table.Head className='text-center'>관리</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>

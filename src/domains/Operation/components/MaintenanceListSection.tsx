@@ -76,7 +76,7 @@ export function MaintenanceListSection({
                 '종료 일시',
                 '생성 일시',
                 '수정 일시',
-                '더보기',
+                '관리',
               ].map((label) => (
                 <Table.Head key={label} className='text-center'>
                   {label}

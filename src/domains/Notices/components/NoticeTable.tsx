@@ -104,7 +104,7 @@ export default function NoticeTable({
                 마지막 수정일
               </Table.Head>
               <Table.Head className='w-[6%] px-1.5 text-center'>
-                수정
+                관리
               </Table.Head>
             </Table.Row>
           </Table.Header>

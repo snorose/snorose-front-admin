@@ -88,7 +88,7 @@ export function ExamReviewPeriodListSection({
                 <Table.Head className='text-center'>종료 일시</Table.Head>
                 <Table.Head className='text-center'>생성 일시</Table.Head>
                 <Table.Head className='text-center'>수정 일시</Table.Head>
-                <Table.Head className='text-center'>더보기</Table.Head>
+                <Table.Head className='text-center'>관리</Table.Head>
               </Table.Row>
             </Table.Header>
             <Table.Body>
