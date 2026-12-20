@@ -69,7 +69,7 @@ export function PopupManagementTable({
                     </span>
                   </Button>
                 </Table.Cell>
-                <Table.Cell className='text-center'>
+                <Table.Cell className='text-center font-medium tabular-nums'>
                   {popup.startDate} ~ {popup.endDate}
                 </Table.Cell>
                 <Table.Cell variant='date-time'>
