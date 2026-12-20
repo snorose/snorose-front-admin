@@ -1,9 +1,22 @@
 import { Link } from 'react-router-dom';
 
-import { Bookmark, Eye, Heart, Pencil, Pin } from 'lucide-react';
+import {
+  Bookmark,
+  Eye,
+  Heart,
+  MoreHorizontalIcon,
+  Pencil,
+  Pin,
+} from 'lucide-react';
 
 import { MemberInfoPopover, StatusBadge } from '@/shared/components';
-import { Button, Table } from '@/shared/components/ui';
+import { Button, DropdownMenu, Table } from '@/shared/components/ui';
+import { formatDateTimeToMinutes } from '@/shared/utils';
+
+import {
+  noticeContentToText,
+  toNoticeLocalDateTime,
+} from '@/domains/Notices/utils';
 
 import { getNoticeAuthorId } from '@/apis/notices';
 
@@ -13,8 +26,6 @@ import {
   NOTICE_STATUS_TONES,
 } from '../constants';
 import type { Notice } from '../types';
-import { noticeContentToText } from '../utils/content';
-import { formatNoticeDate } from '../utils/notice';
 
 interface NoticeTableRowProps {
   notice: Notice;
@@ -28,9 +39,11 @@ export default function NoticeTableRow({
   onViewNotices,
 }: NoticeTableRowProps) {
   const isNew = notice.status === 'published' && notice.isNew;
-  const updatedAtLabel = formatNoticeDate(notice.updatedAt);
-  const [updatedDate, period, updatedTime] =
-    updatedAtLabel.split(/\s(오전|오후)\s/);
+  const updatedAtLabel = formatDateTimeToMinutes(
+    Number.isFinite(Date.parse(notice.updatedAt))
+      ? toNoticeLocalDateTime(notice.updatedAt)
+      : undefined
+  );
   return (
     <Table.Row
       className={
@@ -41,11 +54,17 @@ export default function NoticeTableRow({
             : NOTICE_ROW_TONES[notice.status]
       }
     >
-      <Table.Cell className='px-1.5 font-mono text-[11px] text-gray-500'>
+      <Table.Cell
+        variant='numeric-id'
+        className='px-1.5'
+        title={String(notice.id)}
+      >
         {notice.id}
       </Table.Cell>
-      <Table.Cell className='px-1.5' title={notice.board}>
-        <StatusBadge tone='outline'>{notice.board}</StatusBadge>
+      <Table.Cell className='px-1.5 text-center' title={notice.board}>
+        <StatusBadge tone='outline'>
+          <span className='truncate'>{notice.board}</span>
+        </StatusBadge>
       </Table.Cell>
       <Table.Cell className='px-1.5 text-center'>
         {isNew ? (
@@ -60,17 +79,20 @@ export default function NoticeTableRow({
         )}
       </Table.Cell>
       <Table.Cell className='px-1.5 py-2'>
-        <p className='truncate font-bold text-gray-900' title={notice.title}>
+        <p
+          className='text-foreground truncate font-medium'
+          title={notice.title}
+        >
           {notice.title}
         </p>
         <p
-          className='mt-1 truncate text-xs text-gray-500'
+          className='mt-1 truncate'
           title={noticeContentToText(notice.content)}
         >
           {noticeContentToText(notice.content) || '작성된 본문이 없습니다.'}
         </p>
       </Table.Cell>
-      <Table.Cell className='relative px-1.5 font-bold text-gray-900'>
+      <Table.Cell className='relative px-1.5'>
         {notice.author ? (
           <MemberInfoPopover
             key={`${notice.authorId}:${notice.author}`}
@@ -85,7 +107,7 @@ export default function NoticeTableRow({
         )}
       </Table.Cell>
       <Table.Cell className='px-1.5 py-1.5 text-center'>
-        <div className='mx-auto grid w-fit max-w-full gap-0.5 font-mono text-[11px] text-gray-500'>
+        <div className='mx-auto grid w-fit max-w-full gap-0.5 font-mono text-[11px]'>
           <span
             className='flex min-w-0 items-center gap-0.5'
             title={`조회수 ${notice.views.toLocaleString()}`}
@@ -132,41 +154,30 @@ export default function NoticeTableRow({
           </StatusBadge>
         )}
       </Table.Cell>
-      <Table.Cell className='px-1.5 text-xs !whitespace-normal text-gray-600'>
-        <time
-          dateTime={notice.updatedAt}
-          className='block'
-          title={updatedAtLabel}
-        >
-          <span className='block whitespace-nowrap'>{updatedDate}</span>
-          {period && (
-            <span className='block whitespace-nowrap'>
-              {period} {updatedTime}
-            </span>
-          )}
-        </time>
+      <Table.Cell variant='date-time' className='px-1.5'>
+        <time dateTime={notice.updatedAt}>{updatedAtLabel}</time>
       </Table.Cell>
       <Table.Cell className='px-1.5 text-center'>
-        {canEdit ? (
-          <Button variant='ghost' size='icon-sm' asChild>
-            <Link
-              to={`/notices/general/${notice.id}/edit`}
-              aria-label={`${notice.title} 수정`}
+        <DropdownMenu>
+          <DropdownMenu.Trigger asChild>
+            <Button
+              variant='ghost'
+              size='icon-sm'
+              disabled={!canEdit}
+              aria-label={`${notice.title} 더보기`}
             >
-              <Pencil className='size-4 text-gray-500' />
-            </Link>
-          </Button>
-        ) : (
-          <Button
-            variant='ghost'
-            size='icon-sm'
-            disabled
-            aria-label={`${notice.title} 수정`}
-            title='수정 기능은 준비 중입니다.'
-          >
-            <Pencil className='size-4 text-gray-500' />
-          </Button>
-        )}
+              <MoreHorizontalIcon aria-hidden='true' />
+            </Button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content align='end'>
+            <DropdownMenu.Item asChild>
+              <Link to={`/notices/general/${notice.id}/edit`}>
+                <Pencil aria-hidden='true' />
+                수정
+              </Link>
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu>
       </Table.Cell>
     </Table.Row>
   );

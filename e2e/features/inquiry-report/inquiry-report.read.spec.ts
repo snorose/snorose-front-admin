@@ -20,13 +20,13 @@ import {
 import { InquiryReportPage } from './inquiry-report.page';
 
 const REQUIRED_COLUMNS = [
-  'postId',
+  '게시글 ID',
   '유형',
   '카테고리',
   '작성자 아이디',
   '답변여부',
   '제목',
-  '작성일',
+  '작성 일시',
   '담당자',
 ];
 

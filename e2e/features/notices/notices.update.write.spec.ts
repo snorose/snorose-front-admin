@@ -60,7 +60,7 @@ test('TC-ADM-NOTICE-011 실제 수정·예약·공개 전환에서 기존 첨부
     expect(body.isSuccess).toBe(true);
     expect(body.result.status).toBe(status);
     await expect(
-      page.getByRole('heading', { name: '일반 공지 관리', exact: true })
+      page.getByRole('heading', { name: '공지 관리', exact: true })
     ).toBeVisible();
     expect(await noticeApi.find(postId!)).toMatchObject({ status });
     expect(patches.at(-1)).not.toHaveProperty('images');
@@ -191,7 +191,7 @@ test('TC-ADM-NOTICE-012 어드민 서식을 저장하고 실제 유저 화면에
       .click();
     expect((await saved).status()).toBe(200);
     await expect(
-      page.getByRole('heading', { name: '일반 공지 관리', exact: true })
+      page.getByRole('heading', { name: '공지 관리', exact: true })
     ).toBeVisible();
   };
   const assertStyles = async (root: import('@playwright/test').Locator) => {

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import {
+  PeriodRange,
   RefreshButton,
   SectionTitle,
   StatusBadge,
@@ -65,18 +66,17 @@ export function MaintenanceListSection({
         )}
       </div>
       <div className='overflow-x-auto rounded-lg border' aria-busy={isFetching}>
-        <Table className='w-full'>
+        <Table className='w-full text-[13px]'>
           <Table.Header>
             <Table.Row className='text-center'>
               {[
-                'id',
+                'ID',
                 '상태',
                 '사용자 안내 제목',
-                '시작 일시',
-                '종료 일시',
+                '점검 기간',
                 '생성 일시',
                 '수정 일시',
-                '더보기',
+                '관리',
               ].map((label) => (
                 <Table.Head key={label} className='text-center'>
                   {label}
@@ -88,7 +88,7 @@ export function MaintenanceListSection({
             {errorMessage && (
               <TableStateRow
                 state='error'
-                colSpan={8}
+                colSpan={7}
                 message={errorMessage}
                 action={
                   onRetry && (
@@ -108,7 +108,7 @@ export function MaintenanceListSection({
             {isLoading ? (
               <TableStateRow
                 state='loading'
-                colSpan={8}
+                colSpan={7}
                 message='서버 점검 일정을 불러오는 중입니다.'
               />
             ) : items.length ? (
@@ -116,7 +116,7 @@ export function MaintenanceListSection({
                 const status = STATUS_META[item.status];
                 return (
                   <Table.Row key={item.id}>
-                    <Table.Cell className='text-center'>{item.id}</Table.Cell>
+                    <Table.Cell variant='numeric-id'>{item.id}</Table.Cell>
                     <Table.Cell className='text-center'>
                       <div className='flex items-center justify-center'>
                         <StatusBadge tone={status?.tone ?? 'neutral'}>
@@ -137,19 +137,20 @@ export function MaintenanceListSection({
                         {item.title}
                       </button>
                     </Table.Cell>
-                    {[
-                      item.startAt,
-                      item.endAt,
-                      item.createdAt,
-                      item.updatedAt === item.createdAt ? '' : item.updatedAt,
-                    ].map((date, index) => (
-                      <Table.Cell
-                        key={index}
-                        className='text-center whitespace-nowrap'
-                      >
-                        {formatDateTimeToMinutes(date)}
-                      </Table.Cell>
-                    ))}
+                    <Table.Cell className='text-center font-medium'>
+                      <PeriodRange
+                        start={formatDateTimeToMinutes(item.startAt)}
+                        end={formatDateTimeToMinutes(item.endAt)}
+                      />
+                    </Table.Cell>
+                    <Table.Cell variant='date-time'>
+                      {formatDateTimeToMinutes(item.createdAt)}
+                    </Table.Cell>
+                    <Table.Cell variant='date-time'>
+                      {formatDateTimeToMinutes(
+                        item.updatedAt === item.createdAt ? '' : item.updatedAt
+                      )}
+                    </Table.Cell>
                     <Table.Cell className='text-center'>
                       <DropdownMenu>
                         <DropdownMenu.Trigger asChild>
@@ -204,7 +205,7 @@ export function MaintenanceListSection({
             ) : errorMessage ? null : (
               <TableStateRow
                 state='empty'
-                colSpan={8}
+                colSpan={7}
                 message='등록된 일정이 없습니다.'
               />
             )}

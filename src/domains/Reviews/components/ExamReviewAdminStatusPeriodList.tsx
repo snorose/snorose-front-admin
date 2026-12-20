@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { PeriodRange } from '@/shared/components';
 import { Button, ConfirmModal } from '@/shared/components/ui';
 import { formatDateTimeToMinutes, getErrorMessage } from '@/shared/utils';
 
@@ -83,10 +84,9 @@ export function ExamReviewAdminStatusPeriodList({
   return (
     <section className='flex flex-col gap-4'>
       <div className='overflow-hidden rounded-lg border'>
-        <div className='bg-muted/50 hidden grid-cols-[minmax(0,1fr)_9rem_9rem_5rem] gap-3 border-b px-4 py-2 text-sm font-semibold md:grid'>
+        <div className='bg-muted/50 hidden grid-cols-[minmax(0,1fr)_minmax(0,18.75rem)_5rem] gap-3 border-b px-4 py-2 text-sm font-semibold md:grid'>
           <span>기간 이름</span>
-          <span>시작 일시</span>
-          <span>종료 일시</span>
+          <span>집계 기간</span>
           <span className='w-20 text-center'>관리</span>
         </div>
 
@@ -100,16 +100,17 @@ export function ExamReviewAdminStatusPeriodList({
           {periods.map((period) => (
             <div
               key={period.id}
-              className='grid gap-2 px-4 py-3 md:grid-cols-[minmax(0,1fr)_9rem_9rem_5rem] md:items-center md:gap-3'
+              className='grid gap-2 px-4 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,18.75rem)_5rem] md:items-center md:gap-3'
             >
-              <strong className='truncate text-sm'>{period.title}</strong>
-              <div className='text-muted-foreground text-sm'>
-                <span className='mr-2 font-medium md:hidden'>시작</span>
-                {formatDateTimeToMinutes(period.startAt)}
-              </div>
-              <div className='text-muted-foreground text-sm'>
-                <span className='mr-2 font-medium md:hidden'>종료</span>
-                {formatDateTimeToMinutes(period.endAt)}
+              <span className='truncate text-[13px] font-medium'>
+                {period.title}
+              </span>
+              <div className='text-[13px] font-medium'>
+                <span className='mr-2 md:hidden'>집계 기간</span>
+                <PeriodRange
+                  start={formatDateTimeToMinutes(period.startAt)}
+                  end={formatDateTimeToMinutes(period.endAt)}
+                />
               </div>
               <div className='flex justify-end gap-1'>
                 <Button

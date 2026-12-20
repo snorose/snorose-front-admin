@@ -229,9 +229,7 @@ test('더보기 메뉴를 열어도 행이 펼쳐지지 않고 제목이나 행�
   expect(
     screen.getByRole('columnheader', { name: '제목' })
   ).toBeInTheDocument();
-  expect(screen.getAllByRole('columnheader').at(-1)).toHaveTextContent(
-    '더보기'
-  );
+  expect(screen.getAllByRole('columnheader').at(-1)).toHaveTextContent('관리');
   await user.click(
     screen.getByRole('button', { name: `${faq.question} 더보기` })
   );

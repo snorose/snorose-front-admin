@@ -370,8 +370,10 @@ test('생성일시와 같은 수정일시는 수정 이력 없이 표시한다',
     />
   );
   const cells = container.querySelectorAll('tbody td');
-  expect(cells[5]).toHaveTextContent('2026-11-23 21:47');
-  expect(cells[6]).toHaveTextContent('-');
+  expect(screen.getByRole('columnheader', { name: '점검 기간' })).toBeVisible();
+  expect(cells[3]).toHaveTextContent('2026-11-10 02:00 ~ 2026-11-10 04:00');
+  expect(cells[4]).toHaveTextContent('2026-11-23 21:47');
+  expect(cells[5]).toHaveTextContent('-');
 });
 
 test.each(['사용자 안내 제목', '관리자 메모'])(

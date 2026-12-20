@@ -362,26 +362,26 @@ export default function InquiryReportTable({
       </section>
       <div className='overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'>
         <div className='w-full overflow-x-auto'>
-          <Table className='w-full table-fixed text-sm'>
+          <Table className='w-full table-fixed text-[13px]'>
             <colgroup>
               <col style={{ width: '10%' }} />
               <col style={{ width: '6%' }} />
               <col style={{ width: '13%' }} />
               <col style={{ width: '12%' }} />
               <col style={{ width: '14%' }} />
-              <col style={{ width: '24%' }} />
-              <col style={{ width: '12%' }} />
+              <col />
+              <col className='w-[132px]' />
               <col style={{ width: '9%' }} />
             </colgroup>
             <Table.Header className='h-[42px] border-b border-gray-200'>
               <Table.Row>
-                <Table.Head className='px-2 text-center'>postId</Table.Head>
+                <Table.Head className='px-2 text-center'>게시글 ID</Table.Head>
                 <Table.Head className='px-2 text-center'>유형</Table.Head>
                 <Table.Head className='px-2 text-center'>카테고리</Table.Head>
                 <Table.Head className='px-2'>작성자 아이디</Table.Head>
                 <Table.Head className='px-2 text-center'>답변여부</Table.Head>
                 <Table.Head className='px-2'>제목</Table.Head>
-                <Table.Head className='px-2'>작성일</Table.Head>
+                <Table.Head className='px-2 text-center'>작성 일시</Table.Head>
                 <Table.Head className='px-2'>담당자</Table.Head>
               </Table.Row>
             </Table.Header>
@@ -424,9 +424,6 @@ export default function InquiryReportTable({
               ) : (
                 inquiries.map((inquiry) => {
                   const inquiryStatus = inquiry.status;
-                  const [createdDate, createdTime] = formatDateTimeToMinutes(
-                    inquiry.createdAt
-                  ).split(' ');
 
                   return (
                     <Table.Row
@@ -444,10 +441,11 @@ export default function InquiryReportTable({
                           : 'bg-white hover:bg-gray-50'
                       }`}
                     >
-                      <Table.Cell className='px-2 text-center text-sm text-gray-600'>
+                      <Table.Cell variant='numeric-id'>
                         <CopyableValue
                           value={inquiry.postId}
                           label='게시글 ID'
+                          className='[font-size:inherit]'
                         />
                       </Table.Cell>
                       <Table.Cell className='px-2 text-center'>
@@ -487,20 +485,14 @@ export default function InquiryReportTable({
                         />
                       </Table.Cell>
                       <Table.Cell
-                        className='truncate px-2 font-semibold text-gray-900'
+                        className='text-foreground truncate px-2 font-medium'
                         title={inquiry.title}
                       >
                         {inquiry.title}
                       </Table.Cell>
-                      <Table.Cell className='px-2 text-sm text-gray-600'>
-                        <time
-                          dateTime={inquiry.createdAt}
-                          title={formatDateTimeToMinutes(inquiry.createdAt)}
-                        >
-                          <span className='block'>{createdDate}</span>{' '}
-                          <span className='block text-xs text-gray-500'>
-                            {createdTime}
-                          </span>
+                      <Table.Cell variant='date-time'>
+                        <time dateTime={inquiry.createdAt}>
+                          {formatDateTimeToMinutes(inquiry.createdAt)}
                         </time>
                       </Table.Cell>
                       <Table.Cell className='truncate px-2 text-gray-900'>
