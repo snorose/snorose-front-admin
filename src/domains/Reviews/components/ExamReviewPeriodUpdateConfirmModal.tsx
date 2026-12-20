@@ -84,6 +84,7 @@ export function ExamReviewPeriodUpdateConfirmModal({
       onTitleChange={setTitle}
       startDateTime={startDateTime}
       endDateTime={endDateTime}
+      minuteStep={5}
     />
   );
 }
