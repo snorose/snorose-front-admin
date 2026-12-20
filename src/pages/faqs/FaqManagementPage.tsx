@@ -143,16 +143,18 @@ export default function FaqManagementPage() {
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <SectionTitle id='faq-list-title'>FAQ 목록</SectionTitle>
           <div className='ml-auto flex flex-wrap items-center justify-end gap-2'>
-            <ResultCount
-              totalCount={listQuery.data?.totalCount}
-              status={
-                listQuery.isPending
-                  ? 'loading'
-                  : listQuery.isError
-                    ? 'error'
-                    : 'ready'
-              }
-            />
+            <div className='self-end'>
+              <ResultCount
+                totalCount={listQuery.data?.totalCount}
+                status={
+                  listQuery.isPending
+                    ? 'loading'
+                    : listQuery.isError
+                      ? 'error'
+                      : 'ready'
+                }
+              />
+            </div>
             <RefreshButton
               isFetching={disabled}
               onRefresh={() => void listQuery.refetch()}
