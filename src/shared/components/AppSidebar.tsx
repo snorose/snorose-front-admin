@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { NavUser } from '@/shared/components';
 import { Badge, Sidebar } from '@/shared/components/ui';
 import { SIDEBAR_MENUS } from '@/shared/constants';
+import { useReleaseVersion } from '@/shared/hooks';
 import { cn } from '@/shared/lib';
 
 import { snoroseLogo } from '@/assets';
@@ -18,6 +19,7 @@ export const AppSidebar = ({
   ...props
 }: React.ComponentProps<typeof Sidebar>) => {
   const location = useLocation();
+  const releaseVersion = useReleaseVersion(__PRODUCTION_COMMIT_SHA__);
 
   const isActive = (url: string) => {
     if (
@@ -40,13 +42,13 @@ export const AppSidebar = ({
       <Sidebar.Content className='gap-0'>
         <div className='flex items-center justify-start gap-2 px-4 pt-4 pb-2'>
           <img src={snoroseLogo} alt='logo' className='box-content h-5' />
-          {__RELEASE_VERSION__ && (
+          {releaseVersion && (
             <Badge
               variant='outline'
               className='border-sidebar-border text-muted-foreground group-data-[state=collapsed]:hidden'
             >
               <span className='sr-only'>버전 </span>
-              {__RELEASE_VERSION__}
+              {releaseVersion}
             </Badge>
           )}
         </div>
