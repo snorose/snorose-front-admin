@@ -54,8 +54,8 @@ export function FaqTable({
         <colgroup>
           <col style={{ width: '7%' }} />
           <col style={{ width: '13%' }} />
-          <col style={{ width: '28%' }} />
-          <col style={{ width: '20%' }} />
+          <col />
+          <col className='w-[120px]' />
           <col style={{ width: '16%' }} />
           <col style={{ width: '16%' }} />
         </colgroup>
@@ -80,6 +80,7 @@ export function FaqTable({
             <>
               {faqs.map((faq) => {
                 const expanded = selectedId === faq.faqId;
+                const writer = faq.writer?.trim() ? faq.writer : '-';
                 return (
                   <Fragment key={faq.faqId}>
                     <Table.Row
@@ -138,17 +139,15 @@ export function FaqTable({
                           />
                         </button>
                       </Table.Cell>
-                      <Table.Cell>
+                      <Table.Cell className='truncate' title={writer}>
                         {faq.encryptedUserId?.trim() ? (
                           <MemberInfoPopover
                             key={faq.encryptedUserId}
                             encryptedUserId={faq.encryptedUserId}
-                            displayName={faq.writer?.trim() ? faq.writer : '-'}
+                            displayName={writer}
                           />
-                        ) : faq.writer?.trim() ? (
-                          faq.writer
                         ) : (
-                          '-'
+                          writer
                         )}
                       </Table.Cell>
                       <Table.Cell className='text-center text-gray-600'>
