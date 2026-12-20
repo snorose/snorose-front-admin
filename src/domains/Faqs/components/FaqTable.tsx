@@ -62,7 +62,7 @@ export function FaqTable({
         <Table.Header className='h-[40px] shadow-sm [&_tr]:border-b'>
           <Table.Row>
             <Table.Head className='text-center'>ID</Table.Head>
-            <Table.Head>분류</Table.Head>
+            <Table.Head className='text-center'>분류</Table.Head>
             <Table.Head>제목</Table.Head>
             <Table.Head>작성자</Table.Head>
             <Table.Head className='text-center'>작성일시</Table.Head>
@@ -97,7 +97,7 @@ export function FaqTable({
                       >
                         {faq.faqId}
                       </Table.Cell>
-                      <Table.Cell>
+                      <Table.Cell className='text-center'>
                         <StatusBadge
                           tone={
                             FAQ_CATEGORY_TONES[faq.faqCategory] ?? 'neutral'
