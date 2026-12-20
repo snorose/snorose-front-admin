@@ -172,7 +172,7 @@ export function PushNotificationHistorySection() {
                   <Table.Cell>
                     {TARGET_LABELS[item.targetType] ?? item.targetType}
                   </Table.Cell>
-                  <Table.Cell variant='date-time'>
+                  <Table.Cell variant='date-time' className='text-foreground'>
                     {item.scheduledAt === null
                       ? '즉시 발송'
                       : formatDateTimeToMinutes(item.scheduledAt)}

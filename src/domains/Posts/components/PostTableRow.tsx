@@ -82,10 +82,7 @@ export default function PostTableRow({
               {post.title}
             </span>
           </div>
-          <span
-            className='text-table-metadata block truncate'
-            title={post.content || '-'}
-          >
+          <span className='block truncate' title={post.content || '-'}>
             {stripHtmlTags(post.content)}
           </span>
         </div>
@@ -124,7 +121,7 @@ export default function PostTableRow({
       </Table.Cell>
 
       {/* 7. 카테고리 */}
-      <Table.Cell className='px-3 text-center text-xs text-gray-500'>
+      <Table.Cell className='px-3 text-center text-xs'>
         {post.category ? (
           <StatusBadge tone='outline'>{post.category}</StatusBadge>
         ) : (
@@ -134,7 +131,7 @@ export default function PostTableRow({
 
       {/* 8. 통계 */}
       <Table.Cell className='px-3 py-1.5 text-center'>
-        <div className='mx-auto grid max-w-[110px] grid-cols-3 justify-items-start gap-x-2 gap-y-1 pl-1 font-mono text-[11px] text-gray-500'>
+        <div className='mx-auto grid max-w-[110px] grid-cols-3 justify-items-start gap-x-2 gap-y-1 pl-1 font-mono text-[11px]'>
           <span className='flex items-center gap-0.5' title='조회수'>
             <Eye className='h-3.5 w-3.5 text-gray-400' />
             {post.viewCount}

@@ -36,7 +36,7 @@ export default function CommentTableRow({
   const boardName = BOARD_NAMES[comment.boardId];
 
   return (
-    <Table.Row className='border-b border-gray-100 bg-white text-gray-800 last:border-0 hover:bg-gray-50/50 [&_td]:h-[54px]'>
+    <Table.Row className='border-b border-gray-100 bg-white last:border-0 hover:bg-gray-50/50 [&_td]:h-[54px]'>
       {/* 1. 체크박스 */}
       <Table.Cell
         className='px-3 text-center'
@@ -110,10 +110,7 @@ export default function CommentTableRow({
           >
             {comment.postTitle || '제목 없음'}
           </span>
-          <span
-            className='text-table-metadata block truncate'
-            title={comment.content}
-          >
+          <span className='block truncate' title={comment.content}>
             {comment.parentId != null && (
               <span className='mr-1 text-gray-400'>↳</span>
             )}
@@ -168,7 +165,7 @@ export default function CommentTableRow({
       </Table.Cell>
 
       {/* 10. 카테고리 */}
-      <Table.Cell className='px-3 text-center text-xs text-gray-500'>
+      <Table.Cell className='px-3 text-center text-xs'>
         {comment.category ? (
           <StatusBadge tone='outline'>{comment.category}</StatusBadge>
         ) : (
@@ -178,7 +175,7 @@ export default function CommentTableRow({
 
       {/* 11. 통계 */}
       <Table.Cell className='px-3 py-1.5 text-center'>
-        <div className='mx-auto grid max-w-[110px] grid-cols-2 justify-items-start gap-x-2 gap-y-1 pl-1 font-mono text-[11px] text-gray-500'>
+        <div className='mx-auto grid max-w-[110px] grid-cols-2 justify-items-start gap-x-2 gap-y-1 pl-1 font-mono text-[11px]'>
           <span className='flex items-center gap-0.5' title='조회수'>
             <Eye className='h-3.5 w-3.5 text-gray-400' />
             {comment.viewCount ?? 0}

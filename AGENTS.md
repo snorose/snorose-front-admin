@@ -52,10 +52,10 @@
     - [서버 점검 일정 조회](src/domains/Operation/components/MaintenanceListSection.tsx) (`/operation/server-maintenance`)
     - [공지 관리](src/domains/Notices/components/NoticeTable.tsx) (`/notices/general`)
 - 목록 테이블에 작성자 닉네임을 표시할 때는 게시글·댓글 관리와 동일하게 작성자 열의 너비를 `120px`로 지정하고, 넘치는 이름은 한 줄 말줄임표로 표시한다. 말줄임 처리를 적용해도 전체 이름을 확인할 수 있게 한다.
-- 관리 목록의 제목과 내용, 숫자 ID, 일시는 본문 글꼴(Pretendard)과 13px 크기로 표시한다. 제목은 본문색과 중간 굵기(500)를 사용한다. 시작·종료 일시는 같은 행의 제목과 같은 스타일로 표시하고, 제목 링크·버튼의 호버 표시는 유지한다.
+- 관리 목록의 제목과 내용, 숫자 ID, 일시는 본문 글꼴(Pretendard)과 13px 크기로 표시한다. 제목은 본문색과 중간 굵기(500)를 사용한다. 내용 미리보기, 작성자, 통계 값, 발송 시점 등 목록의 일반 데이터는 본문색으로 표시한다. 시작·종료 일시는 같은 행의 제목과 같은 스타일로 표시하고, 제목 링크·버튼의 호버 표시는 유지한다.
 - 목록 테이블에서 날짜와 시간을 함께 표시하는 열은 `작성 일시`, `생성 일시`, `수정 일시`, `삭제 일시`처럼 표기하고 헤더와 본문 셀을 가운데 정렬한다. 본문은 공통 `formatDateTimeToMinutes`로 `YYYY-MM-DD HH:mm` 형식의 24시간제 일시를 한 줄에 표시한다. 기존 화면의 기준 시간대로 변환이 필요한 값은 변환한 뒤 포맷한다.
   - 회원 상세의 포인트 이력과 시험후기 다운로드 이력은 기존 ID 및 일시 표시 형식을 유지한다.
-  - 작성·생성·수정·삭제 일시처럼 기록을 표시하는 셀에는 공통 `Table.Cell`의 `date-time` variant를 사용한다. `numeric-id`와 `date-time`은 본문 글꼴(Pretendard)을 상속하고 13px, 일반 굵기(400), 기본 자간, `tabular-nums`를 사용한다. 색상은 공통 `text-table-metadata` 토큰을 사용해 보조 텍스트보다 한 단계 진하게 표시한다.
+  - 작성·생성·수정·삭제 일시처럼 기록을 표시하는 셀에는 공통 `Table.Cell`의 `date-time` variant를 사용한다. `numeric-id`와 `date-time`은 본문 글꼴(Pretendard)을 상속하고 13px, 일반 굵기(400), 기본 자간, `tabular-nums`를 사용한다. 목록 데이터의 회색 글자색은 ID와 작성·생성·수정·삭제 등 기록 일시에 사용한다. 공통 `text-table-metadata` 토큰으로 보조 텍스트보다 한 단계 진하게 표시한다.
   - 일정의 `시작 일시`·`종료 일시`는 같은 행 제목과 같은 글꼴, 크기, 굵기, 색상으로 표시한다. 일시 형식과 `tabular-nums`를 유지한다. [포인트 미지급 일정 관리](src/domains/Points/components/PointFreezeListSection.tsx), [시험후기 작성 기간 설정](src/domains/Reviews/components/ExamReviewPeriodListSection.tsx), [서버 점검 일정 조회](src/domains/Operation/components/MaintenanceListSection.tsx), [시험후기 현황 집계 기간 관리](src/domains/Reviews/components/ExamReviewAdminStatusPeriodList.tsx)를 참고한다.
   - ID와 일시 표시는 [게시글 관리](src/domains/Posts/components/PostTableRow.tsx) (`/posts/manage`)를 참고한다.
 - 기존 `variant`와 `size`로 표현할 수 있는 스타일을 페이지의 `className`으로 반복해서 덮어쓰지 않는다.

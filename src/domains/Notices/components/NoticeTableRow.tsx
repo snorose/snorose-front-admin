@@ -86,7 +86,7 @@ export default function NoticeTableRow({
           {notice.title}
         </p>
         <p
-          className='text-table-metadata mt-1 truncate'
+          className='mt-1 truncate'
           title={noticeContentToText(notice.content)}
         >
           {noticeContentToText(notice.content) || '작성된 본문이 없습니다.'}
@@ -107,7 +107,7 @@ export default function NoticeTableRow({
         )}
       </Table.Cell>
       <Table.Cell className='px-1.5 py-1.5 text-center'>
-        <div className='mx-auto grid w-fit max-w-full gap-0.5 font-mono text-[11px] text-gray-500'>
+        <div className='mx-auto grid w-fit max-w-full gap-0.5 font-mono text-[11px]'>
           <span
             className='flex min-w-0 items-center gap-0.5'
             title={`조회수 ${notice.views.toLocaleString()}`}
