@@ -2,7 +2,11 @@ import { useState } from 'react';
 
 import { MoreHorizontalIcon, Pencil, Trash2 } from 'lucide-react';
 
-import { PeriodStatusBadge, SectionTitle } from '@/shared/components';
+import {
+  PeriodRange,
+  PeriodStatusBadge,
+  SectionTitle,
+} from '@/shared/components';
 import { Button, DropdownMenu, Skeleton, Table } from '@/shared/components/ui';
 import type { PointFreeze } from '@/shared/types';
 import { formatDateTimeToMinutes } from '@/shared/utils';
@@ -79,8 +83,7 @@ export function PointFreezeListSection({
                 <Table.Head className='text-center'>ID</Table.Head>
                 <Table.Head className='text-center'>상태</Table.Head>
                 <Table.Head className='text-center'>일정 제목</Table.Head>
-                <Table.Head className='text-center'>시작 일시</Table.Head>
-                <Table.Head className='text-center'>종료 일시</Table.Head>
+                <Table.Head className='text-center'>미지급 기간</Table.Head>
                 <Table.Head className='text-center'>생성 일시</Table.Head>
                 <Table.Head className='text-center'>수정 일시</Table.Head>
                 <Table.Head className='text-center'>관리</Table.Head>
@@ -89,7 +92,7 @@ export function PointFreezeListSection({
             <Table.Body>
               {isLoading ? (
                 <Table.Row>
-                  <Table.Cell colSpan={8}>
+                  <Table.Cell colSpan={7}>
                     <span role='status' className='sr-only'>
                       미지급 일정을 불러오는 중입니다.
                     </span>
@@ -107,11 +110,11 @@ export function PointFreezeListSection({
                       <Table.Cell className='text-center font-medium'>
                         {title}
                       </Table.Cell>
-                      <Table.Cell className='text-center font-medium tabular-nums'>
-                        {formatDateTimeToMinutes(startAt)}
-                      </Table.Cell>
-                      <Table.Cell className='text-center font-medium tabular-nums'>
-                        {formatDateTimeToMinutes(endAt)}
+                      <Table.Cell className='text-center font-medium'>
+                        <PeriodRange
+                          start={formatDateTimeToMinutes(startAt)}
+                          end={formatDateTimeToMinutes(endAt)}
+                        />
                       </Table.Cell>
                       <Table.Cell variant='date-time'>
                         {formatDateTimeToMinutes(createdAt)}
@@ -156,7 +159,7 @@ export function PointFreezeListSection({
                 )
               ) : (
                 <Table.Row>
-                  <Table.Cell className='text-center' colSpan={8}>
+                  <Table.Cell className='text-center' colSpan={7}>
                     {errorMessage
                       ? '미지급 일정을 불러오지 못했습니다.'
                       : '등록된 일정이 없습니다.'}

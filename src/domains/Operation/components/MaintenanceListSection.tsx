@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import {
+  PeriodRange,
   RefreshButton,
   SectionTitle,
   StatusBadge,
@@ -72,8 +73,7 @@ export function MaintenanceListSection({
                 'ID',
                 '상태',
                 '사용자 안내 제목',
-                '시작 일시',
-                '종료 일시',
+                '점검 기간',
                 '생성 일시',
                 '수정 일시',
                 '관리',
@@ -88,7 +88,7 @@ export function MaintenanceListSection({
             {errorMessage && (
               <TableStateRow
                 state='error'
-                colSpan={8}
+                colSpan={7}
                 message={errorMessage}
                 action={
                   onRetry && (
@@ -108,7 +108,7 @@ export function MaintenanceListSection({
             {isLoading ? (
               <TableStateRow
                 state='loading'
-                colSpan={8}
+                colSpan={7}
                 message='서버 점검 일정을 불러오는 중입니다.'
               />
             ) : items.length ? (
@@ -137,11 +137,11 @@ export function MaintenanceListSection({
                         {item.title}
                       </button>
                     </Table.Cell>
-                    <Table.Cell className='text-center font-medium tabular-nums'>
-                      {formatDateTimeToMinutes(item.startAt)}
-                    </Table.Cell>
-                    <Table.Cell className='text-center font-medium tabular-nums'>
-                      {formatDateTimeToMinutes(item.endAt)}
+                    <Table.Cell className='text-center font-medium'>
+                      <PeriodRange
+                        start={formatDateTimeToMinutes(item.startAt)}
+                        end={formatDateTimeToMinutes(item.endAt)}
+                      />
                     </Table.Cell>
                     <Table.Cell variant='date-time'>
                       {formatDateTimeToMinutes(item.createdAt)}
@@ -205,7 +205,7 @@ export function MaintenanceListSection({
             ) : errorMessage ? null : (
               <TableStateRow
                 state='empty'
-                colSpan={8}
+                colSpan={7}
                 message='등록된 일정이 없습니다.'
               />
             )}

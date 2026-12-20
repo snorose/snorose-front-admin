@@ -1,5 +1,6 @@
 import { Eye, MoreHorizontalIcon, Pencil, Trash2 } from 'lucide-react';
 
+import { PeriodRange } from '@/shared/components';
 import { Badge, Button, DropdownMenu, Table } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
@@ -32,7 +33,7 @@ export function PopupManagementTable({
             <Table.Head className='text-center'>노출 순번</Table.Head>
             <Table.Head className='text-center'>상태</Table.Head>
             <Table.Head className='text-center'>팝업 제목</Table.Head>
-            <Table.Head className='text-center'>게시일</Table.Head>
+            <Table.Head className='text-center'>게시 기간</Table.Head>
             <Table.Head className='text-center'>생성 일시</Table.Head>
             <Table.Head className='text-center'>수정 일시</Table.Head>
             <Table.Head className='text-center'>관리</Table.Head>
@@ -69,8 +70,8 @@ export function PopupManagementTable({
                     </span>
                   </Button>
                 </Table.Cell>
-                <Table.Cell className='text-center font-medium tabular-nums'>
-                  {popup.startDate} ~ {popup.endDate}
+                <Table.Cell className='text-center font-medium'>
+                  <PeriodRange start={popup.startDate} end={popup.endDate} />
                 </Table.Cell>
                 <Table.Cell variant='date-time'>
                   {formatDateTimeToMinutes(popup.createdAt)}
