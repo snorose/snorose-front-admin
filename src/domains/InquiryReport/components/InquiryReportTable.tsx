@@ -362,7 +362,7 @@ export default function InquiryReportTable({
       </section>
       <div className='overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'>
         <div className='w-full overflow-x-auto'>
-          <Table className='w-full table-fixed text-sm'>
+          <Table className='w-full table-fixed text-[13px]'>
             <colgroup>
               <col style={{ width: '10%' }} />
               <col style={{ width: '6%' }} />
@@ -485,7 +485,7 @@ export default function InquiryReportTable({
                         />
                       </Table.Cell>
                       <Table.Cell
-                        className='truncate px-2 font-semibold text-gray-900'
+                        className='text-foreground truncate px-2 font-semibold'
                         title={inquiry.title}
                       >
                         {inquiry.title}

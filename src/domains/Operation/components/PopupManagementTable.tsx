@@ -26,7 +26,7 @@ export function PopupManagementTable({
 }: PopupManagementTableProps) {
   return (
     <div className='overflow-x-auto rounded-lg border'>
-      <Table>
+      <Table className='text-[13px]'>
         <Table.Header>
           <Table.Row>
             <Table.Head className='text-center'>노출 순번</Table.Head>
@@ -58,7 +58,7 @@ export function PopupManagementTable({
                     type='button'
                     variant='ghost'
                     size='sm'
-                    className='h-auto w-full max-w-full min-w-0 justify-start overflow-hidden px-0 py-0 text-left font-medium hover:bg-transparent hover:underline'
+                    className='h-auto w-full max-w-full min-w-0 justify-start overflow-hidden px-0 py-0 text-left text-[13px] font-medium hover:bg-transparent hover:underline'
                     disabled={disabled}
                     onClick={() => onDetail(popup)}
                     aria-haspopup='dialog'

@@ -122,7 +122,7 @@ export function PushNotificationHistorySection() {
         className='overflow-hidden rounded-lg border'
         aria-busy={history.isFetching}
       >
-        <Table className='[&_td]:text-center [&_th]:text-center'>
+        <Table className='text-[13px] [&_td]:text-center [&_th]:text-center'>
           <Table.Header>
             <Table.Row>
               {COLUMNS.map((label) => (

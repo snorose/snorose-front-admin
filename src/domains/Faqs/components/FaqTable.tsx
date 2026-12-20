@@ -50,7 +50,7 @@ export function FaqTable({
   };
   return (
     <div className='w-full overflow-x-auto rounded-lg border'>
-      <Table className='w-full min-w-[1020px] table-fixed bg-white shadow'>
+      <Table className='w-full min-w-[1020px] table-fixed bg-white text-[13px] shadow'>
         <colgroup>
           <col className='w-16' />
           <col className='w-[120px]' />

@@ -105,7 +105,7 @@ Table.Cell = function TableCell({
       className={cn(
         'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         (variant === 'numeric-id' || variant === 'date-time') &&
-          'text-table-metadata text-center font-[family-name:inherit] text-xs font-normal tabular-nums',
+          'text-table-metadata text-center font-[family-name:inherit] text-[13px] font-normal tabular-nums',
         className
       )}
       {...props}

@@ -65,7 +65,7 @@ export function MaintenanceListSection({
         )}
       </div>
       <div className='overflow-x-auto rounded-lg border' aria-busy={isFetching}>
-        <Table className='w-full'>
+        <Table className='w-full text-[13px]'>
           <Table.Header>
             <Table.Row className='text-center'>
               {[

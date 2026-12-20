@@ -79,11 +79,11 @@ export default function NoticeTableRow({
         )}
       </Table.Cell>
       <Table.Cell className='px-1.5 py-2'>
-        <p className='truncate font-bold text-gray-900' title={notice.title}>
+        <p className='text-foreground truncate font-bold' title={notice.title}>
           {notice.title}
         </p>
         <p
-          className='mt-1 truncate text-xs text-gray-500'
+          className='text-table-metadata mt-1 truncate'
           title={noticeContentToText(notice.content)}
         >
           {noticeContentToText(notice.content) || '작성된 본문이 없습니다.'}

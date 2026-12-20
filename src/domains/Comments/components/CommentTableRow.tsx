@@ -105,13 +105,13 @@ export default function CommentTableRow({
       >
         <div className='flex max-w-[380px] flex-col gap-1'>
           <span
-            className='block truncate font-bold text-gray-900'
+            className='text-foreground block truncate font-bold'
             title={comment.postTitle || ''}
           >
             {comment.postTitle || '제목 없음'}
           </span>
           <span
-            className='block truncate text-xs text-gray-500'
+            className='text-table-metadata block truncate'
             title={comment.content}
           >
             {comment.parentId != null && (

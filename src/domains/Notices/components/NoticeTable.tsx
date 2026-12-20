@@ -84,7 +84,7 @@ export default function NoticeTable({
         </div>
       )}
       <div className='overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'>
-        <Table className='w-full min-w-[720px] table-fixed text-xs'>
+        <Table className='w-full min-w-[720px] table-fixed text-[13px]'>
           <Table.Header className='h-[42px] border-b border-gray-200'>
             <Table.Row>
               <Table.Head className='w-[8%] px-1.5 text-center'>ID</Table.Head>

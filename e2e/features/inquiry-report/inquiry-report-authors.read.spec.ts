@@ -237,11 +237,11 @@ test('[TC-ADM-IR-028] 담당자를 작성 일시 다음에 표시하고 일반 �
       .getByRole('cell')
       .first()
       .getByText(String(inquiries[0].postId), { exact: true });
-    await expect(numericId).toHaveCSS('font-size', '12px');
+    await expect(numericId).toHaveCSS('font-size', '13px');
     await expect(numericId).toHaveCSS('font-weight', '400');
     await expect(numericId).toHaveCSS('font-variant-numeric', 'tabular-nums');
     const createdAt = rows.first().locator('time');
-    await expect(createdAt).toHaveCSS('font-size', '12px');
+    await expect(createdAt).toHaveCSS('font-size', '13px');
     await expect(createdAt).toHaveCSS('font-weight', '400');
     await expect(createdAt).toHaveCSS('font-variant-numeric', 'tabular-nums');
     await expect(createdAt).toHaveCSS(

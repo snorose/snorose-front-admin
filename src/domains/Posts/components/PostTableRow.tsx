@@ -76,14 +76,14 @@ export default function PostTableRow({
           <div className='flex items-center gap-1.5'>
             {post.isNotice && <StatusBadge tone='info'>공지</StatusBadge>}
             <span
-              className='block truncate font-bold text-gray-900'
+              className='text-foreground block truncate font-bold'
               title={post.title}
             >
               {post.title}
             </span>
           </div>
           <span
-            className='block truncate text-xs text-gray-500'
+            className='text-table-metadata block truncate'
             title={post.content || '-'}
           >
             {stripHtmlTags(post.content)}
