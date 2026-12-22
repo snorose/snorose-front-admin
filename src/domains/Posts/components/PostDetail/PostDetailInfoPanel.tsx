@@ -144,7 +144,7 @@ export default function PostDetailInfoPanel({
                 dangerouslySetInnerHTML={{
                   __html: sanitizePostHtml(post.content),
                 }}
-                className='[&_a]:break-all [&_a]:text-blue-600 [&_a]:underline [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded'
+                className='[&_a]:break-all [&_a]:text-blue-600 [&_a]:underline [&_iframe]:h-[500px] [&_iframe]:w-full [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded'
               />
             ) : (
               <span className='text-gray-400 italic'>내용이 없습니다.</span>

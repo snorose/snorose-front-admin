@@ -46,7 +46,7 @@ test('지원하는 임베드만 고정된 샌드박스로 렌더링한다', () =
     [...supported, ...unsupported]
       .map(
         (src) =>
-          `<iframe src="${src}" sandbox="allow-popups" srcdoc="기존 본문"></iframe>`
+          `<iframe src="${src}" style="width:100%;height:500px" sandbox="allow-popups" srcdoc="기존 본문"></iframe>`
       )
       .join('')
   );
@@ -56,5 +56,6 @@ test('지원하는 임베드만 고정된 샌드박스로 렌더링한다', () =
   for (const frame of frames) {
     expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin');
     expect(frame).not.toHaveAttribute('srcdoc');
+    expect(frame).not.toHaveAttribute('style');
   }
 });
