@@ -1,4 +1,3 @@
-import DOMPurify from 'dompurify';
 import { AlertTriangle, Bookmark, Heart, MessageSquare } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -6,6 +5,8 @@ import { MemberInfoPopover, StatusBadge } from '@/shared/components';
 import { Switch } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 import { getPostStatusBadges } from '@/shared/utils';
+
+import { sanitizePostHtml } from '@/domains/Posts/utils';
 
 import { useUpdatePostNotice } from '../../hooks/useUpdatePostNotice';
 import type { AdminGetPostResponse } from '../../types/post';
@@ -141,23 +142,9 @@ export default function PostDetailInfoPanel({
             {post.content ? (
               <div
                 dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(post.content, {
-                    ALLOWED_TAGS: [
-                      'iframe',
-                      'a',
-                      'img',
-                      'p',
-                      'br',
-                      'span',
-                      'b',
-                      'strong',
-                      'i',
-                      'u',
-                    ],
-                    ALLOWED_ATTR: ['src', 'href', 'sandbox', 'class', 'style'],
-                  }),
+                  __html: sanitizePostHtml(post.content),
                 }}
-                className='[&_a]:break-all [&_a]:text-blue-600 [&_a]:underline [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded'
+                className='[&_a]:break-all [&_a]:text-blue-600 [&_a]:underline [&_iframe]:h-[500px] [&_iframe]:w-full [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded'
               />
             ) : (
               <span className='text-gray-400 italic'>내용이 없습니다.</span>

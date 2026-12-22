@@ -1,2 +1,6 @@
 export { toNoticeLocalDateTime } from './api.mapper';
-export { noticeContentToText } from './content';
+export {
+  normalizeNoticeColor,
+  normalizeNoticeEmbedSrc,
+  noticeContentToText,
+} from './content';
