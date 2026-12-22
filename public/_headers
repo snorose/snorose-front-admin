@@ -1,2 +1,3 @@
 /*
   X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: frame-src https://youtube.com https://www.youtube.com https://instagram.com https://www.instagram.com https://tiktok.com https://www.tiktok.com https://platform.twitter.com https://tv.naver.com
