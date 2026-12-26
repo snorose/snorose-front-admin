@@ -49,6 +49,24 @@ fnm use
 node -v
 ```
 
+### 환경 변수 설정
+
+`.env`가 없다면 저장소 루트에서 [`.env.example`](./.env.example)을 복사합니다.
+
+**macOS · Linux · WSL**
+
+```sh
+cp .env.example .env
+```
+
+**Windows PowerShell**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+복사한 `.env`에 개발용 주소를 채웁니다.
+
 ### 개발 서버 실행
 
 ```sh
