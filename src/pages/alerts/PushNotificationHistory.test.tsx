@@ -1,3 +1,5 @@
+import { MemoryRouter } from 'react-router-dom';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   fireEvent,
@@ -9,11 +11,13 @@ import {
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 
-import type { AlertHistoryItem } from '@/shared/types';
+import type { AlertHistoryItem, AlertHistoryPage } from '@/shared/types';
 
 import {
   cancelPushNotificationAPI,
+  getMemberIdByNickname,
   getPushNotificationHistoryAPI,
+  getUserDetailAPI,
   patchPushNotificationAPI,
 } from '@/apis';
 
@@ -21,7 +25,9 @@ import PushNotificationPage from './PushNotificationPage';
 
 vi.mock('@/apis', () => ({
   cancelPushNotificationAPI: vi.fn(),
+  getMemberIdByNickname: vi.fn(),
   getPushNotificationHistoryAPI: vi.fn(),
+  getUserDetailAPI: vi.fn(),
   getPushNotificationRecipientCountAPI: vi.fn().mockResolvedValue(2007),
   patchPushNotificationAPI: vi.fn(),
 }));
@@ -37,6 +43,20 @@ const reservation: AlertHistoryItem = {
   createdAt: '2026-12-15T10:00:00.000001',
 };
 
+function historyPage(
+  data: AlertHistoryItem[],
+  pagination: Partial<AlertHistoryPage> = {}
+): AlertHistoryPage {
+  return {
+    data,
+    hasNext: false,
+    totalPage: 1,
+    totalCount: data.length,
+    currentCount: data.length,
+    ...pagination,
+  };
+}
+
 function renderHistory(
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -44,7 +64,9 @@ function renderHistory(
 ) {
   render(
     <QueryClientProvider client={queryClient}>
-      <PushNotificationPage />
+      <MemoryRouter>
+        <PushNotificationPage />
+      </MemoryRouter>
     </QueryClientProvider>
   );
   return userEvent.setup();
@@ -62,8 +84,10 @@ test('예약 행에서만 관리 버튼을 표시하고 확인 후 이력 ID로 
     status: 'SUCCEEDED',
   };
   vi.mocked(getPushNotificationHistoryAPI)
-    .mockResolvedValueOnce([reservation, sent])
-    .mockResolvedValue([{ ...reservation, status: 'CANCELED' }, sent]);
+    .mockResolvedValueOnce(historyPage([reservation, sent]))
+    .mockResolvedValue(
+      historyPage([{ ...reservation, status: 'CANCELED' }, sent])
+    );
 
   const user = renderHistory();
   const menuButton = await screen.findByRole('button', {
@@ -96,7 +120,9 @@ test('예약 행에서만 관리 버튼을 표시하고 확인 후 이력 ID로 
 });
 
 test('예약을 즉시 발송으로 수정할 때 확인 후 scheduledAt을 null로 전달한다', async () => {
-  vi.mocked(getPushNotificationHistoryAPI).mockResolvedValue([reservation]);
+  vi.mocked(getPushNotificationHistoryAPI).mockResolvedValue(
+    historyPage([reservation])
+  );
   const user = renderHistory();
   await user.click(
     await screen.findByRole('button', { name: '예약 안내 예약 관리 메뉴 열기' })
@@ -141,9 +167,11 @@ test('예약을 즉시 발송으로 수정할 때 확인 후 scheduledAt을 null
 
 test('새로고침에 실패해도 직전에 조회한 이력을 표시하고 다시 조회할 수 있다', async () => {
   vi.mocked(getPushNotificationHistoryAPI)
-    .mockResolvedValueOnce([reservation])
+    .mockResolvedValueOnce(historyPage([reservation]))
     .mockRejectedValueOnce(new Error('목록 조회 실패'))
-    .mockResolvedValueOnce([{ ...reservation, status: 'CANCELED' }]);
+    .mockResolvedValueOnce(
+      historyPage([{ ...reservation, status: 'CANCELED' }])
+    );
   const user = renderHistory();
   const table = within(screen.getByRole('table'));
 
@@ -168,9 +196,9 @@ test('메뉴를 연 상태에서 재조회가 시작되면 수정과 취소를 �
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  let finishRefresh!: (items: AlertHistoryItem[]) => void;
+  let finishRefresh!: (page: AlertHistoryPage) => void;
   vi.mocked(getPushNotificationHistoryAPI)
-    .mockResolvedValueOnce([reservation])
+    .mockResolvedValueOnce(historyPage([reservation]))
     .mockReturnValueOnce(
       new Promise((resolve) => {
         finishRefresh = resolve;
@@ -194,6 +222,122 @@ test('메뉴를 연 상태에서 재조회가 시작되면 수정과 취소를 �
     expect(editItem).toHaveAttribute('data-disabled');
     expect(cancelItem).toHaveAttribute('data-disabled');
   });
-  finishRefresh([reservation]);
+  finishRefresh(historyPage([reservation]));
   await refresh;
+});
+
+test('서버의 전체 건수를 표시하고 선택한 페이지의 이력을 조회한다', async () => {
+  vi.mocked(getPushNotificationHistoryAPI)
+    .mockResolvedValueOnce(
+      historyPage([reservation], {
+        hasNext: true,
+        totalPage: 2,
+        totalCount: 11,
+      })
+    )
+    .mockResolvedValueOnce(
+      historyPage([{ ...reservation, id: 1, name: '이전 안내' }], {
+        totalPage: 2,
+        totalCount: 11,
+      })
+    );
+
+  const user = renderHistory();
+  const history = within(
+    screen.getByRole('region', { name: '푸시 알림 발송 이력' })
+  );
+  const secondPage = await history.findByRole('link', { name: '2' });
+  expect(history.getByRole('status')).toHaveTextContent(/총\s*11\s*건/);
+
+  await user.click(secondPage);
+  expect(
+    await history.findByRole('cell', { name: '이전 안내' })
+  ).toBeInTheDocument();
+  expect(
+    history.queryByRole('cell', { name: '예약 안내' })
+  ).not.toBeInTheDocument();
+  expect(history.getByRole('link', { name: '2' })).toHaveAttribute(
+    'aria-current',
+    'page'
+  );
+  expect(getPushNotificationHistoryAPI).toHaveBeenNthCalledWith(
+    1,
+    1,
+    expect.any(AbortSignal)
+  );
+  expect(getPushNotificationHistoryAPI).toHaveBeenNthCalledWith(
+    2,
+    2,
+    expect.any(AbortSignal)
+  );
+});
+
+test('발송 이력에서 정보성, 광고성, 유형 미제공을 구분한다', async () => {
+  vi.mocked(getPushNotificationHistoryAPI).mockResolvedValue(
+    historyPage([
+      { ...reservation, id: 1, name: '정보성 안내', contentType: 'INTERNAL' },
+      { ...reservation, id: 2, name: '광고성 안내', contentType: 'AD' },
+      reservation,
+    ])
+  );
+
+  renderHistory();
+  const table = within(screen.getByRole('table'));
+  expect(
+    table.getByRole('columnheader', { name: '메시지 유형' })
+  ).toBeInTheDocument();
+  expect(
+    within(await table.findByRole('row', { name: /정보성 안내/ })).getByRole(
+      'cell',
+      { name: '정보성' }
+    )
+  ).toBeInTheDocument();
+  expect(
+    within(table.getByRole('row', { name: /광고성 안내/ })).getByRole('cell', {
+      name: '광고성',
+    })
+  ).toBeInTheDocument();
+  expect(
+    within(table.getByRole('row', { name: /예약 안내/ })).getByRole('cell', {
+      name: '—',
+    })
+  ).toBeInTheDocument();
+});
+
+test('요청 관리자 닉네임의 퀵 메뉴에서 회원 정보를 조회한다', async () => {
+  vi.mocked(getPushNotificationHistoryAPI).mockResolvedValue(
+    historyPage([{ ...reservation, adminUserNickname: '운영리자' }])
+  );
+  vi.mocked(getMemberIdByNickname).mockResolvedValue('encrypted-admin');
+  vi.mocked(getUserDetailAPI).mockResolvedValue({
+    encryptedUserId: 'encrypted-admin',
+    loginId: 'admin',
+    userName: '관리자',
+    email: 'admin@example.com',
+    nickname: '운영리자',
+    userRoleId: 4,
+    studentNumber: '20260000',
+    major: '컴퓨터과학',
+    birthday: '2000-01-01',
+    pointBalance: 10,
+    createdAt: '2026-11-22T00:00:00',
+    authenticatedAt: null,
+    totalWarningCount: 0,
+    isBlacklist: false,
+    blacklistStartDate: null,
+    blacklistEndDate: null,
+  });
+
+  const user = renderHistory();
+  await user.click(await screen.findByRole('button', { name: '운영리자' }));
+  expect(getMemberIdByNickname).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole('menuitem', { name: '아이디 복사' })
+  ).toBeInTheDocument();
+
+  await user.click(screen.getByRole('menuitem', { name: '회원 정보' }));
+  expect(getMemberIdByNickname).toHaveBeenCalledExactlyOnceWith('운영리자');
+  const dialog = await screen.findByRole('dialog', { name: '회원 정보' });
+  expect(within(dialog).getByText('운영리자')).toBeInTheDocument();
+  expect(getUserDetailAPI).toHaveBeenCalledExactlyOnceWith('encrypted-admin');
 });

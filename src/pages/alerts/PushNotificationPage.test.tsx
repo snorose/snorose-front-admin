@@ -12,7 +12,7 @@ import {
   vi,
 } from 'vitest';
 
-import type { PushNotification } from '@/shared/types';
+import type { AlertHistoryPage, PushNotification } from '@/shared/types';
 
 import { postPushNotificationAPI } from '@/apis';
 
@@ -30,7 +30,13 @@ function renderPage() {
 }
 
 vi.mock('@/apis', () => ({
-  getPushNotificationHistoryAPI: vi.fn().mockResolvedValue([]),
+  getPushNotificationHistoryAPI: vi.fn().mockResolvedValue({
+    data: [],
+    hasNext: false,
+    totalPage: 0,
+    totalCount: 0,
+    currentCount: 0,
+  } satisfies AlertHistoryPage),
   getPushNotificationRecipientCountAPI: vi.fn().mockResolvedValue(2007),
   postPushNotificationAPI: vi.fn(),
 }));
@@ -191,7 +197,9 @@ describe('PushNotificationPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/스노로즈 내부 URL/)).toBeInTheDocument();
     expect(screen.getByLabelText(/외부 URL/)).toBeInTheDocument();
-    expect(screen.getByText(/메시지 유형/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('radiogroup', { name: /메시지 유형/ })
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('radiogroup', { name: /발송 대상/ })
     ).toBeInTheDocument();
