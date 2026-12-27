@@ -13,33 +13,7 @@ import type {
 } from '@/domains/Notices/types';
 import { getNoticeFileType } from '@/domains/Notices/utils/attachments';
 
-import { getAllUsersAPI } from './users';
-
-// 공지 목록에는 작성자 ID가 없으므로 회원 검색 결과의 닉네임을 정확히 대조합니다.
-export async function getNoticeAuthorId(nickname: string): Promise<string> {
-  if (!nickname.trim()) throw new Error('작성자 정보를 확인할 수 없습니다.');
-  const matches = new Set<string>();
-  const seen = new Set<string>();
-  for (let page = 0; ; page += 1) {
-    const result = await getAllUsersAPI({ keyword: nickname, page });
-    const previousCount = seen.size;
-    for (const member of result.data) {
-      if (!member.encryptedUserId) continue;
-      seen.add(member.encryptedUserId);
-      if (member.nickname === nickname) matches.add(member.encryptedUserId);
-    }
-    if (matches.size > 1)
-      throw new Error(
-        '같은 닉네임의 회원이 여러 명이라 작성자를 확인할 수 없습니다.'
-      );
-    if (!result.hasNext) break;
-    if (seen.size === previousCount)
-      throw new Error('회원 검색의 다음 페이지를 확인할 수 없습니다.');
-  }
-  const [id] = matches;
-  if (!id) throw new Error('작성자의 회원 정보를 찾을 수 없습니다.');
-  return id;
-}
+export { getMemberIdByNickname as getNoticeAuthorId } from './users';
 
 function unwrap<T>(response: BaseResponse<T>): T {
   if (!response.isSuccess) throw new Error(response.message);

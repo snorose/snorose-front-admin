@@ -10,6 +10,7 @@ import { MoreHorizontalIcon, Pencil, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
+  MemberInfoPopover,
   PaginationBar,
   RefreshButton,
   ResultCount,
@@ -31,6 +32,7 @@ import { PUSH_NOTIFICATION_HISTORY_QUERY_KEY } from '@/domains/Alerts/constants'
 
 import {
   cancelPushNotificationAPI,
+  getMemberIdByNickname,
   getPushNotificationHistoryAPI,
 } from '@/apis';
 
@@ -173,6 +175,7 @@ export function PushNotificationHistorySection() {
             )}
             {items.map((item) => {
               const status = STATUS_LABELS[item.status];
+              const nickname = item.adminUserNickname?.trim();
               return (
                 <Table.Row key={item.id}>
                   <Table.Cell variant='numeric-id'>{item.id}</Table.Cell>
@@ -203,8 +206,20 @@ export function PushNotificationHistorySection() {
                       ? '즉시 발송'
                       : formatDateTimeToMinutes(item.scheduledAt)}
                   </Table.Cell>
-                  <Table.Cell>
-                    {item.adminUserId ?? item.adminUserNickname}
+                  <Table.Cell className='w-[120px] max-w-[120px]'>
+                    {nickname ? (
+                      <MemberInfoPopover
+                        key={nickname}
+                        encryptedUserId=''
+                        displayName={nickname}
+                        resolveMemberId={() => getMemberIdByNickname(nickname)}
+                        showSanctionAction={false}
+                      />
+                    ) : (
+                      <span className='block truncate' title={item.adminUserId}>
+                        {item.adminUserId ?? '—'}
+                      </span>
+                    )}
                   </Table.Cell>
                   <Table.Cell variant='date-time'>
                     {formatDateTimeToMinutes(item.createdAt)}

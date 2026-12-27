@@ -1,3 +1,5 @@
+import { MemoryRouter } from 'react-router-dom';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   fireEvent,
@@ -13,7 +15,9 @@ import type { AlertHistoryItem, AlertHistoryPage } from '@/shared/types';
 
 import {
   cancelPushNotificationAPI,
+  getMemberIdByNickname,
   getPushNotificationHistoryAPI,
+  getUserDetailAPI,
   patchPushNotificationAPI,
 } from '@/apis';
 
@@ -21,7 +25,9 @@ import PushNotificationPage from './PushNotificationPage';
 
 vi.mock('@/apis', () => ({
   cancelPushNotificationAPI: vi.fn(),
+  getMemberIdByNickname: vi.fn(),
   getPushNotificationHistoryAPI: vi.fn(),
+  getUserDetailAPI: vi.fn(),
   getPushNotificationRecipientCountAPI: vi.fn().mockResolvedValue(2007),
   patchPushNotificationAPI: vi.fn(),
 }));
@@ -58,7 +64,9 @@ function renderHistory(
 ) {
   render(
     <QueryClientProvider client={queryClient}>
-      <PushNotificationPage />
+      <MemoryRouter>
+        <PushNotificationPage />
+      </MemoryRouter>
     </QueryClientProvider>
   );
   return userEvent.setup();
@@ -294,4 +302,42 @@ test('발송 이력에서 정보성, 광고성, 유형 미제공을 구분한다
       name: '—',
     })
   ).toBeInTheDocument();
+});
+
+test('요청 관리자 닉네임의 퀵 메뉴에서 회원 정보를 조회한다', async () => {
+  vi.mocked(getPushNotificationHistoryAPI).mockResolvedValue(
+    historyPage([{ ...reservation, adminUserNickname: '운영리자' }])
+  );
+  vi.mocked(getMemberIdByNickname).mockResolvedValue('encrypted-admin');
+  vi.mocked(getUserDetailAPI).mockResolvedValue({
+    encryptedUserId: 'encrypted-admin',
+    loginId: 'admin',
+    userName: '관리자',
+    email: 'admin@example.com',
+    nickname: '운영리자',
+    userRoleId: 4,
+    studentNumber: '20260000',
+    major: '컴퓨터과학',
+    birthday: '2000-01-01',
+    pointBalance: 10,
+    createdAt: '2026-11-22T00:00:00',
+    authenticatedAt: null,
+    totalWarningCount: 0,
+    isBlacklist: false,
+    blacklistStartDate: null,
+    blacklistEndDate: null,
+  });
+
+  const user = renderHistory();
+  await user.click(await screen.findByRole('button', { name: '운영리자' }));
+  expect(getMemberIdByNickname).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole('menuitem', { name: '아이디 복사' })
+  ).toBeInTheDocument();
+
+  await user.click(screen.getByRole('menuitem', { name: '회원 정보' }));
+  expect(getMemberIdByNickname).toHaveBeenCalledExactlyOnceWith('운영리자');
+  const dialog = await screen.findByRole('dialog', { name: '회원 정보' });
+  expect(within(dialog).getByText('운영리자')).toBeInTheDocument();
+  expect(getUserDetailAPI).toHaveBeenCalledExactlyOnceWith('encrypted-admin');
 });
