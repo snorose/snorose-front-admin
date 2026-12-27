@@ -230,7 +230,8 @@ export function PushNotificationHistorySection() {
             <Search aria-hidden='true' />
           </InputGroup.Addon>
           <InputGroup.Input
-            type='search'
+            type='text'
+            role='searchbox'
             aria-label='발송 이력 검색'
             placeholder='알림명 검색'
             value={keyword}
