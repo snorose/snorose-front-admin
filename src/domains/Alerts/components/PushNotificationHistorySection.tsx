@@ -153,7 +153,7 @@ export function PushNotificationHistorySection() {
       <div
         role='group'
         aria-label='발송 이력 검색 및 필터'
-        className='my-2 grid grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-4 xl:grid-cols-[minmax(12rem,2fr)_repeat(4,minmax(0,1fr))]'
+        className='grid grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-4 xl:grid-cols-[minmax(12rem,2fr)_repeat(4,minmax(0,1fr))]'
       >
         <InputGroup className='bg-muted col-span-full border-transparent shadow-none xl:col-span-1'>
           <InputGroup.Addon>
