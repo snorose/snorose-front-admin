@@ -378,11 +378,6 @@ test('발송 이력의 검색어를 입력하고 필터 선택지를 고를 수 
     await user.click(screen.getByRole('option', { name: option }));
     expect(trigger).toHaveTextContent(option);
   }
-  await user.click(screen.getByRole('button', { name: '상태 필터 초기화' }));
-  expect(screen.getByRole('combobox', { name: '전체 상태' })).toHaveTextContent(
-    '전체 상태'
-  );
-
   const adminFilter = screen.getByRole('button', { name: '요청 관리자' });
   await user.click(adminFilter);
   const adminDropdown = within(
@@ -400,4 +395,65 @@ test('발송 이력의 검색어를 입력하고 필터 선택지를 고를 수 
   ).not.toBeInTheDocument();
   await user.click(adminDropdown.getByRole('button', { name: 'admin10' }));
   expect(adminFilter).toHaveTextContent('admin10');
+
+  await user.click(screen.getByRole('button', { name: '검색 조건 초기화' }));
+  expect(search).toHaveValue('');
+  for (const { label } of filters) {
+    expect(screen.getByRole('combobox', { name: label })).toHaveTextContent(
+      label
+    );
+  }
+  expect(adminFilter).toHaveTextContent('요청 관리자 · 전체');
+});
+
+test('필터는 즉시 적용하고 검색어는 검색을 제출할 때 적용한다', async () => {
+  const first = {
+    ...reservation,
+    name: '예약 공지',
+    contentType: 'INTERNAL',
+  } as const;
+  const second = {
+    ...reservation,
+    id: 8,
+    name: '예약 이벤트',
+    contentType: 'AD',
+  } as const;
+  vi.mocked(getPushNotificationHistoryAPI).mockImplementation(async (page) =>
+    page === 1
+      ? historyPage([first], { hasNext: true, totalPage: 2, totalCount: 2 })
+      : historyPage([second], { totalPage: 2, totalCount: 2 })
+  );
+  HTMLElement.prototype.scrollIntoView = () => undefined;
+  const user = renderHistory();
+  const search = screen.getByRole('searchbox', { name: '발송 이력 검색' });
+  const table = within(screen.getByRole('table'));
+  expect(
+    await table.findByRole('cell', { name: '예약 공지' })
+  ).toBeInTheDocument();
+
+  await user.type(search, '찾을 수 없는 검색어');
+  const type = screen.getByRole('combobox', { name: '전체 메시지 유형' });
+  type.focus();
+  await user.keyboard('{Enter}');
+  await user.click(screen.getByRole('option', { name: '광고성' }));
+  expect(
+    await table.findByRole('cell', { name: '예약 이벤트' })
+  ).toBeInTheDocument();
+  expect(
+    table.queryByRole('cell', { name: '예약 공지' })
+  ).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: '검색' }));
+  expect(
+    table.getByText('검색 조건에 맞는 발송 이력이 없어요.')
+  ).toBeInTheDocument();
+  await user.clear(search);
+  await user.type(search, '이벤트{Enter}');
+  expect(table.getByRole('cell', { name: '예약 이벤트' })).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: '검색 조건 초기화' }));
+  expect(
+    await table.findByRole('cell', { name: '예약 공지' })
+  ).toBeInTheDocument();
+  expect(search).toHaveValue('');
 });

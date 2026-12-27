@@ -74,9 +74,21 @@ const STATUS_LABELS: Record<
 };
 
 const HISTORY_FILTERS = [
-  { label: '전체 발송 대상', options: Object.entries(TARGET_LABELS) },
-  { label: '전체 메시지 유형', options: Object.entries(CONTENT_TYPE_LABELS) },
-];
+  {
+    key: 'target',
+    label: '전체 발송 대상',
+    options: Object.entries(TARGET_LABELS),
+  },
+  {
+    key: 'content',
+    label: '전체 메시지 유형',
+    options: Object.entries(CONTENT_TYPE_LABELS),
+  },
+] as const;
+
+const HISTORY_PAGE_SIZE = 10;
+
+const DEFAULT_HISTORY_FILTERS = { target: 'all', content: 'all' };
 
 const MOCK_REQUEST_ADMIN_OPTIONS = Array.from({ length: 10 }, (_, index) => {
   const admin = `admin${index + 1}`;
@@ -86,11 +98,36 @@ const MOCK_REQUEST_ADMIN_OPTIONS = Array.from({ length: 10 }, (_, index) => {
 export function PushNotificationHistorySection() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
+  const [keyword, setKeyword] = useState('');
+  const [appliedKeyword, setAppliedKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [historyFilters, setHistoryFilters] = useState(DEFAULT_HISTORY_FILTERS);
   const [requestAdminFilter, setRequestAdminFilter] = useState('ALL');
+  const hasFilters = Boolean(
+    appliedKeyword ||
+      statusFilter ||
+      historyFilters.target !== 'all' ||
+      historyFilters.content !== 'all' ||
+      requestAdminFilter !== 'ALL'
+  );
   const history = useQuery({
-    queryKey: [...PUSH_NOTIFICATION_HISTORY_QUERY_KEY, page],
-    queryFn: ({ signal }) => getPushNotificationHistoryAPI(page, signal),
+    queryKey: [
+      ...PUSH_NOTIFICATION_HISTORY_QUERY_KEY,
+      hasFilters ? 'all' : page,
+    ],
+    queryFn: async ({ signal }) => {
+      if (!hasFilters) return getPushNotificationHistoryAPI(page, signal);
+
+      // The current endpoint only accepts a page number.
+      const first = await getPushNotificationHistoryAPI(1, signal);
+      const records = new Map(first.data.map((item) => [item.id, item]));
+      for (let nextPage = 2; nextPage <= first.totalPage; nextPage += 1) {
+        const result = await getPushNotificationHistoryAPI(nextPage, signal);
+        for (const item of result.data) records.set(item.id, item);
+        if (!result.hasNext) break;
+      }
+      return { ...first, data: [...records.values()] };
+    },
     placeholderData: keepPreviousData,
     staleTime: 0,
     refetchOnWindowFocus: true,
@@ -124,9 +161,38 @@ export function PushNotificationHistorySection() {
     ...PUSH_NOTIFICATION_HISTORY_QUERY_KEY,
     1,
   ]);
-  const totalPage = history.data?.totalPage ?? firstPage?.totalPage ?? 0;
-  const items = history.isPlaceholderData ? [] : (history.data?.data ?? []);
   const isLoadingPage = history.isPending || history.isPlaceholderData;
+  const records = history.isPlaceholderData ? [] : (history.data?.data ?? []);
+  const filtered = hasFilters
+    ? records.filter(
+        (item) =>
+          item.name.toLowerCase().includes(appliedKeyword) &&
+          (!statusFilter || item.status === statusFilter) &&
+          (historyFilters.target === 'all' ||
+            item.targetType === historyFilters.target) &&
+          (historyFilters.content === 'all' ||
+            item.contentType === historyFilters.content) &&
+          (requestAdminFilter === 'ALL' ||
+            (item.adminUserNickname ?? item.adminUserId) === requestAdminFilter)
+      )
+    : records;
+  const totalPage = hasFilters
+    ? Math.ceil(filtered.length / HISTORY_PAGE_SIZE)
+    : (history.data?.totalPage ?? firstPage?.totalPage ?? 0);
+  const currentPage = hasFilters
+    ? Math.min(page, Math.max(1, totalPage))
+    : page;
+  const items = hasFilters
+    ? filtered.slice(
+        (currentPage - 1) * HISTORY_PAGE_SIZE,
+        currentPage * HISTORY_PAGE_SIZE
+      )
+    : filtered;
+  const totalCount = hasFilters
+    ? isLoadingPage
+      ? undefined
+      : filtered.length
+    : history.data?.totalCount;
 
   return (
     <section
@@ -139,7 +205,7 @@ export function PushNotificationHistorySection() {
         </SectionTitle>
         <div className='flex items-center gap-2'>
           <ResultCount
-            totalCount={history.data?.totalCount}
+            totalCount={totalCount}
             status={
               history.isError ? 'error' : isLoadingPage ? 'loading' : 'ready'
             }
@@ -150,9 +216,13 @@ export function PushNotificationHistorySection() {
           />
         </div>
       </div>
-      <div
-        role='group'
+      <form
         aria-label='발송 이력 검색 및 필터'
+        onSubmit={(event) => {
+          event.preventDefault();
+          setAppliedKeyword(keyword.trim().toLowerCase());
+          setPage(1);
+        }}
         className='grid grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-4 xl:grid-cols-[minmax(12rem,2fr)_repeat(4,minmax(0,1fr))]'
       >
         <InputGroup className='bg-muted col-span-full border-transparent shadow-none xl:col-span-1'>
@@ -163,10 +233,18 @@ export function PushNotificationHistorySection() {
             type='search'
             aria-label='발송 이력 검색'
             placeholder='알림명 검색'
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
           />
         </InputGroup>
         <div className='flex min-w-0 items-center gap-1'>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <Select
+            value={statusFilter}
+            onValueChange={(value) => {
+              setStatusFilter(value);
+              setPage(1);
+            }}
+          >
             <Select.Trigger
               aria-label='전체 상태'
               className='bg-muted w-full min-w-0 border-transparent shadow-none'
@@ -187,14 +265,24 @@ export function PushNotificationHistorySection() {
               variant='ghost'
               size='icon-sm'
               aria-label='상태 필터 초기화'
-              onClick={() => setStatusFilter('')}
+              onClick={() => {
+                setStatusFilter('');
+                setPage(1);
+              }}
             >
               <XCircle aria-hidden='true' />
             </Button>
           )}
         </div>
-        {HISTORY_FILTERS.map(({ label, options }) => (
-          <Select key={label} defaultValue='all'>
+        {HISTORY_FILTERS.map(({ key, label, options }) => (
+          <Select
+            key={key}
+            value={historyFilters[key]}
+            onValueChange={(value) => {
+              setHistoryFilters((current) => ({ ...current, [key]: value }));
+              setPage(1);
+            }}
+          >
             <Select.Trigger
               aria-label={label}
               className='bg-muted w-full border-transparent shadow-none'
@@ -216,10 +304,35 @@ export function PushNotificationHistorySection() {
           placeholder='전체'
           options={MOCK_REQUEST_ADMIN_OPTIONS}
           value={requestAdminFilter}
-          onValueChange={setRequestAdminFilter}
+          onValueChange={(value) => {
+            setRequestAdminFilter(value);
+            setPage(1);
+          }}
           inlineLabel
         />
-      </div>
+        <div className='col-span-full flex justify-end gap-2'>
+          <Button
+            type='button'
+            size='sm'
+            variant='outline'
+            className='h-9 min-w-24 shadow-none'
+            aria-label='검색 조건 초기화'
+            onClick={() => {
+              setKeyword('');
+              setAppliedKeyword('');
+              setPage(1);
+              setStatusFilter('');
+              setHistoryFilters(DEFAULT_HISTORY_FILTERS);
+              setRequestAdminFilter('ALL');
+            }}
+          >
+            초기화
+          </Button>
+          <Button type='submit' size='sm' className='h-9 min-w-24 shadow-none'>
+            검색
+          </Button>
+        </div>
+      </form>
       <div
         className='overflow-hidden rounded-lg border'
         aria-busy={history.isFetching}
@@ -255,7 +368,11 @@ export function PushNotificationHistorySection() {
               <TableStateRow
                 state='empty'
                 colSpan={COLUMN_COUNT}
-                message='알림 발송 이력이 없어요.'
+                message={
+                  hasFilters
+                    ? '검색 조건에 맞는 발송 이력이 없어요.'
+                    : '알림 발송 이력이 없어요.'
+                }
               />
             )}
             {items.map((item) => {
@@ -352,7 +469,7 @@ export function PushNotificationHistorySection() {
       </div>
       {totalPage > 1 && (
         <PaginationBar
-          currentPage={page}
+          currentPage={currentPage}
           totalPage={totalPage}
           onPageChange={setPage}
         />
