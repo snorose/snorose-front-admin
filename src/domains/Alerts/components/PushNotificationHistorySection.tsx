@@ -14,6 +14,7 @@ import {
   PaginationBar,
   RefreshButton,
   ResultCount,
+  SearchableSelect,
   SectionTitle,
   StatusBadge,
   type StatusBadgeTone,
@@ -75,19 +76,18 @@ const STATUS_LABELS: Record<
 const HISTORY_FILTERS = [
   { label: '전체 발송 대상', options: Object.entries(TARGET_LABELS) },
   { label: '전체 메시지 유형', options: Object.entries(CONTENT_TYPE_LABELS) },
-  {
-    label: '요청 관리자',
-    options: Array.from({ length: 10 }, (_, index) => {
-      const admin = `admin${index + 1}`;
-      return [admin, admin];
-    }),
-  },
 ];
+
+const MOCK_REQUEST_ADMIN_OPTIONS = Array.from({ length: 10 }, (_, index) => {
+  const admin = `admin${index + 1}`;
+  return { value: admin, label: admin };
+});
 
 export function PushNotificationHistorySection() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
+  const [requestAdminFilter, setRequestAdminFilter] = useState('ALL');
   const history = useQuery({
     queryKey: [...PUSH_NOTIFICATION_HISTORY_QUERY_KEY, page],
     queryFn: ({ signal }) => getPushNotificationHistoryAPI(page, signal),
@@ -211,6 +211,14 @@ export function PushNotificationHistorySection() {
             </Select.Content>
           </Select>
         ))}
+        <SearchableSelect
+          label='요청 관리자'
+          placeholder='전체'
+          options={MOCK_REQUEST_ADMIN_OPTIONS}
+          value={requestAdminFilter}
+          onValueChange={setRequestAdminFilter}
+          inlineLabel
+        />
       </div>
       <div
         className='overflow-hidden rounded-lg border'

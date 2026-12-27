@@ -355,7 +355,6 @@ test('발송 이력의 검색어를 입력하고 필터 선택지를 고를 수 
     { label: '전체 상태', option: '일부 실패' },
     { label: '전체 발송 대상', option: '일부 회원' },
     { label: '전체 메시지 유형', option: '광고성' },
-    { label: '요청 관리자', option: 'admin10' },
   ];
 
   for (const { label, option } of filters) {
@@ -376,11 +375,6 @@ test('발송 이력의 검색어를 입력하고 필터 선택지를 고를 수 
         expect(item.querySelector('[data-slot=badge]')).toBeInTheDocument();
       }
     }
-    if (label === '요청 관리자') {
-      expect(
-        screen.getAllByRole('option', { name: /^admin\d+$/ })
-      ).toHaveLength(10);
-    }
     await user.click(screen.getByRole('option', { name: option }));
     expect(trigger).toHaveTextContent(option);
   }
@@ -388,4 +382,22 @@ test('발송 이력의 검색어를 입력하고 필터 선택지를 고를 수 
   expect(screen.getByRole('combobox', { name: '전체 상태' })).toHaveTextContent(
     '전체 상태'
   );
+
+  const adminFilter = screen.getByRole('button', { name: '요청 관리자' });
+  await user.click(adminFilter);
+  const adminDropdown = within(
+    screen.getByRole('dialog', { name: '요청 관리자 선택' })
+  );
+  expect(
+    adminDropdown.getAllByRole('button', { name: /^admin\d+$/ })
+  ).toHaveLength(10);
+  await user.type(
+    adminDropdown.getByRole('textbox', { name: '요청 관리자 목록 검색' }),
+    'admin10'
+  );
+  expect(
+    adminDropdown.queryByRole('button', { name: 'admin1' })
+  ).not.toBeInTheDocument();
+  await user.click(adminDropdown.getByRole('button', { name: 'admin10' }));
+  expect(adminFilter).toHaveTextContent('admin10');
 });
