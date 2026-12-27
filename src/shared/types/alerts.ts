@@ -20,6 +20,7 @@ export interface AlertHistoryItem {
   templateId: number;
   name: string;
   targetType: PushNotification['targetType'];
+  contentType?: 'INTERNAL' | 'AD';
   scheduledAt: string | null;
   status:
     | 'SCHEDULED'

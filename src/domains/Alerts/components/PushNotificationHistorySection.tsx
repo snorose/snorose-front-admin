@@ -41,6 +41,7 @@ const COLUMNS = [
   '상태',
   '알림명',
   '발송 대상',
+  '메시지 유형',
   '발송 시점',
   '요청 관리자',
   '요청 일시',
@@ -51,6 +52,10 @@ const TARGET_LABELS: Record<AlertHistoryItem['targetType'], string> = {
   FILTERED: '일부 회원',
   TEST: '관리자 테스트',
 };
+const CONTENT_TYPE_LABELS = {
+  INTERNAL: '정보성',
+  AD: '광고성',
+} satisfies Record<NonNullable<AlertHistoryItem['contentType']>, string>;
 const STATUS_LABELS: Record<
   AlertHistoryItem['status'],
   { label: string; tone: StatusBadgeTone }
@@ -181,6 +186,11 @@ export function PushNotificationHistorySection() {
                   </Table.Cell>
                   <Table.Cell>
                     {TARGET_LABELS[item.targetType] ?? item.targetType}
+                  </Table.Cell>
+                  <Table.Cell className='whitespace-nowrap'>
+                    {item.contentType
+                      ? (CONTENT_TYPE_LABELS[item.contentType] ?? '—')
+                      : '—'}
                   </Table.Cell>
                   <Table.Cell
                     className={

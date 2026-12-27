@@ -263,3 +263,35 @@ test('서버의 전체 건수를 표시하고 선택한 페이지의 이력을 �
     expect.any(AbortSignal)
   );
 });
+
+test('발송 이력에서 정보성, 광고성, 유형 미제공을 구분한다', async () => {
+  vi.mocked(getPushNotificationHistoryAPI).mockResolvedValue(
+    historyPage([
+      { ...reservation, id: 1, name: '정보성 안내', contentType: 'INTERNAL' },
+      { ...reservation, id: 2, name: '광고성 안내', contentType: 'AD' },
+      reservation,
+    ])
+  );
+
+  renderHistory();
+  const table = within(screen.getByRole('table'));
+  expect(
+    table.getByRole('columnheader', { name: '메시지 유형' })
+  ).toBeInTheDocument();
+  expect(
+    within(await table.findByRole('row', { name: /정보성 안내/ })).getByRole(
+      'cell',
+      { name: '정보성' }
+    )
+  ).toBeInTheDocument();
+  expect(
+    within(table.getByRole('row', { name: /광고성 안내/ })).getByRole('cell', {
+      name: '광고성',
+    })
+  ).toBeInTheDocument();
+  expect(
+    within(table.getByRole('row', { name: /예약 안내/ })).getByRole('cell', {
+      name: '—',
+    })
+  ).toBeInTheDocument();
+});
