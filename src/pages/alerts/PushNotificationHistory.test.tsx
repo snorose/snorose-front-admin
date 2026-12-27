@@ -341,3 +341,28 @@ test('요청 관리자 닉네임의 퀵 메뉴에서 회원 정보를 조회한�
   expect(within(dialog).getByText('운영리자')).toBeInTheDocument();
   expect(getUserDetailAPI).toHaveBeenCalledExactlyOnceWith('encrypted-admin');
 });
+
+test('발송 이력의 검색어를 입력하고 필터 선택지를 고를 수 있다', async () => {
+  vi.mocked(getPushNotificationHistoryAPI).mockResolvedValue(historyPage([]));
+  const user = renderHistory();
+
+  HTMLElement.prototype.scrollIntoView = () => undefined;
+  const search = screen.getByRole('searchbox', { name: '발송 이력 검색' });
+  await user.type(search, '공지');
+  expect(search).toHaveValue('공지');
+
+  const filters = [
+    { label: '전체 상태', option: '일부 실패' },
+    { label: '전체 대상', option: '일부 회원' },
+    { label: '전체 구분', option: '광고성' },
+    { label: '요청 관리자', option: '운영관리자' },
+  ];
+
+  for (const { label, option } of filters) {
+    const trigger = screen.getByRole('combobox', { name: label });
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('option', { name: option }));
+    expect(trigger).toHaveTextContent(option);
+  }
+});

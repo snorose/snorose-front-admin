@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { MoreHorizontalIcon, Pencil, XCircle } from 'lucide-react';
+import { MoreHorizontalIcon, Pencil, Search, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -23,6 +23,8 @@ import {
   Button,
   ConfirmModal,
   DropdownMenu,
+  InputGroup,
+  Select,
   Table,
 } from '@/shared/components/ui';
 import type { AlertHistoryItem, AlertHistoryPage } from '@/shared/types';
@@ -69,6 +71,26 @@ const STATUS_LABELS: Record<
   FAILED: { label: '실패', tone: 'danger' },
   PARTIAL_FAILED: { label: '일부 실패', tone: 'warning' },
 };
+
+const HISTORY_FILTERS = [
+  {
+    label: '전체 상태',
+    options: Object.entries(STATUS_LABELS).map(([value, { label }]) => [
+      value,
+      label,
+    ]),
+  },
+  { label: '전체 대상', options: Object.entries(TARGET_LABELS) },
+  { label: '전체 구분', options: Object.entries(CONTENT_TYPE_LABELS) },
+  {
+    label: '요청 관리자',
+    options: [
+      ['mock-admin-1', '운영관리자'],
+      ['mock-admin-2', '알림관리자'],
+      ['mock-admin-3', '스노로즈 운영팀'],
+    ],
+  },
+];
 
 export function PushNotificationHistorySection() {
   const queryClient = useQueryClient();
@@ -134,6 +156,40 @@ export function PushNotificationHistorySection() {
             onRefresh={() => void history.refetch()}
           />
         </div>
+      </div>
+      <div
+        role='group'
+        aria-label='발송 이력 검색 및 필터'
+        className='my-2 grid grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-4 xl:grid-cols-[minmax(12rem,2fr)_repeat(4,minmax(0,1fr))]'
+      >
+        <InputGroup className='bg-muted col-span-full border-transparent shadow-none xl:col-span-1'>
+          <InputGroup.Addon>
+            <Search aria-hidden='true' />
+          </InputGroup.Addon>
+          <InputGroup.Input
+            type='search'
+            aria-label='발송 이력 검색'
+            placeholder='알림명 검색'
+          />
+        </InputGroup>
+        {HISTORY_FILTERS.map(({ label, options }) => (
+          <Select key={label} defaultValue='all'>
+            <Select.Trigger
+              aria-label={label}
+              className='bg-muted w-full border-transparent shadow-none'
+            >
+              <Select.Value />
+            </Select.Trigger>
+            <Select.Content>
+              <Select.Item value='all'>{label}</Select.Item>
+              {options.map(([value, text]) => (
+                <Select.Item key={value} value={value}>
+                  {text}
+                </Select.Item>
+              ))}
+            </Select.Content>
+          </Select>
+        ))}
       </div>
       <div
         className='overflow-hidden rounded-lg border'
