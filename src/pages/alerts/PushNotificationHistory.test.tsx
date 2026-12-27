@@ -362,6 +362,20 @@ test('발송 이력의 검색어를 입력하고 필터 선택지를 고를 수 
     const trigger = screen.getByRole('combobox', { name: label });
     trigger.focus();
     await user.keyboard('{Enter}');
+    if (label === '전체 상태') {
+      const options = screen.getAllByRole('option');
+      expect(options.map((item) => item.textContent)).toEqual([
+        '예약',
+        '예약 취소',
+        '발송 중',
+        '성공',
+        '실패',
+        '일부 실패',
+      ]);
+      for (const item of options) {
+        expect(item.querySelector('[data-slot=badge]')).toBeInTheDocument();
+      }
+    }
     if (label === '요청 관리자') {
       expect(
         screen.getAllByRole('option', { name: /^admin\d+$/ })
@@ -370,4 +384,8 @@ test('발송 이력의 검색어를 입력하고 필터 선택지를 고를 수 
     await user.click(screen.getByRole('option', { name: option }));
     expect(trigger).toHaveTextContent(option);
   }
+  await user.click(screen.getByRole('button', { name: '상태 필터 초기화' }));
+  expect(screen.getByRole('combobox', { name: '전체 상태' })).toHaveTextContent(
+    '전체 상태'
+  );
 });

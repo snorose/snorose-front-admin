@@ -73,13 +73,6 @@ const STATUS_LABELS: Record<
 };
 
 const HISTORY_FILTERS = [
-  {
-    label: '전체 상태',
-    options: Object.entries(STATUS_LABELS).map(([value, { label }]) => [
-      value,
-      label,
-    ]),
-  },
   { label: '전체 발송 대상', options: Object.entries(TARGET_LABELS) },
   { label: '전체 메시지 유형', options: Object.entries(CONTENT_TYPE_LABELS) },
   {
@@ -94,6 +87,7 @@ const HISTORY_FILTERS = [
 export function PushNotificationHistorySection() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState('');
   const history = useQuery({
     queryKey: [...PUSH_NOTIFICATION_HISTORY_QUERY_KEY, page],
     queryFn: ({ signal }) => getPushNotificationHistoryAPI(page, signal),
@@ -171,6 +165,34 @@ export function PushNotificationHistorySection() {
             placeholder='알림명 검색'
           />
         </InputGroup>
+        <div className='flex min-w-0 items-center gap-1'>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <Select.Trigger
+              aria-label='전체 상태'
+              className='bg-muted w-full min-w-0 border-transparent shadow-none'
+            >
+              <Select.Value placeholder='전체 상태' />
+            </Select.Trigger>
+            <Select.Content>
+              {Object.entries(STATUS_LABELS).map(([value, { label, tone }]) => (
+                <Select.Item key={value} value={value}>
+                  <StatusBadge tone={tone}>{label}</StatusBadge>
+                </Select.Item>
+              ))}
+            </Select.Content>
+          </Select>
+          {statusFilter && (
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon-sm'
+              aria-label='상태 필터 초기화'
+              onClick={() => setStatusFilter('')}
+            >
+              <XCircle aria-hidden='true' />
+            </Button>
+          )}
+        </div>
         {HISTORY_FILTERS.map(({ label, options }) => (
           <Select key={label} defaultValue='all'>
             <Select.Trigger
