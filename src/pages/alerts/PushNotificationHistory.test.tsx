@@ -353,15 +353,20 @@ test('발송 이력의 검색어를 입력하고 필터 선택지를 고를 수 
 
   const filters = [
     { label: '전체 상태', option: '일부 실패' },
-    { label: '전체 대상', option: '일부 회원' },
-    { label: '전체 구분', option: '광고성' },
-    { label: '요청 관리자', option: '운영관리자' },
+    { label: '전체 발송 대상', option: '일부 회원' },
+    { label: '전체 메시지 유형', option: '광고성' },
+    { label: '요청 관리자', option: 'admin10' },
   ];
 
   for (const { label, option } of filters) {
     const trigger = screen.getByRole('combobox', { name: label });
     trigger.focus();
     await user.keyboard('{Enter}');
+    if (label === '요청 관리자') {
+      expect(
+        screen.getAllByRole('option', { name: /^admin\d+$/ })
+      ).toHaveLength(10);
+    }
     await user.click(screen.getByRole('option', { name: option }));
     expect(trigger).toHaveTextContent(option);
   }

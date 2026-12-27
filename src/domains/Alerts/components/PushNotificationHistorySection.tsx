@@ -80,15 +80,14 @@ const HISTORY_FILTERS = [
       label,
     ]),
   },
-  { label: '전체 대상', options: Object.entries(TARGET_LABELS) },
-  { label: '전체 구분', options: Object.entries(CONTENT_TYPE_LABELS) },
+  { label: '전체 발송 대상', options: Object.entries(TARGET_LABELS) },
+  { label: '전체 메시지 유형', options: Object.entries(CONTENT_TYPE_LABELS) },
   {
     label: '요청 관리자',
-    options: [
-      ['mock-admin-1', '운영관리자'],
-      ['mock-admin-2', '알림관리자'],
-      ['mock-admin-3', '스노로즈 운영팀'],
-    ],
+    options: Array.from({ length: 10 }, (_, index) => {
+      const admin = `admin${index + 1}`;
+      return [admin, admin];
+    }),
   },
 ];
 
