@@ -1,10 +1,16 @@
 import { useRef, useState } from 'react';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { MoreHorizontalIcon, Pencil, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
+  PaginationBar,
   RefreshButton,
   ResultCount,
   SectionTitle,
@@ -18,7 +24,7 @@ import {
   DropdownMenu,
   Table,
 } from '@/shared/components/ui';
-import type { AlertHistoryItem } from '@/shared/types';
+import type { AlertHistoryItem, AlertHistoryPage } from '@/shared/types';
 import { formatDateTimeToMinutes, getErrorMessage } from '@/shared/utils';
 
 import { PUSH_NOTIFICATION_HISTORY_QUERY_KEY } from '@/domains/Alerts/constants';
@@ -59,9 +65,11 @@ const STATUS_LABELS: Record<
 
 export function PushNotificationHistorySection() {
   const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
   const history = useQuery({
-    queryKey: PUSH_NOTIFICATION_HISTORY_QUERY_KEY,
-    queryFn: getPushNotificationHistoryAPI,
+    queryKey: [...PUSH_NOTIFICATION_HISTORY_QUERY_KEY, page],
+    queryFn: ({ signal }) => getPushNotificationHistoryAPI(page, signal),
+    placeholderData: keepPreviousData,
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
@@ -90,7 +98,13 @@ export function PushNotificationHistorySection() {
     },
   });
 
-  const items = history.data ?? [];
+  const firstPage = queryClient.getQueryData<AlertHistoryPage>([
+    ...PUSH_NOTIFICATION_HISTORY_QUERY_KEY,
+    1,
+  ]);
+  const totalPage = history.data?.totalPage ?? firstPage?.totalPage ?? 0;
+  const items = history.isPlaceholderData ? [] : (history.data?.data ?? []);
+  const isLoadingPage = history.isPending || history.isPlaceholderData;
 
   return (
     <section
@@ -103,13 +117,9 @@ export function PushNotificationHistorySection() {
         </SectionTitle>
         <div className='flex items-center gap-2'>
           <ResultCount
-            totalCount={history.data?.length}
+            totalCount={history.data?.totalCount}
             status={
-              history.isError
-                ? 'error'
-                : history.isPending
-                  ? 'loading'
-                  : 'ready'
+              history.isError ? 'error' : isLoadingPage ? 'loading' : 'ready'
             }
           />
           <RefreshButton
@@ -136,7 +146,7 @@ export function PushNotificationHistorySection() {
             </Table.Row>
           </Table.Header>
           <Table.Body>
-            {history.isPending && (
+            {isLoadingPage && (
               <TableStateRow state='loading' colSpan={COLUMN_COUNT} />
             )}
             {history.isError && (
@@ -149,7 +159,7 @@ export function PushNotificationHistorySection() {
                 )}
               />
             )}
-            {history.isSuccess && items.length === 0 && (
+            {history.isSuccess && !isLoadingPage && items.length === 0 && (
               <TableStateRow
                 state='empty'
                 colSpan={COLUMN_COUNT}
@@ -183,7 +193,9 @@ export function PushNotificationHistorySection() {
                       ? '즉시 발송'
                       : formatDateTimeToMinutes(item.scheduledAt)}
                   </Table.Cell>
-                  <Table.Cell>{item.adminUserId}</Table.Cell>
+                  <Table.Cell>
+                    {item.adminUserId ?? item.adminUserNickname}
+                  </Table.Cell>
                   <Table.Cell variant='date-time'>
                     {formatDateTimeToMinutes(item.createdAt)}
                   </Table.Cell>
@@ -228,6 +240,13 @@ export function PushNotificationHistorySection() {
           </Table.Body>
         </Table>
       </div>
+      {totalPage > 1 && (
+        <PaginationBar
+          currentPage={page}
+          totalPage={totalPage}
+          onPageChange={setPage}
+        />
+      )}
       {editing && (
         <PushNotificationForm
           key={editing.id}

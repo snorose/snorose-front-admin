@@ -1,6 +1,7 @@
 import { axiosInstance } from '@/shared/axios/instance';
 import type {
   AlertHistoryItem,
+  AlertHistoryPage,
   BaseResponse,
   PushNotification,
   PushNotificationRecipientCountParams,
@@ -32,17 +33,31 @@ export const postPushNotificationAPI = async (
   }
 };
 
-export const getPushNotificationHistoryAPI = async ({
-  signal,
-}: { signal?: AbortSignal } = {}): Promise<AlertHistoryItem[]> => {
-  const { data } = await axiosInstance.get<BaseResponse<AlertHistoryItem[]>>(
-    '/v1/admin/alerts',
-    { signal }
-  );
+export const getPushNotificationHistoryAPI = async (
+  page: number,
+  signal?: AbortSignal
+): Promise<AlertHistoryPage> => {
+  const { data } = await axiosInstance.get<
+    BaseResponse<AlertHistoryPage | AlertHistoryItem[]>
+  >('/v1/admin/alerts', { params: { page: page - 1 }, signal });
+
   if (!data.isSuccess) {
     throw new Error(data.message || '알림 발송 이력을 불러오지 못했어요.');
   }
-  return data.result;
+
+  const result = data.result;
+  // 페이지네이션이 배포되기 전 서버의 배열 응답도 표시한다.
+  if (Array.isArray(result)) {
+    return {
+      data: result,
+      hasNext: false,
+      totalPage: result.length > 0 ? 1 : 0,
+      totalCount: result.length,
+      currentCount: result.length,
+    };
+  }
+
+  return result;
 };
 
 export const patchPushNotificationAPI = async (
