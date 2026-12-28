@@ -31,10 +31,10 @@ const form: NoticeForm = {
 };
 
 describe('공개 게시판과 API 계약', () => {
-  test('공개 게시판 36개를 중복 없이 제공하고 모아보기·문의 게시판을 제외한다', () => {
+  test('공개 게시판 41개를 중복 없이 제공하고 모아보기·문의 게시판을 제외한다', () => {
     const ids = NOTICE_BOARD_CATALOG.map((board) => board.id);
-    expect(ids).toHaveLength(36);
-    expect(new Set(ids).size).toBe(36);
+    expect(ids).toHaveLength(41);
+    expect(new Set(ids).size).toBe(41);
     for (const id of [13, 20]) expect(ids).not.toContain(id);
     expect(getNoticeCategories('공지사항')).toEqual([
       '일반',
@@ -94,6 +94,21 @@ describe('공개 게시판과 API 계약', () => {
     [55, '공모전·스터디', '커리어', ['공모전', '스터디']],
     [56, '아르바이트', '커리어', ['구인', '잡담', '후기']],
     [57, '대학원', '커리어', ['국내 준비', '해외 준비', '대학원 생활', '기타']],
+    [44, '소모임', '로즈 라이프', []],
+    [51, '채용', '커리어', []],
+    [
+      52,
+      '취업·진로·인턴',
+      '커리어',
+      ['사기업', '공기업·공공기관', '외국계', '예체능', '전문직', '기타'],
+    ],
+    [
+      53,
+      '시험·전문직 준비',
+      '커리어',
+      ['공무원', '교직·임용', '회계·세무', '법조', '언론·고시', '기타'],
+    ],
+    [58, '퀸송이 커리어 라운지', '커리어', []],
   ] as const)(
     '신규 게시판 %s의 분류·카테고리와 작성·수정 ID를 연결한다',
     (id, name, group, categories) => {
@@ -132,7 +147,7 @@ describe('공개 게시판과 API 계약', () => {
     expect(response).toMatchObject({
       isSuccess: true,
       code: 1000,
-      result: { hasNext: true, totalPage: 4, totalCount: 39, currentCount: 10 },
+      result: { hasNext: true, totalPage: 5, totalCount: 44, currentCount: 10 },
     });
     expect(response.result.data[0]).toMatchObject({
       postId: 1082,
@@ -163,9 +178,9 @@ describe('공개 게시판과 API 계약', () => {
     expect(response.result.data[0].updatedAt).toMatch(
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/
     );
-    const lastPage = createMockNoticeListResponse(3).result;
+    const lastPage = createMockNoticeListResponse(4).result;
     expect(lastPage.hasNext).toBe(false);
-    expect(lastPage.currentCount).toBe(9);
+    expect(lastPage.currentCount).toBe(4);
     expect(lastPage.data.at(-1)?.status).toBe('PRIVATE');
   });
 
