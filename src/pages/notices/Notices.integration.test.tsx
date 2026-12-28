@@ -630,7 +630,7 @@ describe('공지 조회와 작성 흐름', () => {
     await openAuthor();
     expect(
       screen.getAllByRole('menuitem').map((item) => item.textContent)
-    ).toEqual(['회원 정보', '작성한 공지글']);
+    ).toEqual(['회원 정보', '작성한 공지글', '아이디 복사']);
     expect(
       screen.queryByRole('menuitem', { name: '제재하기' })
     ).not.toBeInTheDocument();
