@@ -216,7 +216,7 @@ test('썸네일 API는 업로드 이후 유저단과 같은 경로로 요청한�
 });
 
 test('검색용 전체 공지는 totalPage 범위에서 조회하고 페이지의 순서를 유지한다', async () => {
-  const responses = [0, 1, 2, 3].map((page) =>
+  const responses = [0, 1, 2, 3, 4].map((page) =>
     createMockNoticeListResponse(page)
   );
   for (const response of responses)
@@ -230,7 +230,7 @@ test('검색용 전체 공지는 totalPage 범위에서 조회하고 페이지�
       .mock.calls.map(
         ([, config]) => (config?.params as { page: number } | undefined)?.page
       )
-  ).toEqual([0, 1, 2, 3]);
+  ).toEqual([0, 1, 2, 3, 4]);
 });
 
 test('hasNext가 계속 true여도 totalCount 48·totalPage 5 이후에는 호출하지 않는다', async () => {
