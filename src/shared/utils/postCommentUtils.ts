@@ -76,7 +76,7 @@ export const BOARD_KEYS: Record<number, string> = {
   55: 'contest-study',
   56: 'part-time-job',
   57: 'graduate-school',
-  58: 'alumini-career',
+  58: 'alumni-career',
   60: 'student-council',
   61: 'graduation-preparation',
   62: 'finance-audit',
