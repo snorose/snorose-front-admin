@@ -83,12 +83,7 @@ export interface AdminPostBulkDeleteRequest {
   memo: string;
 }
 
-export interface AdminPostBulkDeleteResult {
-  requestedCount: number;
-  deletedCount: number;
-  deletedPostIds: number[];
-  notDeletedPosts: number[];
-}
+export type AdminPostBulkDeleteResult = AdminPostBulkUpdateResult;
 
 export interface PostSearchParams {
   encryptedUserId?: string;
