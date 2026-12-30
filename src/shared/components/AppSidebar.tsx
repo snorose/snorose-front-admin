@@ -1,12 +1,13 @@
 import { NavLink, useLocation } from 'react-router-dom';
 
-import { NavUser } from '@/shared/components';
 import { Badge, Sidebar } from '@/shared/components/ui';
 import { SIDEBAR_MENUS } from '@/shared/constants';
 import { useReleaseVersion } from '@/shared/hooks';
 import { cn } from '@/shared/lib';
 
 import { snoroseLogo } from '@/assets';
+
+import { NavUser } from './NavUser';
 
 const sidebarMenuSubButtonClassName = cn(
   'hover:bg-blue-50 hover:!text-current',

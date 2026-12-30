@@ -11,9 +11,9 @@ import {
   Label,
 } from '@/shared/components/ui';
 
-import { MarkdownPreview } from '@/domains/Operation/components';
 import type { PopupContent } from '@/domains/Operation/types';
 
+import { MarkdownPreview } from './MarkdownPreview';
 import { PopupContentEditor } from './PopupContentEditor';
 
 type PopupEditorMode = 'create' | 'edit';

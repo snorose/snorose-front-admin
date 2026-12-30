@@ -10,7 +10,6 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { ExamReviewPostInfoSection } from '@/domains/Reviews/components';
 import type {
   ExamReview,
   ExamReviewDetailResult,
@@ -24,6 +23,7 @@ import {
 } from '@/apis/reviews';
 
 import { ExamDetailSection } from './ExamDetailSection';
+import { ExamReviewPostInfoSection } from './ExamReviewPostInfoSection';
 
 vi.mock('@/apis/reviews', () => ({
   deleteExamReview: vi.fn(),
@@ -41,8 +41,11 @@ vi.mock('sonner', () => ({
   },
 }));
 
-vi.mock('@/domains/Reviews/components', () => ({
+vi.mock('./ExamReviewCommentSection', () => ({
   ExamReviewCommentSection: () => <div>댓글 목록</div>,
+}));
+
+vi.mock('./ExamReviewDetailInfoSection', () => ({
   ExamReviewDetailInfoSection: ({
     formData,
     setFormData,
@@ -75,6 +78,9 @@ vi.mock('@/domains/Reviews/components', () => ({
       </button>
     </div>
   ),
+}));
+
+vi.mock('./ExamReviewFileNameModal', () => ({
   ExamReviewFileNameModal: ({
     currentFileName,
     onApply,
@@ -96,13 +102,22 @@ vi.mock('@/domains/Reviews/components', () => ({
       </button>
     </div>
   ),
+}));
+
+vi.mock('./ExamReviewLogSection', () => ({
   ExamReviewLogSection: () => <div>관리 이력 내용</div>,
+}));
+
+vi.mock('./ExamReviewPostInfoSection', () => ({
   ExamReviewPostInfoSection: vi.fn(({ author }: { author: string }) => (
     <div>
       게시글 및 작성자 정보 내용
       <output aria-label='작성자 닉네임'>{author}</output>
     </div>
   )),
+}));
+
+vi.mock('./ExamReviewUpdateConfirmModal', () => ({
   ExamReviewUpdateConfirmModal: ({
     isOpen,
     onConfirm,

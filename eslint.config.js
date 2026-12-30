@@ -6,6 +6,8 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+import { importBoundariesPlugin } from './eslint-rules/import-boundaries.js';
+
 export default defineConfig([
   globalIgnores(['dist']),
   {
@@ -27,6 +29,24 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: {
+      snorose: importBoundariesPlugin,
+    },
+    rules: {
+      'snorose/no-self-barrel-import': 'error',
+      'snorose/no-domain-root-import': 'error',
+    },
+  },
+  {
+    files: ['eslint-rules/**/*.js', 'scripts/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: globals.node,
+    },
+  },
+  {
     plugins: {
       'simple-import-sort': simpleImportSort,
     },
@@ -36,7 +56,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['playwright.config.ts', 'e2e/**/*.ts'],
+    files: ['playwright.config.ts', 'e2e/**/*.ts', 'eslint-rules/**/*.test.ts'],
     languageOptions: {
       globals: globals.node,
     },

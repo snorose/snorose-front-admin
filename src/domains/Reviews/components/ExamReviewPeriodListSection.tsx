@@ -11,10 +11,8 @@ import { Button, DropdownMenu, Skeleton, Table } from '@/shared/components/ui';
 import type { ExamReviewPeriod } from '@/shared/types';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
-import {
-  ExamReviewPeriodDeleteConfirmModal,
-  ExamReviewPeriodUpdateConfirmModal,
-} from '@/domains/Reviews/components';
+import { ExamReviewPeriodDeleteConfirmModal } from './ExamReviewPeriodDeleteConfirmModal';
+import { ExamReviewPeriodUpdateConfirmModal } from './ExamReviewPeriodUpdateConfirmModal';
 
 export function ExamReviewPeriodListSection({
   examReviewPeriods,
