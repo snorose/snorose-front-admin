@@ -6,6 +6,10 @@ on:
       - main
       - dev
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # minor 버전 증가·태그·릴리즈 노트 생성 검증
   release-check:
@@ -29,6 +33,8 @@ jobs:
   type-check:
     name: 🔍 TypeScript Check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -45,7 +51,51 @@ jobs:
       - name: Run Type Check
         run: npx tsc -b
 
-  # 2. 번들 사이즈 검사 (Bundle Size Check) Job
+  # 2. 린트 검사 (ESLint Check) Job
+  lint:
+    name: 🧹 ESLint Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+  # 3. 단위 테스트 (Unit Test) Job
+  unit-test:
+    name: 🧪 Unit Test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Unit Tests
+        run: npm run test:run
+
+  # 4. 번들 사이즈 검사 (Bundle Size Check) Job
   bundle-size:
     name: 📦 Bundle Size Check
     needs: type-check
