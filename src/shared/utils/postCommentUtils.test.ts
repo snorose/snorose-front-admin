@@ -12,7 +12,7 @@ test.each([
   [51, '채용', 'recruiting'],
   [52, '취업·진로·인턴', 'job-seeking'],
   [53, '시험·전문직 준비', 'exam-prep'],
-  [58, '퀸송이 커리어 라운지', 'alumini-career'],
+  [58, '퀸송이 커리어 라운지', 'alumni-career'],
 ])('게시판 ID %i를 필터와 원문 링크에 사용한다', (id, name, key) => {
   expect(BOARD_OPTIONS).toContainEqual({ value: id, label: name });
   expect(getBoardKey(id)).toBe(key);

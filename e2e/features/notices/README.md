@@ -22,6 +22,9 @@ E2E_NOTICE_CREATE=1 E2E_NOTICE_PUBLISH=1 npx playwright test e2e/features/notice
 # 수정·예약 변경·공개/비공개 전환
 E2E_NOTICE_CREATE=1 E2E_NOTICE_PUBLISH=1 E2E_NOTICE_UPDATE=1 npx playwright test e2e/features/notices/notices.update.write.spec.ts --project=dev-write --grep TC-ADM-NOTICE-011
 
+# 신규 5개 게시판: 임시저장·수정·유저단 게시·비공개 정리
+E2E_NOTICE_CREATE=1 E2E_NOTICE_PUBLISH=1 E2E_NOTICE_UPDATE=1 npx playwright test e2e/features/notices/notices.update.write.spec.ts --project=dev-write --grep TC-ADM-NOTICE-016
+
 # 전체 TC 수집만 확인: 서버 데이터 변경 없음
 npx playwright test e2e/features/notices --project=dev-read --project=dev-write --list
 ```
@@ -42,8 +45,8 @@ E2E_USER_APP_URL=http://localhost:3001 npx playwright test e2e/features/notices/
 
 - `.env.e2e.local`의 dev 어드민 계정을 사용합니다. 별도 고정 공지 ID는 필요하지 않습니다.
 - 조회 TC 일부는 서로 다른 수정일·작성자·NEW 공지가 있는 dev 데이터를 요구합니다. 필요한 데이터가 없으면 해당 TC를 생략합니다.
-- 작성·수정 TC는 실행마다 `[E2E:NOTICE:...]` 제목의 QA 공지를 새로 만듭니다. TC-005~007·011~012는 실제 공개 또는 예약 공개를 동반하므로 전용 QA 계정을 사용합니다.
-- `E2E_NOTICE_CREATE=1`이 없으면 작성 TC를 생략합니다. TC-005~007은 `E2E_NOTICE_PUBLISH=1`, TC-011~012는 `E2E_NOTICE_UPDATE=1`도 필요합니다.
+- 작성·수정 TC는 실행마다 `[E2E:NOTICE:...]` 제목의 QA 공지를 새로 만듭니다. TC-005~007·011~012·016은 실제 공개 또는 예약 공개를 동반하므로 전용 QA 계정을 사용합니다.
+- `E2E_NOTICE_CREATE=1`이 없으면 작성 TC를 생략합니다. TC-005~007은 `E2E_NOTICE_PUBLISH=1`, TC-011~012·016은 `E2E_NOTICE_UPDATE=1`도 필요합니다.
 - 일반 개발 서버는 5173을 유지합니다. 5173에서 첨부를 수동 검증하려면 S3 CORS에 해당 Origin의 PUT 업로드가 허용되어야 합니다.
 
 ## 테스트 케이스
@@ -65,6 +68,7 @@ E2E_USER_APP_URL=http://localhost:3001 npx playwright test e2e/features/notices/
 | TC-ADM-NOTICE-013 | fixture 기반 유저 앱 서식·해시태그·이미지의 데스크톱/모바일 표시              |
 | TC-ADM-NOTICE-014 | 추가 오픈 게시판의 필터·조회 건수·작성 화면 선택·카테고리 숨김                |
 | TC-ADM-NOTICE-015 | 유저단 첨부 확장자·이미지 크기 제한·오류 토스트·정상 PNG 선택                 |
+| TC-ADM-NOTICE-016 | 신규 5개 게시판의 카테고리 미선택 저장·수정·게시·유저단 조회·비공개 정리      |
 
 예약·썸네일은 비동기로 처리되어 일부 변경 TC는 수 분이 걸릴 수 있습니다. 동영상 fixture는 [파일 설명](./fixtures/README.md)을 참고합니다.
 
@@ -72,7 +76,7 @@ E2E_USER_APP_URL=http://localhost:3001 npx playwright test e2e/features/notices/
 
 - 조회 TC와 fixture 전용 TC-013은 서버 데이터를 변경하지 않습니다.
 - 생성한 공지 ID와 고유 제목은 HTML 리포트의 `created-notice.json`에 기록합니다. 응답 유실로 ID를 확인하지 못하면 고유 제목으로 등록 여부를 확인합니다.
-- TC-011~012는 종료 시 해당 실행에서 생성한 QA 공지를 비공개로 전환합니다. 기존 공지는 수정하지 않습니다.
+- TC-011~012·016은 종료 시 해당 실행에서 생성한 QA 공지를 비공개로 전환합니다. 기존 공지는 수정하지 않습니다.
 - **공지 삭제 API가 없어 생성한 글은 자동 삭제되지 않습니다.** TC-004~007의 생성 데이터와 비공개 처리한 QA 글은 리포트의 ID를 기준으로 백엔드에서 정리합니다.
 - 실패·강제 종료 시 공개 글이나 예약이 남을 수 있으므로 생성 기록과 목록을 확인합니다. 생성 TC는 자동 재시도하지 않습니다.
 

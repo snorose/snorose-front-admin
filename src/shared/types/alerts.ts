@@ -20,6 +20,7 @@ export interface AlertHistoryItem {
   templateId: number;
   name: string;
   targetType: PushNotification['targetType'];
+  contentType?: 'INTERNAL' | 'AD';
   scheduledAt: string | null;
   status:
     | 'SCHEDULED'
@@ -28,8 +29,17 @@ export interface AlertHistoryItem {
     | 'SUCCEEDED'
     | 'FAILED'
     | 'PARTIAL_FAILED';
-  adminUserId: string;
+  adminUserId?: string;
+  adminUserNickname?: string;
   createdAt: string;
+}
+
+export interface AlertHistoryPage {
+  data: AlertHistoryItem[];
+  hasNext: boolean;
+  totalPage: number;
+  totalCount: number;
+  currentCount: number;
 }
 
 export type PushNotificationRecipientCountParams = Pick<

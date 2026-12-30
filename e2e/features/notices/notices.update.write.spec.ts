@@ -14,6 +14,91 @@ test.skip(
   '수정 QA는 CREATE·PUBLISH·UPDATE 플래그를 모두 지정할 때만 실행합니다.'
 );
 
+for (const [boardId, boardName, group, category] of [
+  [53, '시험·전문직 준비', '커리어', '공무원'],
+  [52, '취업·진로·인턴', '커리어', '사기업'],
+  [51, '채용', '커리어', null],
+  [58, '퀸송이 커리어 라운지', '커리어', null],
+  [44, '소모임', '로즈 라이프', null],
+] as const) {
+  test(`TC-ADM-NOTICE-016 ${boardName} 공지를 카테고리 없이 저장하고 수정·게시한다`, async ({
+    page,
+    noticeEditor,
+    noticeApi,
+    noticeQa,
+  }, testInfo) => {
+    test.setTimeout(90_000);
+    let postId: number | undefined;
+    try {
+      await noticeEditor.open(noticeQa.title);
+      const selection = page.getByRole('group', { name: /게시판 선택/ });
+      await selection.getByRole('button', { name: group, exact: true }).click();
+      await selection
+        .getByRole('button', { name: boardName, exact: true })
+        .click();
+      postId = (await noticeEditor.save('draft')).postId;
+      expect(noticeEditor.writes[0]).toMatchObject({ boardId, isDraft: true });
+      expect(noticeEditor.writes[0]).not.toHaveProperty('category');
+      expect(await noticeApi.find(postId)).toMatchObject({
+        boardId,
+        status: 'DRAFT',
+      });
+
+      await page.goto(`/notices/general/${postId}/edit`);
+      await expect(
+        selection.getByRole('button', { name: boardName, exact: true })
+      ).toHaveAttribute('aria-pressed', 'true');
+      if (category)
+        await page
+          .getByRole('group', { name: '카테고리', exact: true })
+          .getByRole('button', { name: category, exact: true })
+          .click();
+      await page.getByRole('button', { name: '게시', exact: true }).click();
+      const saved = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'PATCH' &&
+          new URL(response.url()).pathname === `/v1/admin/notices/${postId}`
+      );
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: '저장', exact: true })
+        .click();
+      const response = await saved;
+      expect(response.status()).toBe(200);
+      expect(response.request().postDataJSON()).toEqual({
+        isVisible: true,
+        ...(category ? { category } : {}),
+      });
+      await expect(page).toHaveURL(/\/notices\/general$/);
+      expect(await noticeApi.find(postId)).toMatchObject({
+        boardId,
+        status: 'PUBLISHED',
+      });
+      expect(await noticeApi.detail(postId, boardId)).toMatchObject({
+        postId,
+        title: noticeQa.title,
+        isNotice: true,
+        ...(category ? { category } : {}),
+      });
+      expect(await noticeApi.userNotices(boardId)).toEqual(
+        expect.arrayContaining([expect.objectContaining({ postId })])
+      );
+    } finally {
+      if (postId !== undefined) {
+        await noticeApi.ensureQaHidden(postId, noticeQa.title);
+        await testInfo.attach('new-board-notice.json', {
+          body: JSON.stringify({
+            boardId,
+            postId,
+            finalStatus: (await noticeApi.find(postId))?.status,
+          }),
+          contentType: 'application/json',
+        });
+      }
+    }
+  });
+}
+
 test('TC-ADM-NOTICE-011 실제 수정·예약·공개 전환에서 기존 첨부와 예약을 보존한다', async ({
   page,
   noticeEditor,

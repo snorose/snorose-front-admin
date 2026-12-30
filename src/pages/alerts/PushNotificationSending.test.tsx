@@ -12,6 +12,8 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
+import type { AlertHistoryPage } from '@/shared/types';
+
 import {
   getPushNotificationHistoryAPI,
   getPushNotificationRecipientCountAPI,
@@ -32,7 +34,13 @@ function renderPage() {
 }
 
 vi.mock('@/apis', () => ({
-  getPushNotificationHistoryAPI: vi.fn().mockResolvedValue([]),
+  getPushNotificationHistoryAPI: vi.fn().mockResolvedValue({
+    data: [],
+    hasNext: false,
+    totalPage: 0,
+    totalCount: 0,
+    currentCount: 0,
+  } satisfies AlertHistoryPage),
   getPushNotificationRecipientCountAPI: vi.fn(),
   postPushNotificationAPI: vi.fn(),
 }));
@@ -98,6 +106,24 @@ async function prepareScheduledNotification() {
 
 test('예약 조건을 확인 모달에 표시하고 확인 후 API로 전송한다', async () => {
   const user = await prepareScheduledNotification();
+  vi.mocked(getPushNotificationHistoryAPI).mockResolvedValueOnce({
+    data: [
+      {
+        id: 1,
+        templateId: 1,
+        name: '예약 안내',
+        targetType: 'FILTERED',
+        contentType: 'AD',
+        scheduledAt: '2099-01-01T09:30:00',
+        status: 'SCHEDULED',
+        createdAt: '2026-12-27T10:00:00',
+      },
+    ],
+    hasNext: false,
+    totalPage: 1,
+    totalCount: 1,
+    currentCount: 1,
+  });
   expect(screen.getByText('2099-01-01 09:30 (서울 시간)')).toBeInTheDocument();
   expect(screen.getByText('일부 회원 (전공: 수학)')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: '예약 발송' }));
@@ -107,6 +133,9 @@ test('예약 조건을 확인 모달에 표시하고 확인 후 API로 전송한
   await waitFor(() =>
     expect(getPushNotificationHistoryAPI).toHaveBeenCalledTimes(2)
   );
+  expect(
+    await screen.findByRole('row', { name: /예약 안내.*광고성/ })
+  ).toBeInTheDocument();
   expect(postPushNotificationAPI).toHaveBeenCalledExactlyOnceWith({
     name: '예약 안내',
     title: '공지',

@@ -3,10 +3,13 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { axiosInstance } from '@/shared/axios/instance';
 import type { PushNotification } from '@/shared/types';
 
-import { postPushNotificationAPI } from './alerts';
+import {
+  getPushNotificationHistoryAPI,
+  postPushNotificationAPI,
+} from './alerts';
 
 vi.mock('@/shared/axios/instance', () => ({
-  axiosInstance: { post: vi.fn() },
+  axiosInstance: { get: vi.fn(), post: vi.fn() },
 }));
 
 const request: PushNotification = {
@@ -66,4 +69,29 @@ test('HTTP 오류는 서버 메시지와 함께 호출자에게 전달한다', a
   };
   vi.mocked(axiosInstance.post).mockRejectedValue(error);
   await expect(postPushNotificationAPI(request)).rejects.toBe(error);
+});
+
+test('발송 이력 요청에서 화면 페이지 번호를 서버의 0 기반 번호로 변환한다', async () => {
+  const result = {
+    hasNext: false,
+    totalPage: 2,
+    totalCount: 11,
+    currentCount: 1,
+    data: [],
+  };
+  vi.mocked(axiosInstance.get).mockResolvedValue({
+    data: { isSuccess: true, result },
+  });
+  const { signal } = new AbortController();
+
+  await expect(getPushNotificationHistoryAPI(2, signal)).resolves.toEqual(
+    result
+  );
+  expect(axiosInstance.get).toHaveBeenCalledExactlyOnceWith(
+    '/v1/admin/alerts',
+    {
+      params: { page: 1 },
+      signal,
+    }
+  );
 });

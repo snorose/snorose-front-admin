@@ -98,7 +98,7 @@ export const bulkDeletePosts = async (
 ): Promise<AdminPostBulkDeleteResult> => {
   const response = await axiosInstance.delete<
     BaseResponse<AdminPostBulkDeleteResult>
-  >('/v1/admin/posts', {
+  >('/v2/admin/posts', {
     data: { postIds, memo },
   });
   return response.data.result;

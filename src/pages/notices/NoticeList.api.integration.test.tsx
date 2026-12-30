@@ -680,7 +680,7 @@ describe('실제 목록 조회 경로', () => {
     await user.click(screen.getAllByRole('button', { name: '운영리자' })[0]);
     expect(
       screen.getAllByRole('menuitem').map((item) => item.textContent)
-    ).toEqual(['회원 정보', '작성한 공지글']);
+    ).toEqual(['회원 정보', '작성한 공지글', '아이디 복사']);
     await user.click(screen.getByRole('menuitem', { name: '회원 정보' }));
     const dialog = await screen.findByRole('dialog', { name: '회원 정보' });
     expect(dialog).toHaveTextContent('운영자');
@@ -1063,7 +1063,7 @@ describe('실제 목록 조회 경로', () => {
     expect(screen.getByText('11', { selector: 'span' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '검색 조건 초기화' }));
     await user.click(screen.getAllByRole('button', { name: '운영리자' })[0]);
-    expect(screen.getAllByRole('menuitem')).toHaveLength(2);
+    expect(screen.getAllByRole('menuitem')).toHaveLength(3);
     await user.click(screen.getByRole('menuitem', { name: '작성한 공지글' }));
     expect(screen.getByLabelText('작성자 검색 (닉네임)')).toHaveValue(
       '운영리자'

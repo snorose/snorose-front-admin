@@ -63,10 +63,25 @@ test('TC-ADM-NOTICE-014 추가 오픈 게시판을 필터와 작성 화면에서
 }) => {
   const items = await new NoticesApi(context).all();
   const boards = [
-    [25, '홍보게시판', '커뮤니티'],
-    [70, '동아리 이모저모', '캠퍼스'],
-    [1015, '리빙·소품', '문화생활'],
-    [1016, '여성학', '문화생활'],
+    [25, '홍보게시판', '커뮤니티', []],
+    [70, '동아리 이모저모', '캠퍼스', []],
+    [1015, '리빙·소품', '문화생활', []],
+    [1016, '여성학', '문화생활', []],
+    [
+      53,
+      '시험·전문직 준비',
+      '커리어',
+      ['공무원', '교직·임용', '회계·세무', '법조', '언론·고시', '기타'],
+    ],
+    [
+      52,
+      '취업·진로·인턴',
+      '커리어',
+      ['사기업', '공기업·공공기관', '외국계', '예체능', '전문직', '기타'],
+    ],
+    [51, '채용', '커리어', []],
+    [58, '퀸송이 커리어 라운지', '커리어', []],
+    [44, '소모임', '로즈 라이프', []],
   ] as const;
   const writes: string[] = [];
   page.on('request', (request) => {
@@ -112,15 +127,32 @@ test('TC-ADM-NOTICE-014 추가 오픈 게시판을 필터와 작성 화면에서
     .getByRole('group', { name: '카테고리', exact: true })
     .getByRole('button', { name: '회계', exact: true })
     .click();
-  for (const [, name, group] of boards) {
+  for (const [, name, group, categories] of boards) {
     await selection.getByRole('button', { name: group, exact: true }).click();
     await selection.getByRole('button', { name, exact: true }).click();
     await expect(
       selection.getByRole('button', { name, exact: true })
     ).toHaveAttribute('aria-pressed', 'true');
+    const categoryGroup = page.getByRole('group', {
+      name: '카테고리',
+      exact: true,
+    });
+    if (categories.length === 0) {
+      await expect(categoryGroup).toHaveCount(0);
+      continue;
+    }
+    await expect(categoryGroup.getByRole('button')).toHaveText([...categories]);
     await expect(
-      page.getByRole('group', { name: '카테고리', exact: true })
+      categoryGroup.locator('button[aria-pressed="true"]')
     ).toHaveCount(0);
+    const firstCategory = categoryGroup.getByRole('button', {
+      name: categories[0],
+      exact: true,
+    });
+    await firstCategory.click();
+    await expect(firstCategory).toHaveAttribute('aria-pressed', 'true');
+    await firstCategory.click();
+    await expect(firstCategory).toHaveAttribute('aria-pressed', 'false');
   }
   expect(writes).toEqual([]);
 });

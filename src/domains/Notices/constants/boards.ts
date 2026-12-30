@@ -1,10 +1,10 @@
 import { BOARD_NAMES } from '@/shared/utils';
 
 /**
- * snorose-front 공개 게시판 스냅샷 (2026-12-12).
+ * snorose-front 공개 게시판 스냅샷 (2026-12-28).
  * 출처: shared/lib/board-registry.ts, shared/constant/board.js,
  * shared/constant/board-config.ts, shared/lib/new-board.ts.
- * new-board 대상: 55·56·57·1017·1018을 포함합니다.
+ * new-board 대상: 44·51·52·53·58을 포함합니다.
  * 베숙트는 모아보기이며 NOTICE 미지원, 문의·신고는 별도 기능이므로 제외.
  * 공지사항·이벤트는 각각 표시하고, 게시판별 카테고리는 선택 사항으로 사용합니다.
  */
@@ -64,6 +64,7 @@ const NOTICE_BOARD_CONFIG = [
     group: '로즈 라이프',
     categories: ['명재관', '외부기숙사', '자취'],
   },
+  { id: 44, group: '로즈 라이프', categories: [] },
   {
     id: 1001,
     group: '문화생활',
@@ -134,6 +135,32 @@ const NOTICE_BOARD_CONFIG = [
     group: '커리어',
     categories: ['국내 준비', '해외 준비', '대학원 생활', '기타'],
   },
+  {
+    id: 53,
+    group: '커리어',
+    categories: [
+      '공무원',
+      '교직·임용',
+      '회계·세무',
+      '법조',
+      '언론·고시',
+      '기타',
+    ],
+  },
+  {
+    id: 52,
+    group: '커리어',
+    categories: [
+      '사기업',
+      '공기업·공공기관',
+      '외국계',
+      '예체능',
+      '전문직',
+      '기타',
+    ],
+  },
+  { id: 51, group: '커리어', categories: [] },
+  { id: 58, group: '커리어', categories: [] },
   {
     id: 70,
     group: '캠퍼스',
