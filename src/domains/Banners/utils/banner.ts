@@ -37,7 +37,8 @@ export function getBannerStatus(
 
   if (!banner.isIndefinite && banner.endAt) {
     const endDate = parseBannerDateTime(banner.endAt);
-    if (now > endDate) return 'ended';
+    // 종료 처리 시 클릭 시각을 endAt으로 기록하므로 같은 시각부터 종료로 본다.
+    if (now >= endDate) return 'ended';
   }
 
   return 'active';

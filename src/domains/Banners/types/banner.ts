@@ -1,5 +1,7 @@
 export type BannerStatus = 'active' | 'reserved' | 'ended' | 'cancelled';
 
+export type BannerActionType = 'end' | 'cancel' | 'delete';
+
 export interface BannerItem {
   id: number;
   title: string;
@@ -14,4 +16,9 @@ export interface BannerItem {
   cancelledAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface BannerActionTarget {
+  type: BannerActionType;
+  banner: BannerItem;
 }
