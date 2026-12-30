@@ -1,8 +1,6 @@
 import type { PopupContent } from '@/domains/Operation/types';
-import {
-  extractMarkdownUrls,
-  isAllowedMarkdownUrl,
-} from '@/domains/Operation/utils';
+
+import { extractMarkdownUrls, isAllowedMarkdownUrl } from './markdown';
 
 const ALLOWED_POPUP_IMAGE_EXTENSIONS = new Set(['jpeg', 'jpg', 'png', 'webp']);
 

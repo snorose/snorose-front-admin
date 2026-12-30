@@ -11,10 +11,8 @@ import { Button, DropdownMenu, Skeleton, Table } from '@/shared/components/ui';
 import type { PointFreeze } from '@/shared/types';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
-import {
-  PointFreezeDeleteConfirmModal,
-  PointFreezeUpdateConfirmModal,
-} from '@/domains/Points/components';
+import { PointFreezeDeleteConfirmModal } from './PointFreezeDeleteConfirmModal';
+import { PointFreezeUpdateConfirmModal } from './PointFreezeUpdateConfirmModal';
 
 export function PointFreezeListSection({
   pointFreezes,

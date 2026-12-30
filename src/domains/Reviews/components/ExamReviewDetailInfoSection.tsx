@@ -8,16 +8,15 @@ import {
   SEMESTER_LIST,
 } from '@/shared/constants';
 
-import {
-  ExamConfirmStatusBadge,
-  ExamDiscussionStatusBadge,
-  ExamReviewProcessStatusBadge,
-} from '@/domains/Reviews/components';
 import type {
   ExamReviewProcessStatus,
   LectureType,
 } from '@/domains/Reviews/types';
 import { convertLectureTypeToString } from '@/domains/Reviews/utils';
+
+import { ExamConfirmStatusBadge } from './ExamConfirmStatusBadge';
+import { ExamDiscussionStatusBadge } from './ExamDiscussionStatusBadge';
+import { ExamReviewProcessStatusBadge } from './ExamReviewProcessStatusBadge';
 
 export interface ExamReviewDetailInfoSectionFormData {
   isConfirmed: boolean;

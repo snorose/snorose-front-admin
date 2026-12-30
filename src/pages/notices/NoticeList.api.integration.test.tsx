@@ -35,7 +35,7 @@ import { axiosInstance } from '@/shared/axios/instance';
 import { AuthContext } from '@/shared/contexts';
 import type { AuthContextType } from '@/shared/types';
 
-import { NoticesProvider } from '@/domains/Notices';
+import { NoticesProvider } from '@/domains/Notices/contexts';
 import type {
   AdminCreateNoticeRequest,
   AdminNoticeListItem,

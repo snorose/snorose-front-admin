@@ -18,20 +18,21 @@ import { useStableTotalCount, useStableTotalPage } from '@/shared/hooks';
 import { cn } from '@/shared/lib';
 import { clampOneBasedPage } from '@/shared/utils';
 
-import {
-  ExamConfirmStatusBadge,
-  ExamDiscussionStatusBadge,
-  ExamReviewProcessStatusBadge,
-  ExamTableEmpty,
-  ExamTableEmptyRows,
-  ExamTableSkeleton,
-} from '@/domains/Reviews/components';
 import { useExamReviews } from '@/domains/Reviews/hooks';
 import type {
   ExamReview,
   ExamReviewSearchParams,
 } from '@/domains/Reviews/types';
 import { getExamReviewProcessStatusLabel } from '@/domains/Reviews/utils';
+
+import { ExamConfirmStatusBadge } from './ExamConfirmStatusBadge';
+import { ExamDiscussionStatusBadge } from './ExamDiscussionStatusBadge';
+import { ExamReviewProcessStatusBadge } from './ExamReviewProcessStatusBadge';
+import {
+  ExamTableEmpty,
+  ExamTableEmptyRows,
+  ExamTableSkeleton,
+} from './ExamTableFallback';
 
 // 페이지네이션 설정
 const ITEMS_PER_PAGE = 10;

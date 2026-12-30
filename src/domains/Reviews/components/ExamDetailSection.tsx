@@ -8,14 +8,6 @@ import { MemberInfoPopover, OriginalPostButton } from '@/shared/components';
 import { Button, Card, Skeleton, Tabs } from '@/shared/components/ui';
 import { formatDateTimeToMinutes } from '@/shared/utils';
 
-import {
-  ExamReviewCommentSection,
-  ExamReviewDetailInfoSection,
-  ExamReviewFileNameModal,
-  ExamReviewLogSection,
-  ExamReviewPostInfoSection,
-  ExamReviewUpdateConfirmModal,
-} from '@/domains/Reviews/components';
 import type {
   ExamReview,
   ExamReviewDetailResult,
@@ -41,7 +33,13 @@ import {
   updateExamReview,
 } from '@/apis/reviews';
 
+import { ExamReviewCommentSection } from './ExamReviewCommentSection';
+import { ExamReviewDetailInfoSection } from './ExamReviewDetailInfoSection';
+import { ExamReviewFileNameModal } from './ExamReviewFileNameModal';
+import { ExamReviewLogSection } from './ExamReviewLogSection';
+import { ExamReviewPostInfoSection } from './ExamReviewPostInfoSection';
 import { ExamReviewReasonModal } from './ExamReviewReasonModal';
+import { ExamReviewUpdateConfirmModal } from './ExamReviewUpdateConfirmModal';
 import type { ExamReviewUpdateChange } from './ExamReviewUpdateConfirmModal';
 
 interface ExamDetailSectionProps {

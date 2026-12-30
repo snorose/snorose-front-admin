@@ -13,7 +13,7 @@ import { Sidebar, Toaster } from '@/shared/components/ui';
 import { PATHS } from '@/shared/constants';
 import { AuthProvider } from '@/shared/contexts';
 
-import { NoticesProvider } from '@/domains/Notices';
+import { NoticesProvider } from '@/domains/Notices/contexts';
 
 import FaqManagementPage from '@/pages/faqs/FaqManagementPage';
 import GeneralNoticePage from '@/pages/notices/GeneralNoticePage';
