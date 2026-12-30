@@ -131,15 +131,21 @@ export function usePostTableState({
       { ids: selectedIds, memo, deleteCommentsAlso },
       {
         onSuccess: (res) => {
-          const deletedCount = res?.deletedCount ?? selectedIds.length;
-          if (res.notDeletedPosts.length > 0)
+          if (res.succeededCount === 0) {
+            toast.error('선택한 게시글을 삭제하지 못했습니다.');
+            return;
+          }
+
+          if (res.failedPosts.length > 0) {
             toast.warning(
-              `${deletedCount}개 삭제 완료, ${res.notDeletedPosts.length}개 실패했습니다.`
+              `${res.succeededCount}개 삭제 완료, ${res.failedPosts.length}개 실패했습니다.`
             );
-          else toast.success(`${deletedCount}개의 게시글이 삭제되었습니다.`);
-          setSelectedIds((prev) =>
-            prev.filter((id) => !res.deletedPostIds.includes(id))
-          );
+          } else {
+            toast.success(`${res.succeededCount}개의 게시글이 삭제되었습니다.`);
+          }
+
+          const succeededIds = new Set(res.succeededPostIds);
+          setSelectedIds((prev) => prev.filter((id) => !succeededIds.has(id)));
           setIsDeleteModalOpen(false);
         },
         onError: () => toast.error('게시글 일괄 삭제 중 오류가 발생했습니다.'),
