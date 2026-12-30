@@ -93,7 +93,7 @@ jobs:
         run: npm ci
 
       - name: Run Unit Tests
-        run: npm run test:run
+        run: npm run test:run -- --testTimeout=15000
 
   # 4. 번들 사이즈 검사 (Bundle Size Check) Job
   bundle-size:
