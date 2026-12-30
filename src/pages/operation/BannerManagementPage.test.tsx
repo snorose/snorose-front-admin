@@ -439,8 +439,6 @@ describe('BannerManagementPage', () => {
     expect(screen.getByText('종료 · 취소 (2)')).toBeInTheDocument();
     const restoredRow = getRowByTitle(getActiveSection(), cancelledTitle);
     expect(within(restoredRow).getByText('예약')).toBeInTheDocument();
-    expect(
-      within(restoredRow).getByText('2028-09-01 ~ 2028-09-30')
-    ).toBeInTheDocument();
+    expect(restoredRow).toHaveTextContent('2028-09-01 ~ 2028-09-30');
   });
 });

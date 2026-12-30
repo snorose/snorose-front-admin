@@ -58,6 +58,7 @@ export function BannerPeriodField({
               className='min-w-0'
               label={label}
               required
+              minuteStep={5}
               date={field.date}
               time={field.time}
               onDateSelect={field.onDateSelect}
