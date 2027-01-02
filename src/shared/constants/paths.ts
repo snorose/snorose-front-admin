@@ -21,5 +21,6 @@ export const PATHS = {
   FAQ: '/report/faq',
   PUSH_NOTIFICATIONS: '/operation/push-notification',
   POPUPS: '/operation/popup',
+  BANNERS: '/operation/banner',
   SERVER_MAINTENANCE: '/operation/server-maintenance',
 } as const;

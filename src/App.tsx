@@ -22,6 +22,7 @@ import NoticeEditorPage from '@/pages/notices/NoticeEditorPage';
 import {
   AdjustAllMemberPointPage,
   AdjustSinglePointPage,
+  BannerManagementPage,
   ExamReviewPage,
   ExamReviewPeriodPage,
   ExcelPointUploadPage,
@@ -163,6 +164,10 @@ function AppContent() {
                           <Route
                             path={PATHS.POPUPS}
                             element={<PopupManagementPage />}
+                          />
+                          <Route
+                            path={PATHS.BANNERS}
+                            element={<BannerManagementPage />}
                           />
                           <Route
                             path={PATHS.SERVER_MAINTENANCE}
